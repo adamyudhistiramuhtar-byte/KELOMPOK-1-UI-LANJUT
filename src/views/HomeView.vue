@@ -1,9 +1,16 @@
 <script setup>
-import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import SummaryCard from '../components/SummaryCard.vue'
 import ArrowRightIcon from '../components/ArrowRightIcon.vue'
 import { formatProjectStatus, getLocalMembers, getLocalProjects } from '../data/mockPortfolio'
+import {
+  LANDING_SECTION_IDS,
+  createLandingSectionObserver,
+  setActiveLandingSection,
+} from '../composables/useLandingSectionSpy'
+
+const route = useRoute()
 
 const members = computed(() => getLocalMembers())
 const selectedWorks = computed(() => getLocalProjects())
@@ -34,6 +41,28 @@ const teamPrinciples = [
     description: 'We turn complexity into focused, useful, and human outcomes.',
   },
 ]
+
+const sectionObserver = createLandingSectionObserver(LANDING_SECTION_IDS)
+
+onMounted(() => {
+  sectionObserver.start(route.hash)
+})
+
+onBeforeUnmount(() => {
+  sectionObserver.stop()
+})
+
+watch(
+  () => route.hash,
+  (nextHash) => {
+    const hashId = nextHash.replace(/^#/, '')
+    if (LANDING_SECTION_IDS.includes(hashId)) {
+      setActiveLandingSection(hashId)
+    } else if (!nextHash) {
+      setActiveLandingSection('home')
+    }
+  }
+)
 </script>
 
 <template>
