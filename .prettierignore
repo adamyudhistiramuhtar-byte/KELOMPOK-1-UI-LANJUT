@@ -1,0 +1,11 @@
+dist
+node_modules
+coverage
+package-lock.json
+docs
+supabase
+.github
+.agents
+.archify
+README.md
+CONTRIBUTING.md
