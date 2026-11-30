@@ -15,7 +15,38 @@ Beranda `/` berisi hero, nilai, CTA Tim dan Proyek serta tautan teks proyek ungg
 Responsif desktop/tablet/mobile, aksesibilitas, komponen reusable, state loading/error/empty dan retry, serta pengujian relevan. Integrasi minimal satu API dengan request-response nyata; array statis tidak memenuhi ketentuan.
 
 ## Technology Stack
-Belum disepakati. Vue diprioritaskan sebagai usulan sesuai materi; dependency dan API harus disetujui tim. [Arsitektur](docs/component-architecture.md) dan [kontrak API](docs/api-contract.md) masih draft.
+
+| Bagian | Teknologi |
+| --- | --- |
+| Frontend & routing | Vue 3, Vite, Vue Router, JavaScript |
+| Styling & komponen | CSS (`src/styles/tokens.css`, `src/styles/base.css`) |
+| State & pencarian | `ref`, `computed`, dan composable Vue |
+| Pengujian & kualitas kode | Vitest, Vue Test Utils, ESLint, Prettier |
+| Target deployment | Vercel (SPA fallback pada `vercel.json`) |
+
+Lihat [arsitektur komponen](docs/component-architecture.md), [design system](docs/DESIGN.md), dan [draft kontrak API](docs/api-contract.md).
+
+## Setup Lokal (#3 — Frontend Data Lokal)
+Prasyarat: Node.js `>=20.19.0` (disarankan Node 24 LTS) dan npm. Saat ini aplikasi berjalan menggunakan data contoh lokal (`src/data/mockPortfolio.js`) sehingga langsung dapat dijalankan tanpa kredensial backend.
+
+> **Catatan masa review:** Selama `package.json` belum ter-merge ke `main`, penguji perlu berpindah ke branch `feature/3-setup-routing` setelah clone sebelum menjalankan `npm ci`.
+
+```powershell
+git clone https://github.com/adamyudhistiramuhtar-byte/KELOMPOK-1-UI-LANJUT.git
+cd KELOMPOK-1-UI-LANJUT
+git checkout feature/3-setup-routing
+npm ci
+npm run dev
+```
+
+Perintah verifikasi lainnya:
+- `npm run format:check` — periksa format Prettier
+- `npm run lint` — periksa aturan ESLint
+- `npm test` — jalankan Vitest satu kali (mode CI)
+- `npm run build` — bangun bundle produksi ke `dist/`
+- `npm run preview` — pratinjau hasil build produksi
+
+Rute aktif: `/`, `/team`, `/team/:id`, `/projects`, `/projects/:id`, `/contact` (parameter `:id` membawa nilai **slug**; fallback SPA Vercel diatur di `vercel.json`).
 
 ## Project Roadmap dan Sprint Goals
 | Sprint | Tanggal (Asia/Jakarta) | Goal | Increment |
