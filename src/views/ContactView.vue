@@ -1,19 +1,63 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import SummaryCard from '../components/SummaryCard.vue'
+import StatePanel from '../components/StatePanel.vue'
+import ArrowRightIcon from '../components/ArrowRightIcon.vue'
 import { getLocalMemberContacts } from '../data/mockPortfolio'
 
 const contacts = computed(() => getLocalMemberContacts())
 </script>
 
 <template>
-  <section>
-    <h1>Contact</h1>
-    <p>Approved professional links for each member of CommonGround.</p>
-    <article v-for="member in contacts" :key="member.slug">
-      <h2>{{ member.name }}</h2>
-      <p>{{ member.role }}</p>
-      <RouterLink :to="`/team/${member.slug}`">View profile</RouterLink>
-    </article>
+  <section class="cg-section">
+    <div class="cg-navy-band cg-navy-band--centered">
+      <div class="cg-container cg-section">
+        <p class="cg-eyebrow">Contact · /contact</p>
+        <h1 class="cg-navy-band__display">
+          Connect with the team.
+          <em>One shared direction.</em>
+        </h1>
+        <p class="cg-lead">
+          Approved professional links for each member of CommonGround. No contact form or shared
+          inbox is used.
+        </p>
+        <div class="cg-actions">
+          <RouterLink class="cg-btn cg-btn--inverted" to="/team">
+            <span>Browse Member Profiles</span>
+            <ArrowRightIcon />
+          </RouterLink>
+        </div>
+      </div>
+    </div>
+
+    <StatePanel
+      v-if="contacts.length === 0"
+      title="No contacts available"
+      message="No approved professional links are available yet."
+    />
+
+    <div v-else class="cg-grid cg-grid--2">
+      <SummaryCard
+        v-for="member in contacts"
+        :key="member.slug"
+        :title="member.name"
+        :meta="member.role"
+      >
+        <template #actions>
+          <a
+            v-for="link in member.public_links"
+            :key="link.url"
+            class="cg-link"
+            :href="link.url"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{ link.label }}
+          </a>
+          <RouterLink class="cg-link" :to="`/team/${member.slug}`">View profile</RouterLink>
+        </template>
+      </SummaryCard>
+    </div>
   </section>
 </template>
