@@ -1,51 +1,73 @@
-# Sprint 1 Review — persiapan / belum dilaksanakan
+# Sprint 1 Review — catatan penutupan berbasis bukti
 
-Baseline 6 Desember 2026; tanggal aktual, peserta dan stakeholder belum dikonfirmasi. Sprint Goal: pengunjung mengakses website, melihat anggota dan membuka profil melalui struktur aplikasi dan sumber data dasar terintegrasi. Komitmen aktual belum diketahui; jangan menyamakan 13 issue yang dialokasikan dengan hasil planning yang belum terbukti.
+Status: **review asinkron berbasis bukti repository, 14 Desember 2026**. Tidak ada ceremony sinkron dengan stakeholder yang tercatat; dokumen ini tidak mengklaim rapat, peserta, atau persetujuan yang tidak terjadi. Baseline perencanaan Sprint 1: 23 November–6 Desember 2026.
 
-## Snapshot awal 25 November 2026
-Data Project sebelum perubahan pekerjaan Adam: 13 issue Sprint 1; Todo 13, In Progress 0, In Review 0, Done 0, Blocked 0; completed 0, remaining 13; completion rate 0/13 = 0%. Angka issue bukan ukuran sempurna nilai produk atau kontribusi individu; size S/M/L bukan velocity numerik. Snapshot ini akan kedaluwarsa setelah perubahan dan harus dihitung ulang pada review.
+## Sprint Goal
+Pengunjung dapat mengakses website, melihat daftar anggota, dan membuka profil individu melalui struktur aplikasi dan sumber data dasar yang terintegrasi.
 
-## Status, PR dan bukti
-Catat daftar issue, status aktual, PR, hasil uji, pekerjaan lengkap, tidak lengkap dan blocked dengan tautan saat review; belum ada increment yang diverifikasi pada snapshot awal. #8 dan #12 adalah dependency demo dan belum selesai.
+## Increment yang diverifikasi
+- `main` HEAD saat review: `6045c0f` (integrasi Sprint 1 melalui PR #43).
+- Aplikasi Vue 3 + Vite + Vue Router dengan rute `/`, `/team`, `/team/:id`, `/projects`, `/projects/:id`, `/contact`, dan fallback 404.
+- Beranda, direktori enam anggota, profil individu (About, skills, selected works, tautan kembali, penanganan slug tidak ditemukan, navigasi antaranggota), navbar responsif ramah keyboard, komponen reusable, dan token desain.
+- Sumber data: fixture lokal bersama (`src/data/mockPortfolio.js`) yang dipakai direktori dan profil. Ini **bukan** bukti integrasi API nyata.
 
-## Checklist demonstrasi — belum dijalankan
-- [ ] Membuka website dan beranda.
-- [ ] Membuka Tim dan memeriksa direktori enam anggota.
-- [ ] Membuka profil, memeriksa integrasi data, lalu kembali ke Tim.
-- [ ] Memeriksa layout responsif dan navigasi.
-- [ ] Menunjukkan bukti API jika sudah tersedia.
-- [ ] Memeriksa acceptance criteria bersama stakeholder dan mencatat bukti.
+## Bukti pengujian (aktual, 14 Desember 2026)
+Environment: macOS, Node.js v24.21.0, npm 11.19.0, Vitest 4.1.12 (jsdom).
 
-## Feedback dan tindak lanjut
-Feedback stakeholder: belum ada.
+| Pemeriksaan | Command | Hasil |
+| --- | --- | --- |
+| Build produksi | `npm run build` | Pass — 41 modules, bundle JS 137.28 kB |
+| Lint | `npm run lint` | Pass — tanpa error |
+| Unit/component/router | `npm test` | Pass — 6 file, 33 test |
+| Validasi SRS/RTM | `python3 docs/testing/validate-requirements.py` | Pass — 16 FR, 10 NFR, 6 UC, 34 issue |
 
-Tindak lanjut: belum diputuskan.
+Catatan bukti terperinci: [test results](../testing/test-results.md).
+
+## Checklist demonstrasi (hasil aktual)
+- [x] Beranda dapat dibuka dan menampilkan hero, nilai, CTA, dan tautan proyek.
+- [x] `/team` menampilkan enam kartu anggota (foto diganti inisial karena foto belum disetujui).
+- [x] Kartu membuka profil yang sesuai; profil menampilkan nama, role, About, skills, dan selected work.
+- [x] Tautan kembali ke `/team` dan navigasi antaranggota berfungsi.
+- [x] Slug tidak ditemukan ditangani oleh StatePanel, bukan profil keliru.
+- [x] `/projects`, `/projects/:id`, `/contact`, dan route tidak dikenal berfungsi.
+- [x] Direct URL dan refresh tercakup oleh router test.
+- [ ] Bukti request-response API nyata — belum tersedia.
+- [ ] Audit responsif dan aksesibilitas pada browser nyata — belum dijalankan pada sesi ini (hanya jsdom).
+- [ ] Persetujuan konten/foto enam anggota — belum tersedia.
+
+## Status issue Sprint 1
+| Issue | Outcome | Bukti / catatan |
+| --- | --- | --- |
+| #1 Project Brief, SRS, RTM | Selesai | PR #35 merged; validasi RTM pass |
+| #2 Rencana Scrum dan GitHub Flow | Selesai | PR #36 merged |
+| #3 Setup dan routing | Selesai | PR #43; router + tests |
+| #4 Model data dan kontrak API | Belum selesai | `docs/api-contract.md` masih draft; belum ada endpoint/penyedia nyata |
+| #5 Design tokens | Selesai | Token + base styles pada `main` |
+| #6 Komponen reusable | Selesai | SummaryCard/StatePanel + tests |
+| #7 Navbar responsif | Selesai | Navbar + keyboard tests |
+| #8 Beranda | Selesai | HomeView + PR #37 kontrak |
+| #9 Direktori Tim | Sebagian | Enam kartu dan navigasi selesai; foto resmi belum disetujui |
+| #10 Profil individu | Sebagian | Profil lengkap; foto resmi belum disetujui |
+| #11 Inventaris konten dan izin | Belum selesai | Belum ada inventaris resmi, 3–5 screenshot, dan izin publikasi |
+| #12 Integrasi sumber data anggota | Selesai (fixture) | Direktori dan profil memakai sumber data sama; API nyata = #21 |
+| #13 Review dan retrospective | Selesai (asinkron) | Dokumen ini + retrospective; bukan ceremony tim |
+
+Angka issue bukan ukuran nilai produk. Status GitHub Project diperbarui secara terpisah dan harus dibaca sebagai kondisi saat ini.
+
+## Umpan balik stakeholder
+Tidak ada umpan balik stakeholder yang diterima dan tercatat. Tidak ada feedback yang dikarang.
+
+## Pekerjaan yang tidak dapat diselesaikan
+1. **#4 kontrak API nyata** — penyedia/endpoint belum disetujui PM.
+2. **#11 konten dan izin publikasi** — foto, screenshot karya, dan izin anggota belum tersedia.
+3. **#9/#10 foto asli** — bergantung pada #11; sementara memakai placeholder inisial.
+4. **Audit responsif/aksesibilitas browser** — hanya teruji via jsdom pada sesi ini.
+5. **#12 API nyata** — ditunda ke Sprint 2 (#21).
+
+## Tindak lanjut (proposed, perlu konfirmasi tim)
 | Action | PIC | Target | Evidence | Status |
 | --- | --- | --- | --- | --- |
-
-## Snapshot setelah persiapan — 25 November 2026
-
-Hasil pembacaan GitHub Project setelah perubahan Adam: 13 issue, Todo 9, In Progress 2, In Review 2, Done 0, Blocked 1 (#8). Completed 0; remaining 13; completion rate 0/13 = 0%. Blocked merupakan field terpisah dan bukan status tambahan; #8 terhitung dalam In Progress. Snapshot ini belum merupakan hasil Sprint Review dan harus diperbarui menjelang ceremony.
-
-## Snapshot Project — 26 November 2026
-
-Pemeriksaan Project: **13 issue baseline**, Todo 9, In Progress 2, In Review 2, Done 0, Blocked 1 (#8). Completed 0, remaining 13; completion rate 0/13 = 0%. Blocked adalah field terpisah: #8 termasuk In Progress. Issue governance #39 berada di luar iteration dan tidak dihitung pada angka ini. Snapshot harus diperbarui saat review aktual.
-
-- Dalam review: [#1 / PR #35](https://github.com/adamyudhistiramuhtar-byte/KELOMPOK-1-UI-LANJUT/pull/35) dan [#2 / PR #36](https://github.com/adamyudhistiramuhtar-byte/KELOMPOK-1-UI-LANJUT/pull/36); belum ada approval pada saat audit.
-- Dalam pengerjaan: [#8 / PR #37](https://github.com/adamyudhistiramuhtar-byte/KELOMPOK-1-UI-LANJUT/pull/37) terblokir menunggu fondasi; [#13 / PR #38](https://github.com/adamyudhistiramuhtar-byte/KELOMPOK-1-UI-LANJUT/pull/38) baru tahap persiapan.
-- Dependency [#12](https://github.com/adamyudhistiramuhtar-byte/KELOMPOK-1-UI-LANJUT/issues/12) belum terintegrasi pada main dan tidak ditemukan branch atau PR terpisah saat audit.
-- Bukti uji website dan demonstrasi increment: belum tersedia; jangan memberi status pass. Feedback stakeholder, keputusan dan action retrospective tetap kosong sampai ceremony aktual.
-
-## Pemulihan atribusi — catatan audit
-
-Draft ini disusun kembali dari hasil dokumentasi yang terdapat pada [PR #38](https://github.com/adamyudhistiramuhtar-byte/KELOMPOK-1-UI-LANJUT/pull/38). Commit `fc5242c20064003573df2884e8173a83a18f3280` memiliki author fixture yang keliru akibat environment pengujian Git yang tidak terisolasi. Perubahan dokumentasi disalin sebagai isi, bukan membawa commit tersebut; commit baru menggunakan identitas Adam yang diverifikasi. PR lama dan commit tersebut dipertahankan sebagai audit trail.
-
-Status persiapan: review dan retrospective belum dilaksanakan; increment #8 dan #12 masih diperlukan. Snapshot sebelumnya mencerminkan saat pemeriksaan masing-masing dan harus dihitung ulang sebelum ceremony.
-
-## Snapshot Project setelah pemulihan atribusi — 26 November 2026
-
-Pembacaan GitHub Project: 13 issue baseline; Todo 9, In Progress 2, In Review 2, Done 0, Blocked 2 (#8 dan #13). Selesai 0; tersisa 13; completion rate 0/13 = 0%. Blocked adalah field terpisah, bukan status. Issue #39 tetap di luar baseline sprint.
-
-- Atribusi #13 dipulihkan melalui [draft PR #41](https://github.com/adamyudhistiramuhtar-byte/KELOMPOK-1-UI-LANJUT/pull/41); PR #38 ditutup sebagai superseded dan dipertahankan sebagai audit trail.
-- Blocker yang tersisa untuk review increment adalah [#8](https://github.com/adamyudhistiramuhtar-byte/KELOMPOK-1-UI-LANJUT/issues/8) dan [#12](https://github.com/adamyudhistiramuhtar-byte/KELOMPOK-1-UI-LANJUT/issues/12); persiapan review tetap dapat dilanjutkan.
-- Status ini merupakan snapshot, bukan bukti ceremony, feedback, atau increment yang telah diterima.
+| Kumpulkan foto, 3–5 screenshot karya, dan izin publikasi enam anggota | Muhammad Indra | Sprint 2 awal | Inventaris #11 | Open |
+| Finalisasi kontrak API dan penyedia | Panji Laryan | Sprint 2 | `docs/api-contract.md` + PR #21 | Open |
+| Audit responsif dan aksesibilitas di browser nyata | Sindi Rahmawati | Sprint 2 | Laporan viewport + keyboard | Open |
+| Ganti placeholder inisial dengan foto setelah disetujui | Alexius / Sindi | Setelah #11 | PR + screenshot | Open |
