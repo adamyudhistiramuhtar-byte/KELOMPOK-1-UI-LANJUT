@@ -18,25 +18,41 @@ function asArray(value) {
   return Array.isArray(value) ? value : []
 }
 
-function normalizeMember(member) {
-  return {
-    ...member,
-    skills: asArray(member?.skills),
-    public_links: asArray(member?.public_links),
-    portfolio_items: asArray(member?.portfolio_items)
-      .map((item) => ({ ...item, technologies: asArray(item?.technologies) }))
-      .sort((a, b) => Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0)),
+function parseMaybeJson(value, fallback) {
+  if (value === null || value === undefined) return fallback
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    if (!trimmed) return fallback
+    try {
+      return JSON.parse(trimmed)
+    } catch {
+      return fallback
+    }
   }
+  return value
+}
+
+function normalizeMember(member) {
+  const skills = asArray(parseMaybeJson(member?.skills, []))
+  const public_links = asArray(parseMaybeJson(member?.public_links, []))
+  const rawItems = parseMaybeJson(member?.portfolio_items, [])
+  const portfolio_items = asArray(rawItems)
+    .map((item) => ({
+      ...item,
+      technologies: asArray(parseMaybeJson(item?.technologies, [])),
+    }))
+    .sort((a, b) => Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0))
+  return { ...member, skills, public_links, portfolio_items }
 }
 
 function normalizeProject(project) {
   return {
     ...project,
-    technologies: asArray(project?.technologies),
-    objectives: asArray(project?.objectives),
-    features: asArray(project?.features),
-    gallery: asArray(project?.gallery),
-    project_contributors: asArray(project?.project_contributors),
+    technologies: asArray(parseMaybeJson(project?.technologies, [])),
+    objectives: asArray(parseMaybeJson(project?.objectives, [])),
+    features: asArray(parseMaybeJson(project?.features, [])),
+    gallery: asArray(parseMaybeJson(project?.gallery, [])),
+    project_contributors: asArray(parseMaybeJson(project?.project_contributors, [])),
   }
 }
 

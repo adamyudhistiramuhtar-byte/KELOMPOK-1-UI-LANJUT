@@ -136,3 +136,6 @@ mcp.json
 *.chat.json
 *.chatlog
 *.session.json
+
+# local env
+.env.local

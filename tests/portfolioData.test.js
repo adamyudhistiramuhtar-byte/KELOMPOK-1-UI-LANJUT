@@ -74,16 +74,16 @@ describe('Data layer: local fixtures and API mode (#21/#22)', () => {
           ])
         )
       }
-      return Promise.resolve(
-        jsonResponse([{ slug: 'adam', name: 'Adam', role: 'Project Manager', public_links: [] }])
-      )
+      return Promise.resolve(jsonResponse([]))
     })
     const client = createPortfolioApi({ baseUrl: API_BASE, fetchImpl })
     const data = await fetchAllData(client)
 
     expect(data.members[0].portfolio_items.map((item) => item.title)).toEqual(['A', 'B'])
     expect(data.projects[0].technologies).toEqual(['Vue'])
-    expect(data.contacts[0].public_links).toEqual([])
+    expect(data.contacts[0].public_links).toEqual([
+      { label: 'GitHub', url: 'https://github.com/a' },
+    ])
   })
 
   it('useCommonGroundData tanpa API memakai fixture lokal', () => {

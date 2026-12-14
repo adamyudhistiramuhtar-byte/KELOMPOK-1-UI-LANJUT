@@ -5,7 +5,13 @@ const EMPTY_DATA = () => ({ members: [], projects: [], contacts: [] })
 
 export function useCommonGroundData({ apiClient } = {}) {
   const client = apiClient || getApiClient()
-  const useApi = typeof client?.isConfigured === 'function' ? client.isConfigured() : false
+  const env = import.meta.env || {}
+  const forced = env.VITE_FORCE_API === 'true'
+  const injected = Boolean(apiClient)
+  const useApi =
+    typeof client?.isConfigured === 'function' &&
+    client.isConfigured() &&
+    (forced || injected || env.MODE !== 'test')
 
   const status = ref(useApi ? 'loading' : 'ready')
   const data = ref(useApi ? EMPTY_DATA() : loadLocalData())

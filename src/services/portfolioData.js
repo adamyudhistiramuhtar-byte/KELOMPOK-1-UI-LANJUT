@@ -44,10 +44,12 @@ export async function fetchAllData(client = getApiClient()) {
   if (typeof client?.listMembers !== 'function') {
     throw new ApiError('Client API tidak tersedia.', { status: 0, code: 'client_unavailable' })
   }
-  const [members, projects, contacts] = await Promise.all([
-    client.listMembers(),
-    client.listProjects(),
-    client.listContacts(),
-  ])
+  const [members, projects] = await Promise.all([client.listMembers(), client.listProjects()])
+  const contacts = members.map((member) => ({
+    slug: member.slug,
+    name: member.name,
+    role: member.role,
+    public_links: Array.isArray(member?.public_links) ? member.public_links : [],
+  }))
   return { members, projects, contacts }
 }
