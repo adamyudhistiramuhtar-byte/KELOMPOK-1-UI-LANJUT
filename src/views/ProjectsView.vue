@@ -2,9 +2,17 @@
 import { computed, ref } from 'vue'
 import SummaryCard from '../components/SummaryCard.vue'
 import StatePanel from '../components/StatePanel.vue'
-import { formatProjectStatus, getLocalProjects } from '../data/mockPortfolio'
+import { formatProjectStatus } from '../data/mockPortfolio'
+import { useCommonGroundData } from '../composables/useCommonGroundData'
 
-const projects = computed(() => getLocalProjects())
+const { status, data, error, retry } = useCommonGroundData()
+const projects = computed(() => data.value.projects)
+
+const errorMessage = computed(() =>
+  status.value === 'error' && error.value
+    ? String((error.value && error.value.message) || error.value)
+    : ''
+)
 
 const searchQuery = ref('')
 const selectedCategory = ref('')
@@ -63,6 +71,27 @@ function clearFilters() {
       Collaborative projects built by CommonGround. Search by keyword or filter by category and
       status to inspect project details and contributors.
     </p>
+
+    <StatePanel
+      v-if="status === 'loading'"
+      title="Loading projects"
+      message="Loading projects from the data source."
+    >
+      <template #actions>
+        <button type="button" class="cg-btn cg-btn--secondary" @click="retry">Retry</button>
+      </template>
+    </StatePanel>
+
+    <StatePanel
+      v-else-if="status === 'error'"
+      variant="error"
+      title="Failed to load projects"
+      :message="errorMessage"
+    >
+      <template #actions>
+        <button type="button" class="cg-btn cg-btn--secondary" @click="retry">Retry</button>
+      </template>
+    </StatePanel>
 
     <div class="cg-filter-bar" role="search" aria-label="Filter projects">
       <div class="cg-filter-bar__field cg-filter-bar__field--search">
@@ -133,7 +162,7 @@ function clearFilters() {
     </p>
 
     <StatePanel
-      v-if="projects.length === 0"
+      v-if="status !== 'loading' && status !== 'error' && projects.length === 0"
       title="No projects available"
       message="There are currently no published projects available."
     />

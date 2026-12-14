@@ -2,16 +2,35 @@
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import StatePanel from '../components/StatePanel.vue'
-import { formatProjectStatus, getLocalProjectBySlug, getLocalProjects } from '../data/mockPortfolio'
+import { formatProjectStatus } from '../data/mockPortfolio'
+import { useCommonGroundData } from '../composables/useCommonGroundData'
 
 const route = useRoute()
 
 // Parameter rute memakai `:id` demi kompatibilitas repo, dengan nilai berupa slug.
+const { status, data, error, retry } = useCommonGroundData()
 const projectSlug = computed(() => String(route.params.id ?? ''))
-const project = computed(() => getLocalProjectBySlug(projectSlug.value))
-const otherProjects = computed(() =>
-  getLocalProjects().filter((item) => item.slug !== projectSlug.value)
+const projects = computed(() => data.value.projects)
+const project = computed(
+  () => projects.value.find((item) => item.slug === projectSlug.value) ?? null
 )
+const otherProjects = computed(() =>
+  projects.value.filter((item) => item.slug !== projectSlug.value)
+)
+
+const errorMessage = computed(() =>
+  status.value === 'error' && error.value
+    ? String((error.value && error.value.message) || error.value)
+    : ''
+)
+
+function galleryImageUrl(item) {
+  return item?.image_url || item?.screenshot_url || item?.cover_url || null
+}
+
+function galleryLinkUrl(item) {
+  return item?.external_url || item?.link || item?.url || null
+}
 </script>
 
 <template>
@@ -23,7 +42,28 @@ const otherProjects = computed(() =>
     <p class="cg-eyebrow">Project Detail · /projects/{{ projectSlug }}</p>
 
     <StatePanel
-      v-if="!project"
+      v-if="status === 'loading'"
+      title="Loading project detail"
+      message="Loading project detail from the data source."
+    >
+      <template #actions>
+        <button type="button" class="cg-btn cg-btn--secondary" @click="retry">Retry</button>
+      </template>
+    </StatePanel>
+
+    <StatePanel
+      v-else-if="status === 'error'"
+      variant="error"
+      title="Failed to load project detail"
+      :message="errorMessage"
+    >
+      <template #actions>
+        <button type="button" class="cg-btn cg-btn--secondary" @click="retry">Retry</button>
+      </template>
+    </StatePanel>
+
+    <StatePanel
+      v-else-if="!project"
       heading-tag="h1"
       title="Proyek tidak ditemukan"
       :message="`Proyek dengan slug '${projectSlug}' tidak ditemukan.`"
@@ -61,6 +101,41 @@ const otherProjects = computed(() =>
         <ul class="cg-list">
           <li v-for="feature in project.features" :key="feature">{{ feature }}</li>
         </ul>
+      </section>
+
+      <section v-if="project.gallery?.length" class="cg-section cg-divider">
+        <h2 class="cg-section-title">Visual</h2>
+        <div class="cg-grid cg-grid--2">
+          <div v-for="(item, index) in project.gallery" :key="index" class="cg-card">
+            <div v-if="galleryImageUrl(item)" class="cg-card__media">
+              <img
+                class="cg-card__image"
+                :src="galleryImageUrl(item)"
+                :alt="item.title || `Visual ${index + 1} for ${project.title}`"
+                loading="lazy"
+              />
+            </div>
+            <h3 class="cg-card__title">{{ item.title || `Visual ${index + 1}` }}</h3>
+            <p v-if="item.description" class="cg-card__text">{{ item.description }}</p>
+            <ul
+              v-if="item.technologies?.length"
+              class="cg-tag-list"
+              :aria-label="`Technologies for ${item.title || 'visual'}`"
+            >
+              <li v-for="tech in item.technologies" :key="tech" class="cg-tag">{{ tech }}</li>
+            </ul>
+            <div v-if="galleryLinkUrl(item)" class="cg-card__links">
+              <a
+                class="cg-link"
+                :href="galleryLinkUrl(item)"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open visual link
+              </a>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section v-if="project.project_contributors?.length" class="cg-section cg-divider">

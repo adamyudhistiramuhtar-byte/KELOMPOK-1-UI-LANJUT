@@ -4,9 +4,16 @@ import { RouterLink } from 'vue-router'
 import SummaryCard from '../components/SummaryCard.vue'
 import StatePanel from '../components/StatePanel.vue'
 import ArrowRightIcon from '../components/ArrowRightIcon.vue'
-import { getLocalMemberContacts } from '../data/mockPortfolio'
+import { useCommonGroundData } from '../composables/useCommonGroundData'
 
-const contacts = computed(() => getLocalMemberContacts())
+const { status, data, error, retry } = useCommonGroundData()
+const contacts = computed(() => data.value.contacts)
+
+const errorMessage = computed(() =>
+  status.value === 'error' && error.value
+    ? String((error.value && error.value.message) || error.value)
+    : ''
+)
 </script>
 
 <template>
@@ -32,7 +39,28 @@ const contacts = computed(() => getLocalMemberContacts())
     </div>
 
     <StatePanel
-      v-if="contacts.length === 0"
+      v-if="status === 'loading'"
+      title="Loading contacts"
+      message="Loading approved contact links from the data source."
+    >
+      <template #actions>
+        <button type="button" class="cg-btn cg-btn--secondary" @click="retry">Retry</button>
+      </template>
+    </StatePanel>
+
+    <StatePanel
+      v-else-if="status === 'error'"
+      variant="error"
+      title="Failed to load contacts"
+      :message="errorMessage"
+    >
+      <template #actions>
+        <button type="button" class="cg-btn cg-btn--secondary" @click="retry">Retry</button>
+      </template>
+    </StatePanel>
+
+    <StatePanel
+      v-else-if="contacts.length === 0"
       title="No contacts available"
       message="No approved professional links are available yet."
     />

@@ -2,9 +2,16 @@
 import { computed } from 'vue'
 import SummaryCard from '../components/SummaryCard.vue'
 import StatePanel from '../components/StatePanel.vue'
-import { getLocalMembers } from '../data/mockPortfolio'
+import { useCommonGroundData } from '../composables/useCommonGroundData'
 
-const members = computed(() => getLocalMembers())
+const { status, data, error, retry } = useCommonGroundData()
+const members = computed(() => data.value.members)
+
+const errorMessage = computed(() =>
+  status.value === 'error' && error.value
+    ? String((error.value && error.value.message) || error.value)
+    : ''
+)
 </script>
 
 <template>
@@ -17,7 +24,28 @@ const members = computed(() => getLocalMembers())
     </p>
 
     <StatePanel
-      v-if="members.length === 0"
+      v-if="status === 'loading'"
+      title="Loading team members"
+      message="Loading team members from the data source."
+    >
+      <template #actions>
+        <button type="button" class="cg-btn cg-btn--secondary" @click="retry">Retry</button>
+      </template>
+    </StatePanel>
+
+    <StatePanel
+      v-else-if="status === 'error'"
+      variant="error"
+      title="Failed to load team members"
+      :message="errorMessage"
+    >
+      <template #actions>
+        <button type="button" class="cg-btn cg-btn--secondary" @click="retry">Retry</button>
+      </template>
+    </StatePanel>
+
+    <StatePanel
+      v-else-if="members.length === 0"
       title="No team members available"
       message="There are currently no published members available."
     />

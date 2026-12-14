@@ -3,7 +3,8 @@ import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import SummaryCard from '../components/SummaryCard.vue'
 import ArrowRightIcon from '../components/ArrowRightIcon.vue'
-import { formatProjectStatus, getLocalMembers, getLocalProjects } from '../data/mockPortfolio'
+import { formatProjectStatus } from '../data/mockPortfolio'
+import { useCommonGroundData } from '../composables/useCommonGroundData'
 import {
   LANDING_SECTION_IDS,
   createLandingSectionObserver,
@@ -12,8 +13,9 @@ import {
 
 const route = useRoute()
 
-const members = computed(() => getLocalMembers())
-const selectedWorks = computed(() => getLocalProjects())
+const { data } = useCommonGroundData()
+const members = computed(() => data.value.members)
+const selectedWorks = computed(() => data.value.projects)
 
 const teamPrinciples = [
   {

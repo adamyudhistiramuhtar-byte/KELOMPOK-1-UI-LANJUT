@@ -3,16 +3,19 @@ import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import SummaryCard from '../components/SummaryCard.vue'
 import StatePanel from '../components/StatePanel.vue'
-import { getLocalMemberBySlug, getLocalMembers } from '../data/mockPortfolio'
+import { useCommonGroundData } from '../composables/useCommonGroundData'
 
 const route = useRoute()
 
 // Parameter rute memakai `:id` demi kompatibilitas repo, dengan nilai berupa slug.
+const { status, data, error, retry } = useCommonGroundData()
 const memberSlug = computed(() => String(route.params.id ?? ''))
-const member = computed(() => getLocalMemberBySlug(memberSlug.value))
-const allMembers = computed(() => getLocalMembers())
+const allMembers = computed(() => data.value.members)
+const member = computed(
+  () => allMembers.value.find((item) => item.slug === memberSlug.value) ?? null
+)
 const otherMembers = computed(() =>
-  getLocalMembers().filter((item) => item.slug !== memberSlug.value)
+  allMembers.value.filter((item) => item.slug !== memberSlug.value)
 )
 
 const currentIndex = computed(() =>
@@ -26,6 +29,12 @@ const nextMember = computed(() =>
     ? allMembers.value[currentIndex.value + 1]
     : null
 )
+
+const errorMessage = computed(() =>
+  status.value === 'error' && error.value
+    ? String((error.value && error.value.message) || error.value)
+    : ''
+)
 </script>
 
 <template>
@@ -37,7 +46,28 @@ const nextMember = computed(() =>
     <p class="cg-eyebrow">Member Profile · /team/{{ memberSlug }}</p>
 
     <StatePanel
-      v-if="!member"
+      v-if="status === 'loading'"
+      title="Loading member profile"
+      message="Loading member profile from the data source."
+    >
+      <template #actions>
+        <button type="button" class="cg-btn cg-btn--secondary" @click="retry">Retry</button>
+      </template>
+    </StatePanel>
+
+    <StatePanel
+      v-else-if="status === 'error'"
+      variant="error"
+      title="Failed to load member profile"
+      :message="errorMessage"
+    >
+      <template #actions>
+        <button type="button" class="cg-btn cg-btn--secondary" @click="retry">Retry</button>
+      </template>
+    </StatePanel>
+
+    <StatePanel
+      v-else-if="!member"
       heading-tag="h1"
       title="Profil tidak ditemukan"
       :message="`Anggota dengan slug '${memberSlug}' tidak ditemukan.`"
