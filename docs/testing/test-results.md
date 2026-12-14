@@ -15,8 +15,37 @@ Environment: macOS (darwin), Node.js v24.21.0, npm 11.19.0, Vitest 4.1.12, jsdom
 | 2026-12-14 | Search/filter proyek (#18) | `npm test` | Filter kategori/status dan pencarian bekerja | Lulus | Pass | tests/projectsFilter.test.js |
 | 2026-12-14 | Navbar responsif dan keyboard (#7) | `npm test` | Menu mobile, Escape, dan status aktif | Lulus | Pass | tests/navbar.test.js |
 
+## Hasil terbaru (Sprint 2, 14 Desember 2026)
+
+Hasil dijalankan pada branch `feature/sprint-2-data-layer` setelah penambahan data layer
+(`src/services/portfolioData.js`, `src/composables/useCommonGroundData.js`), wiring view ke
+sumber data, state loading/empty/error/retry (#22), rendering galeri visual pada detail proyek
+(#19), dan inventaris konten (#11).
+
+| Tanggal | Test case | Command | Expected | Actual | Pass/Fail | Bukti/defekt |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 | Build produksi | `npm run build` | Vite menghasilkan bundle tanpa error | 44 modules transformed; bundle JS 145.91 kB, CSS 16.38 kB | Pass | Output build lokal |
+| 2026-12-14 | Lint | `npm run lint` | ESLint tanpa error | Tidak ada error/warning | Pass | Output ESLint |
+| 2026-12-14 | Unit/component/router tests | `npm test` | Seluruh test lulus | 9 file, 52 test lulus | Pass | Vitest run |
+| 2026-12-14 | MockAPI client unit tests (#4/#21) | `npm test` | Success, empty, 4xx/5xx, timeout, not-configured, mapping | 8 test lulus | Pass | tests/portfolioApi.test.js (mock fetch, bukan request nyata) |
+| 2026-12-14 | Data layer & composable (#21/#22) | `npm test` | Local fallback, mapping, loading, error, retry, empty | 7 test lulus | Pass | tests/portfolioData.test.js |
+| 2026-12-14 | State UI di view (#22) | `npm test` | Panel loading/error dengan tombol retry | 3 test lulus | Pass | tests/viewDataStates.test.js |
+| 2026-12-14 | Prettier format check | `npx prettier --check .` | Semua file lolos format | Semua file lolos format | Pass | Output prettier |
+
 ## Catatan batasan
 
 - Pengujian visual/responsif lintas viewport dan audit aksesibilitas manual belum dijalankan pada lingkungan browser nyata dalam sesi ini; hanya unit/component test berbasis jsdom.
 - Integrasi API nyata belum diuji karena belum ada penyedia API yang disetujui; data masih berasal dari fixture lokal.
+- MockAPI client unit tests (`tests/portfolioApi.test.js`) menggunakan mock fetch dan tidak mewakili request-response nyata; real API integration testing dilakukan setelah `VITE_API_BASE_URL` tersedia.
+- Saat `VITE_API_BASE_URL` belum dikonfigurasi, aplikasi memakai fixture lokal (mode frontend lokal); setelah URL tersedia, view dialihkan ke request real melalui `src/services/portfolioApi.js`.
 - Foto anggota belum tersedia; kartu menampilkan inisial sebagai placeholder, bukan foto yang diklaim telah disetujui.
+
+## Hasil browser-based testing (14 Desember 2026)
+
+Browser-based testing untuk responsive dan aksesibilitas dijalankan dengan Playwright (Chromium
+headless) dan axe-core setelah `npm run build` dan `npm run preview`. Skrip: `scripts/browser-check.mjs` (`npm run test:e2e` memerlukan server preview yang sudah berjalan).
+
+- Rute yang diuji: `/`, `/team`, `/team/adam`, `/projects`, `/projects/commonground-portal`, `/contact`.
+- Viewports: mobile 375x667, tablet 768x1024, desktop 1280x800.
+- Hasil: 0 overflow horizontal pada semua kombinasi route/viewport; 0 violation axe
+  (serious/critical) pada semua kombinasi route/viewport.

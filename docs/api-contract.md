@@ -1,5 +1,8 @@
 # API contract — MockAPI (Sprint 2)
 
+Catatan carry-over: issue #4 (Model data dan kontrak API) merupakan carry-over yang kemudian
+ditutup melalui PR #45 pada Sprint 2; kontrak ini sudah menjadi dasar implementasi.
+
 Penyedia yang dipilih PM: **MockAPI**. Base URL disediakan melalui environment variable `VITE_API_BASE_URL` (lihat `.env.example`). Base URL dan data resource belum tersedia saat kontrak ini ditulis; tidak ada hasil request-response nyata yang diklaim sampai URL terpasang.
 
 ## Konvensi umum
@@ -85,7 +88,20 @@ Penyedia yang dipilih PM: **MockAPI**. Base URL disediakan melalui environment v
 
 ## Modul implementasi
 - `src/services/portfolioApi.js` — fetch, timeout, normalisasi, dan error terstruktur.
-- `tests/portfolioApi.test.js` — success, empty, 4xx/5xx, timeout, not-configured, dan mapping.
+- `src/services/portfolioData.js` — data layer gabungan (API atau fallback fixture lokal) dan
+  pemetaan `loadLocalData`/`fetchAllData`.
+- `src/composables/useCommonGroundData.js` — state `loading`/`ready`/`error` plus aksi retry
+  untuk seluruh view (#22).
+- `tests/portfolioApi.test.js` — unit test MockAPI client (mock fetch; bukan request nyata).
+- `tests/portfolioData.test.js` — unit test data layer, mapping, empty, error, dan retry.
+- `tests/viewDataStates.test.js` — state UI (loading/empty/error/retry) di view.
 
-## Belum dilakukan
-- UI belum dialihkan ke API karena base URL MockAPI belum tersedia; view masih memakai fixture lokal. Setelah `VITE_API_BASE_URL` tersedia, wiring loading/empty/error/retry ke view dilakukan pada #21/#22.
+## Status pengujian
+- Unit test MockAPI (client, mapping, failure contract) dijalankan dengan mock fetch; ini
+  bukan real API integration.
+- Real API integration (request-response nyata ke MockAPI) belum dijalankan; menunggu
+  `VITE_API_BASE_URL` tersedia dari PM. Setelah tersedia, seluruh resource (`/members`,
+  `/projects`, `/contacts`) harus diuji, termasuk response kosong, error HTTP, timeout, dan
+  network failure, dan halaman harus dialihkan ke API.
+- Selama `VITE_API_BASE_URL` belum dikonfigurasi, view memakai fixture lokal; mode ini
+  ditandai dengan `source: 'local'` dan tidak meminta request ke API.
