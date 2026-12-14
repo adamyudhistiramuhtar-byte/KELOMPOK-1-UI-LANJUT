@@ -71,3 +71,12 @@ Tidak ada umpan balik stakeholder yang diterima dan tercatat. Tidak ada feedback
 | Finalisasi kontrak API dan penyedia | Panji Laryan | Sprint 2 | `docs/api-contract.md` + PR #21 | Open |
 | Audit responsif dan aksesibilitas di browser nyata | Sindi Rahmawati | Sprint 2 | Laporan viewport + keyboard | Open |
 | Ganti placeholder inisial dengan foto setelah disetujui | Alexius / Sindi | Setelah #11 | PR + screenshot | Open |
+
+## Keputusan PM — 14 Desember 2026
+- Sprint 1 **disetujui ditutup** sebagai engineering-complete: 9 issue Done, sisa pekerjaan dipindahkan ke Sprint 2.
+- Placeholder inisial **diterima** untuk #9/#10; #9/#10 ditutup dan penyediaan foto/izin tetap di #11 (Sprint 2).
+- Penyedia API yang dipilih: **MockAPI**; base URL/resource menunggu penyediaan PM sebelum bukti request-response nyata dicatat.
+- #4 dan #11 dipindahkan ke milestone/iterasi Sprint 2.
+- Sprint 2 dimulai **14 Desember 2026** dan berakhir 20 Desember 2026; Sprint 3 tidak berubah (21–27 Desember 2026). Tidak ada backdating.
+
+Milestone Sprint 1 ditutup dengan 0 issue terbuka. Status akhir issue: #1,#2,#3,#5,#6,#7,#8,#9,#10,#12,#13 Done; #4,#11 carry-over ke Sprint 2.
