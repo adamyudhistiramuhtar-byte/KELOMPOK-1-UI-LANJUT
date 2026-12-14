@@ -2,9 +2,14 @@
 import { computed, ref } from 'vue'
 import SummaryCard from '../components/SummaryCard.vue'
 import StatePanel from '../components/StatePanel.vue'
+import { createPortfolioApi } from '../services/portfolioApi'
 import { formatProjectStatus, getLocalProjects } from '../data/mockPortfolio'
 
-const projects = computed(() => getLocalProjects())
+const api = createPortfolioApi()
+
+const projects = ref([])
+const status = ref('loading') // 'loading' | 'ready' | 'error'
+const error = ref(null)
 
 const searchQuery = ref('')
 const selectedCategory = ref('')
@@ -47,6 +52,38 @@ const filteredProjects = computed(() => {
     return haystack.includes(query)
   })
 })
+
+const errorMessage = computed(() => {
+  if (error.value?.code === 'not_configured') {
+    return 'The data service is not configured on the development environment (VITE_API_BASE_URL).'
+  }
+  return 'Sorry, data failed to load. Please try again.'
+})
+
+async function loadProjects() {
+  if (!api.isConfigured()) {
+    projects.value = getLocalProjects()
+    status.value = 'ready'
+    return
+  }
+
+  status.value = 'loading'
+  error.value = null
+
+  try {
+    projects.value = await api.listProjects()
+    status.value = 'ready'
+  } catch (e) {
+    status.value = 'error'
+    error.value = e
+  }
+}
+
+loadProjects()
+
+function retryLoad() {
+  loadProjects()
+}
 
 function clearFilters() {
   searchQuery.value = ''
@@ -133,7 +170,24 @@ function clearFilters() {
     </p>
 
     <StatePanel
-      v-if="projects.length === 0"
+      v-if="status === 'loading'"
+      title="Loading projects"
+      message="Loading project data..."
+    />
+
+    <StatePanel
+      v-else-if="status === 'error'"
+      variant="error"
+      :title="'Failed to load projects'"
+      :message="errorMessage"
+    >
+      <template #actions>
+        <button type="button" class="cg-btn cg-btn--primary" @click="retryLoad">Try Again</button>
+      </template>
+    </StatePanel>
+
+    <StatePanel
+      v-else-if="projects.length === 0"
       title="No projects available"
       message="There are currently no published projects available."
     />

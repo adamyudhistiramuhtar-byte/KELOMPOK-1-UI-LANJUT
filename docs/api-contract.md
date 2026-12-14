@@ -1,4 +1,4 @@
-# API contract — MockAPI (Sprint 2)
+﻿# API contract â€” MockAPI (Sprint 2)
 
 Penyedia yang dipilih PM: **MockAPI**. Base URL disediakan melalui environment variable `VITE_API_BASE_URL` (lihat `.env.example`). Base URL dan data resource belum tersedia saat kontrak ini ditulis; tidak ada hasil request-response nyata yang diklaim sampai URL terpasang.
 
@@ -20,14 +20,14 @@ Penyedia yang dipilih PM: **MockAPI**. Base URL disediakan melalui environment v
   "slug": "adam",
   "name": "Adam Yudhistira Muhtar",
   "role": "Project Manager",
-  "bio": "…",
+  "bio": "â€¦",
   "photo_url": null,
   "skills": ["Project Management", "Scrum"],
-  "public_links": [{ "label": "GitHub", "url": "https://github.com/…" }],
+  "public_links": [{ "label": "GitHub", "url": "https://github.com/â€¦" }],
   "portfolio_items": [
     {
-      "title": "…",
-      "description": "…",
+      "title": "â€¦",
+      "description": "â€¦",
       "image_url": null,
       "technologies": ["Scrum"],
       "external_url": null,
@@ -43,19 +43,19 @@ Penyedia yang dipilih PM: **MockAPI**. Base URL disediakan melalui environment v
   "id": "1",
   "slug": "commonground-portal",
   "title": "CommonGround Team Portfolio",
-  "summary": "…",
+  "summary": "â€¦",
   "category": "Web Application",
   "status": "in_progress",
   "technologies": ["Vue 3", "Vite"],
   "cover_url": null,
-  "background": "…",
-  "objectives": ["…"],
-  "features": ["…"],
+  "background": "â€¦",
+  "objectives": ["â€¦"],
+  "features": ["â€¦"],
   "gallery": [],
   "project_contributors": [
     {
       "role": "Frontend",
-      "contribution": "…",
+      "contribution": "â€¦",
       "members": { "slug": "alexius", "name": "Alexius Prasta Nugraha", "photo_url": null }
     }
   ]
@@ -69,7 +69,7 @@ Penyedia yang dipilih PM: **MockAPI**. Base URL disediakan melalui environment v
   "slug": "adam",
   "name": "Adam Yudhistira Muhtar",
   "role": "Project Manager",
-  "public_links": [{ "label": "GitHub", "url": "https://github.com/…" }]
+  "public_links": [{ "label": "GitHub", "url": "https://github.com/â€¦" }]
 }
 ```
 
@@ -84,8 +84,16 @@ Penyedia yang dipilih PM: **MockAPI**. Base URL disediakan melalui environment v
 | Slug tidak ada | `getMember`/`getProject` mengembalikan `null` | Not found |
 
 ## Modul implementasi
-- `src/services/portfolioApi.js` — fetch, timeout, normalisasi, dan error terstruktur.
-- `tests/portfolioApi.test.js` — success, empty, 4xx/5xx, timeout, not-configured, dan mapping.
+- `src/services/portfolioApi.js` â€” fetch, timeout, normalisasi, dan error terstruktur.
+- `tests/portfolioApi.test.js` â€” success, empty, 4xx/5xx, timeout, not-configured, dan mapping.
 
-## Belum dilakukan
+## Status integrasi UI (update implementasi #21/#22)
+
+- `ProjectsView.vue`, `ProjectView.vue`, `ContactView.vue`, `TeamView.vue`, dan `MemberView.vue` sudah menggunakan `createPortfolioApi()` (`listProjects/getProject/listContacts/listMembers/getMember`).
+- Bila `VITE_API_BASE_URL` belum dikonfigurasi, view memakai fixture lokal (`src/data/mockPortfolio.js`) sebagai fallback pengembangan agar fitur Sprint 1 tetap dapat diverifikasi; ini **bukan** bukti request-response MockAPI nyata.
+- Bila `VITE_API_BASE_URL` terisi, view memanggil endpoint MockAPI dan menampilkan state loading/empty/error + tombol retry (retry memicu request baru).
+- `getMember/getProject` mengembalikan `null` untuk slug kosong, respons kosong, atau HTTP 404 pada endpoint detail (sesuai kontrak not-found).
+
+## Bukti request-response nyata
+- Belum ada. Base URL/resource MockAPI dari PM belum tersedia di repository/sesi ini, sehingga pengujian live terhadap MockAPI belum dapat dijalankan. Pengujian yang ada memakai mock `fetch` (unit/integration test lokal), bukan respons server MockAPI produksi.
 - UI belum dialihkan ke API karena base URL MockAPI belum tersedia; view masih memakai fixture lokal. Setelah `VITE_API_BASE_URL` tersedia, wiring loading/empty/error/retry ke view dilakukan pada #21/#22.

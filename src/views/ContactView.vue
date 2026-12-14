@@ -1,12 +1,49 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import SummaryCard from '../components/SummaryCard.vue'
 import StatePanel from '../components/StatePanel.vue'
 import ArrowRightIcon from '../components/ArrowRightIcon.vue'
+import { createPortfolioApi } from '../services/portfolioApi'
 import { getLocalMemberContacts } from '../data/mockPortfolio'
 
-const contacts = computed(() => getLocalMemberContacts())
+const api = createPortfolioApi()
+
+const contacts = ref([])
+const status = ref('loading') // 'loading' | 'ready' | 'error'
+const error = ref(null)
+
+const errorMessage = computed(() => {
+  if (error.value?.code === 'not_configured') {
+    return 'The data service is not configured on the development environment (VITE_API_BASE_URL).'
+  }
+  return 'Sorry, data failed to load. Please try again.'
+})
+
+async function loadContacts() {
+  if (!api.isConfigured()) {
+    contacts.value = getLocalMemberContacts()
+    status.value = 'ready'
+    return
+  }
+
+  status.value = 'loading'
+  error.value = null
+
+  try {
+    contacts.value = await api.listContacts()
+    status.value = 'ready'
+  } catch (e) {
+    status.value = 'error'
+    error.value = e
+  }
+}
+
+loadContacts()
+
+function retryLoad() {
+  loadContacts()
+}
 </script>
 
 <template>
@@ -32,7 +69,24 @@ const contacts = computed(() => getLocalMemberContacts())
     </div>
 
     <StatePanel
-      v-if="contacts.length === 0"
+      v-if="status === 'loading'"
+      title="Loading contacts"
+      message="Loading contact data..."
+    />
+
+    <StatePanel
+      v-else-if="status === 'error'"
+      variant="error"
+      :title="'Failed to load contacts'"
+      :message="errorMessage"
+    >
+      <template #actions>
+        <button type="button" class="cg-btn cg-btn--primary" @click="retryLoad">Try Again</button>
+      </template>
+    </StatePanel>
+
+    <StatePanel
+      v-else-if="contacts.length === 0"
       title="No contacts available"
       message="No approved professional links are available yet."
     />
@@ -46,7 +100,7 @@ const contacts = computed(() => getLocalMemberContacts())
       >
         <template #actions>
           <a
-            v-for="link in member.public_links"
+            v-for="link in (member.public_links ?? []).filter((item) => Boolean(item?.url))"
             :key="link.url"
             class="cg-link"
             :href="link.url"

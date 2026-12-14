@@ -1,17 +1,71 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import StatePanel from '../components/StatePanel.vue'
+import { createPortfolioApi } from '../services/portfolioApi'
 import { formatProjectStatus, getLocalProjectBySlug, getLocalProjects } from '../data/mockPortfolio'
 
 const route = useRoute()
 
 // Parameter rute memakai `:id` demi kompatibilitas repo, dengan nilai berupa slug.
 const projectSlug = computed(() => String(route.params.id ?? ''))
-const project = computed(() => getLocalProjectBySlug(projectSlug.value))
-const otherProjects = computed(() =>
-  getLocalProjects().filter((item) => item.slug !== projectSlug.value)
-)
+
+const api = createPortfolioApi()
+
+const project = ref(null)
+const otherProjects = ref([])
+const status = ref('loading') // 'loading' | 'ready' | 'error'
+const error = ref(null)
+
+const errorMessage = computed(() => {
+  if (error.value?.code === 'not_configured') {
+    return 'The data service is not configured on the development environment (VITE_API_BASE_URL).'
+  }
+  return 'Sorry, data failed to load. Please try again.'
+})
+
+let loadRequestId = 0
+
+async function loadProject() {
+  const currentRequest = ++loadRequestId
+
+  if (!api.isConfigured()) {
+    project.value = getLocalProjectBySlug(projectSlug.value)
+    otherProjects.value = getLocalProjects().filter((item) => item.slug !== projectSlug.value)
+    status.value = 'ready'
+    return
+  }
+
+  status.value = 'loading'
+  project.value = null
+  error.value = null
+
+  try {
+    const detail = await api.getProject(projectSlug.value)
+
+    if (currentRequest !== loadRequestId) return
+
+    if (!detail) {
+      project.value = null
+      otherProjects.value = []
+      status.value = 'ready'
+      return
+    }
+
+    const list = await api.listProjects()
+    if (currentRequest !== loadRequestId) return
+
+    project.value = detail
+    otherProjects.value = list.filter((item) => item.slug !== projectSlug.value)
+    status.value = 'ready'
+  } catch (e) {
+    if (currentRequest !== loadRequestId) return
+    status.value = 'error'
+    error.value = e
+  }
+}
+
+watch(projectSlug, loadProject, { immediate: true })
 </script>
 
 <template>
@@ -23,7 +77,24 @@ const otherProjects = computed(() =>
     <p class="cg-eyebrow">Project Detail · /projects/{{ projectSlug }}</p>
 
     <StatePanel
-      v-if="!project"
+      v-if="status === 'loading'"
+      title="Loading project"
+      message="Loading project data..."
+    />
+
+    <StatePanel
+      v-else-if="status === 'error'"
+      variant="error"
+      :title="'Failed to load project'"
+      :message="errorMessage"
+    >
+      <template #actions>
+        <button type="button" class="cg-btn cg-btn--primary" @click="loadProject">Try Again</button>
+      </template>
+    </StatePanel>
+
+    <StatePanel
+      v-else-if="!project"
       heading-tag="h1"
       title="Proyek tidak ditemukan"
       :message="`Proyek dengan slug '${projectSlug}' tidak ditemukan.`"

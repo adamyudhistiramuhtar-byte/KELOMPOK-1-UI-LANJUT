@@ -113,9 +113,15 @@ export function createPortfolioApi({
     async getMember(slug) {
       const normalized = typeof slug === 'string' ? slug.trim() : ''
       if (!normalized) return null
-      const data = await request(`/members?slug=${encodeURIComponent(normalized)}`)
-      const found = asArray(data)[0]
-      return found ? normalizeMember(found) : null
+      try {
+        const data = await request(`/members?slug=${encodeURIComponent(normalized)}`)
+        const found = asArray(data)[0]
+        return found ? normalizeMember(found) : null
+      } catch (error) {
+        // Kontrak: slug yang tidak ditemukan pada endpoint detail mengembalikan null.
+        if (error instanceof ApiError && error.status === 404) return null
+        throw error
+      }
     },
     async listProjects() {
       const data = await request('/projects')
@@ -124,9 +130,15 @@ export function createPortfolioApi({
     async getProject(slug) {
       const normalized = typeof slug === 'string' ? slug.trim() : ''
       if (!normalized) return null
-      const data = await request(`/projects?slug=${encodeURIComponent(normalized)}`)
-      const found = asArray(data)[0]
-      return found ? normalizeProject(found) : null
+      try {
+        const data = await request(`/projects?slug=${encodeURIComponent(normalized)}`)
+        const found = asArray(data)[0]
+        return found ? normalizeProject(found) : null
+      } catch (error) {
+        // Kontrak: slug yang tidak ditemukan pada endpoint detail mengembalikan null.
+        if (error instanceof ApiError && error.status === 404) return null
+        throw error
+      }
     },
     async listContacts() {
       const data = await request('/contacts')

@@ -36,3 +36,50 @@ Status: **dimulai 14 Desember 2026** atas keputusan PM. Baseline perencanaan pro
 - **Kritis:** base URL/resource MockAPI (#4/#21) dan konten/izin anggota (#11).
 - **Risiko:** Sprint 2 hanya 7 hari efektif (14–20 Desember); fokus pada integrasi API, konten, dan refinement, bukan fitur baru dari nol.
 - **Bukan klaim:** tidak ada hasil API nyata, feedback stakeholder, atau ceremony yang dicatat sebelum terjadi.
+
+## Update implementasi Panji (branch `feature/21-22-api-integration-states`, 14 Desember 2026)
+
+### Issue #21 — Integrasi API request-response nyata
+- Audit PR #45 / `src/services/portfolioApi.js`: client MockAPI sudah ada (base URL dari `VITE_API_BASE_URL`, timeout 8000ms, `ApiError`, normalisasi array, method `listMembers/getMember/listProjects/getProject/listContacts`). Tidak dibuat ulang.
+- Perbaikan kecil client: `getMember/getProject` kini mengembalikan `null` saat endpoint detail merespons HTTP 404 (selaras kontrak "slug tidak ditemukan -> null/not found"), selain menangani respons kosong.
+- Wiring API ke view:
+  - `src/views/ProjectsView.vue` -> `listProjects()` saat mount.
+  - `src/views/ProjectView.vue` -> `getProject(slug)` + `listProjects()` (untuk "More Projects") saat mount/perubahan slug.
+  - `src/views/ContactView.vue` -> `listContacts()` saat mount.
+  - `src/views/TeamView.vue` -> `listMembers()` saat mount (konsistensi sumber data API).
+  - `src/views/MemberView.vue` -> `getMember(slug)` + `listMembers()` saat mount/perubahan slug (konsistensi sumber data API).
+- Fallback lokal: karena `VITE_API_BASE_URL` belum diberikan PM, view memakai fixture lokal hanya ketika API belum dikonfigurasi agar Sprint 1 tetap bisa diverifikasi. Saat base URL diisi, view akan memakai request MockAPI nyata. Ini bukan klaim integrasi MockAPI produksi.
+- Filter/search proyek tetap lokal di sisi client setelah data API diterima (tanpa request ulang saat filter berubah).
+
+### Issue #22 — Loading / empty / error / retry
+- Semua halaman cakupan memiliki state `loading`, `ready`, `error` dengan `StatePanel`.
+- Loading: pesan loading tampil saat request berjalan; data/empty tidak ditampilkan prematur.
+- Empty: array kosong dari API sukses menampilkan empty state; pencarian/filter tanpa hasil menampilkan "No matching projects" (berbeda dari empty data API).
+- Error: menampilkan pesan ramah pengguna; untuk `not_configured` menampilkan pesan konfigurasi env; tidak menampilkan stack trace/data palsu.
+- Retry: tombol "Try Again" memanggil ulang fungsi load (request baru). State kembali ke loading saat retry; sukses -> data/empty; gagal -> error.
+- Not-found detail proyek/anggota dipisahkan dari error API (menggunakan null/404-mapped-to-null).
+
+### File yang diubah (Panji)
+- `src/services/portfolioApi.js` (penanganan 404 detail -> null)
+- `src/views/ProjectsView.vue` (API + states)
+- `src/views/ProjectView.vue` (API + states)
+- `src/views/ContactView.vue` (API + states)
+- `src/views/TeamView.vue` (API + states, konsistensi)
+- `src/views/MemberView.vue` (API + states, konsistensi)
+- `tests/portfolioApi.test.js` (kasus 404 detail)
+- `tests/apiIntegration.test.js` (baru: loading/empty/error/retry/filter/detail/contact dengan mock fetch)
+- `docs/api-contract.md`, `docs/testing/test-cases.md`, `docs/testing/test-results.md`, `docs/sprints/sprint-02.md`
+
+### Pengujian yang dijalankan
+- `npm run lint` — lulus.
+- `npm test` — 8 file, 54 test lulus.
+- `npm run build` — lulus.
+
+### Blocker tersisa
+- **Base URL MockAPI + resource/data dari PM belum tersedia** (`VITE_API_BASE_URL` kosong). Integrasi request-response nyata ke MockAPI produksi belum bisa dibuktikan.
+- Konten/izin (#11) tetap di luar cakupan Panji.
+- Bukti API nyata (TC-API-13) harus dicatat setelah PM memberikan base URL.
+
+### Rekomendasi status
+- #21: **In Review / Blocked for live proof** — implementasi wiring API + kontrak + tests lulus; bukti request-response MockAPI nyata tertahan karena base URL belum diberikan.
+- #22: **In Review** — loading/empty/error/retry terimplementasi dan teruji dengan mock fetch; verifikasi live mengikuti saat base URL tersedia.

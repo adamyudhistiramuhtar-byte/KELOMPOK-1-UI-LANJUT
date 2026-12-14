@@ -1,19 +1,59 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import SummaryCard from '../components/SummaryCard.vue'
 import StatePanel from '../components/StatePanel.vue'
+import { createPortfolioApi } from '../services/portfolioApi'
 import { getLocalMemberBySlug, getLocalMembers } from '../data/mockPortfolio'
 
 const route = useRoute()
 
 // Parameter rute memakai `:id` demi kompatibilitas repo, dengan nilai berupa slug.
 const memberSlug = computed(() => String(route.params.id ?? ''))
-const member = computed(() => getLocalMemberBySlug(memberSlug.value))
-const allMembers = computed(() => getLocalMembers())
-const otherMembers = computed(() =>
-  getLocalMembers().filter((item) => item.slug !== memberSlug.value)
-)
+
+const api = createPortfolioApi()
+
+const member = ref(null)
+const allMembers = ref([])
+const status = ref('loading') // 'loading' | 'ready' | 'error'
+const error = ref(null)
+
+const errorMessage = computed(() => {
+  if (error.value?.code === 'not_configured') {
+    return 'The data service is not configured on the development environment (VITE_API_BASE_URL).'
+  }
+  return 'Sorry, data failed to load. Please try again.'
+})
+
+let loadRequestId = 0
+
+async function loadMemberData() {
+  const currentRequest = ++loadRequestId
+
+  if (!api.isConfigured()) {
+    allMembers.value = getLocalMembers()
+    member.value = getLocalMemberBySlug(memberSlug.value)
+    status.value = 'ready'
+    return
+  }
+
+  status.value = 'loading'
+  error.value = null
+
+  try {
+    const [list, found] = await Promise.all([api.listMembers(), api.getMember(memberSlug.value)])
+    if (currentRequest !== loadRequestId) return
+    allMembers.value = list
+    member.value = found ?? list.find((item) => item.slug === memberSlug.value)
+    status.value = 'ready'
+  } catch (e) {
+    if (currentRequest !== loadRequestId) return
+    status.value = 'error'
+    error.value = e
+  }
+}
+
+watch(memberSlug, loadMemberData, { immediate: true })
 
 const currentIndex = computed(() =>
   allMembers.value.findIndex((item) => item.slug === memberSlug.value)
@@ -26,6 +66,9 @@ const nextMember = computed(() =>
     ? allMembers.value[currentIndex.value + 1]
     : null
 )
+const otherMembers = computed(() =>
+  allMembers.value.filter((item) => item.slug !== memberSlug.value)
+)
 </script>
 
 <template>
@@ -37,7 +80,26 @@ const nextMember = computed(() =>
     <p class="cg-eyebrow">Member Profile · /team/{{ memberSlug }}</p>
 
     <StatePanel
-      v-if="!member"
+      v-if="status === 'loading'"
+      title="Loading member"
+      message="Loading member data..."
+    />
+
+    <StatePanel
+      v-else-if="status === 'error'"
+      variant="error"
+      :title="'Failed to load member'"
+      :message="errorMessage"
+    >
+      <template #actions>
+        <button type="button" class="cg-btn cg-btn--primary" @click="loadMemberData">
+          Try Again
+        </button>
+      </template>
+    </StatePanel>
+
+    <StatePanel
+      v-else-if="!member"
       heading-tag="h1"
       title="Profil tidak ditemukan"
       :message="`Anggota dengan slug '${memberSlug}' tidak ditemukan.`"
@@ -61,7 +123,7 @@ const nextMember = computed(() =>
 
       <div v-if="member.public_links?.length" class="cg-actions">
         <a
-          v-for="link in member.public_links"
+          v-for="link in (member.public_links ?? []).filter((item) => Boolean(item?.url))"
           :key="link.url"
           class="cg-btn cg-btn--secondary"
           :href="link.url"

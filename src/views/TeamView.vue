@@ -1,10 +1,47 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import SummaryCard from '../components/SummaryCard.vue'
 import StatePanel from '../components/StatePanel.vue'
+import { createPortfolioApi } from '../services/portfolioApi'
 import { getLocalMembers } from '../data/mockPortfolio'
 
-const members = computed(() => getLocalMembers())
+const api = createPortfolioApi()
+
+const members = ref([])
+const status = ref('loading') // 'loading' | 'ready' | 'error'
+const error = ref(null)
+
+const errorMessage = computed(() => {
+  if (error.value?.code === 'not_configured') {
+    return 'The data service is not configured on the development environment (VITE_API_BASE_URL).'
+  }
+  return 'Sorry, data failed to load. Please try again.'
+})
+
+async function loadMembers() {
+  if (!api.isConfigured()) {
+    members.value = getLocalMembers()
+    status.value = 'ready'
+    return
+  }
+
+  status.value = 'loading'
+  error.value = null
+
+  try {
+    members.value = await api.listMembers()
+    status.value = 'ready'
+  } catch (e) {
+    status.value = 'error'
+    error.value = e
+  }
+}
+
+loadMembers()
+
+function retryLoad() {
+  loadMembers()
+}
 </script>
 
 <template>
@@ -17,7 +54,24 @@ const members = computed(() => getLocalMembers())
     </p>
 
     <StatePanel
-      v-if="members.length === 0"
+      v-if="status === 'loading'"
+      title="Loading members"
+      message="Loading member data..."
+    />
+
+    <StatePanel
+      v-else-if="status === 'error'"
+      variant="error"
+      :title="'Failed to load members'"
+      :message="errorMessage"
+    >
+      <template #actions>
+        <button type="button" class="cg-btn cg-btn--primary" @click="retryLoad">Try Again</button>
+      </template>
+    </StatePanel>
+
+    <StatePanel
+      v-else-if="members.length === 0"
       title="No team members available"
       message="There are currently no published members available."
     />

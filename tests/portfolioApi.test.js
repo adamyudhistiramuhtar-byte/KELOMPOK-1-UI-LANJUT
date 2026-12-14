@@ -63,6 +63,14 @@ describe('MockAPI client (#4/#21)', () => {
     )
   })
 
+  it('mengembalikan null untuk detail yang merespons HTTP 404', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse({}, { ok: false, status: 404 }))
+    const api = createPortfolioApi({ baseUrl: 'https://demo.mockapi.io/api/v1', fetchImpl })
+
+    await expect(api.getMember('missing')).resolves.toBeNull()
+    await expect(api.getProject('missing')).resolves.toBeNull()
+  })
+
   it('menormalkan detail project dan kontributor', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(
       jsonResponse([

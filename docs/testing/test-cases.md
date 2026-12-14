@@ -1,6 +1,6 @@
-# Test cases — DRAFT / NOT RUN
+﻿# Test cases
 
-Skenario berikut belum dijalankan; hasil aktual hanya dicatat di [test-results](test-results.md). Data dan izin perlu disiapkan oleh tim.
+Skenario di bawah mencakup skenario Sprint 1 (sebagian sudah diuji otomatis) dan penambahan Sprint 2 untuk integrasi API/state Panji (#21/#22). Hasil aktual dicatat di [test-results](test-results.md). Pengujian API nyata MockAPI hanya dapat dijalankan setelah PM menyediakan `VITE_API_BASE_URL` dan resource.
 
 | ID | Persiapan dan langkah | Hasil yang diharapkan |
 | --- | --- | --- |
@@ -20,8 +20,21 @@ Skenario berikut belum dijalankan; hasil aktual hanya dicatat di [test-results](
 | TC-FR-14 | Pada /projects, sediakan status request dan respons dan jalankan skenario menampilkan status pengambilan data. | Tiap kondisi memunculkan state yang berbeda dan dapat dipahami. |
 | TC-FR-15 | Pada /projects, sediakan aktivasi retry dan jalankan skenario mengulangi request gagal. | Retry memicu request baru dan hasilnya ditampilkan. |
 | TC-FR-16 | Pada /team/:id; /projects/:id, sediakan aktivasi tautan kembali dan jalankan skenario mengembalikan pengunjung. | Tautan profil menuju /team dan tautan detail menuju /projects. |
+| TC-API-01 | Konfigurasi `VITE_API_BASE_URL` MockAPI. Buka `/projects`. Mock/fetch mengembalikan array proyek. | Halaman memanggil `GET /projects`, menampilkan loading lalu daftar proyek dari respons API. |
+| TC-API-02 | `/projects` dengan API mengembalikan `[]`. | Tampil empty state "No projects available" (bukan error). |
+| TC-API-03 | `/projects` dengan API gagal (network/5xx/timeout). Klik "Try Again". | Tampil error state + tombol retry; klik retry memicu request baru; jika sukses data tampil. |
+| TC-API-04 | `/projects` dengan data API tersedia. Gunakan search, filter kategori, filter status, Clear filters. | Filter/search bekerja lokal pada data API; tidak memicu request baru; empty hasil pencarian berbeda dari empty data API. |
+| TC-API-05 | Buka `/projects/:slug` dengan slug valid. | Memanggil `GET /projects?slug=:slug` (dan `GET /projects` untuk More Projects), menampilkan detail proyek, kontributor, dan tautan kembali. |
+| TC-API-06 | Buka `/projects/:slug` dengan slug tidak ditemukan (respons kosong/404). | Menampilkan not-found state "Proyek tidak ditemukan"; bukan error server. |
+| TC-API-07 | `/projects/:slug` request gagal lalu klik "Try Again". | Tampil error state; retry memicu request baru; slug tetap dari route. |
+| TC-API-08 | Buka `/contact` dengan API kontak sukses. | Memanggil `GET /contacts`, menampilkan nama/role/tautan profesional yang disetujui; tautan kosong tidak ditampilkan. |
+| TC-API-09 | `/contact` dengan API mengembalikan `[]`. | Tampil empty state kontak. |
+| TC-API-10 | `/contact` request gagal lalu klik "Try Again". | Tampil error state; retry memicu request baru. |
+| TC-API-11 | `portfolioApi` tanpa `VITE_API_BASE_URL`. | Method API melempar `ApiError` code `not_configured`; view menampilkan fallback lokal (dev) atau pesan konfigurasi sesuai konteks. |
+| TC-API-12 | `portfolioApi` menerima 500/timeout/network. | Melempar `ApiError` dengan code/status sesuai (`http_error`/`timeout`/`network`). |
+| TC-API-13 | Pengujian nyata MockAPI (setelah base URL diberikan). Jalankan GET `/projects`, `/projects?slug=:slug`, `/contacts`, `/members`, `/members?slug=:slug`. | Respons 200 dengan struktur sesuai kontrak; hasil dicatat sebagai bukti nyata (bukan mock). |
 
-## Non-functional cases — NOT RUN
+## Non-functional cases
 
 | ID | Skenario | Hasil diharapkan |
 | --- | --- | --- |
