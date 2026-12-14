@@ -585,6 +585,14 @@ code {
   margin-top: var(--space-2);
 }
 
+.cg-member-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
 .cg-btn {
   display: inline-flex;
   align-items: center;
@@ -714,6 +722,20 @@ code {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.cg-card__media--placeholder {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--color-bg-secondary), var(--color-surface));
+  border: 1px solid var(--color-border);
+}
+
+.cg-card__initials {
+  font-family: var(--font-display, serif);
+  font-size: var(--text-3xl, 2rem);
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
 }
 
 .cg-card__title {

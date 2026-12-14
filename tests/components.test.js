@@ -34,8 +34,27 @@ describe('Komponen Reusable (#6)', () => {
     expect(wrapper.find('a[href="/projects/commonground-portal"]').text()).toBe('View project')
   })
 
-  it('SummaryCard mendukung slot #media, #default, dan #actions', () => {
+  it('SummaryCard menampilkan inisial sebagai placeholder saat foto belum tersedia (#9/#10)', () => {
     const wrapper = mount(SummaryCard, {
+      props: { title: 'Sindi Rahmawati', placeholder: true },
+    })
+
+    const media = wrapper.find('.cg-card__media--placeholder')
+    expect(media.exists()).toBe(true)
+    expect(media.attributes('role')).toBe('img')
+    expect(wrapper.find('.cg-card__initials').text()).toBe('SR')
+  })
+
+  it('SummaryCard tidak menampilkan placeholder saat imageUrl tersedia', () => {
+    const wrapper = mount(SummaryCard, {
+      props: { title: 'Sindi Rahmawati', imageUrl: '/photo.jpg', placeholder: true },
+    })
+
+    expect(wrapper.find('.cg-card__media--placeholder').exists()).toBe(false)
+    expect(wrapper.find('img').attributes('src')).toBe('/photo.jpg')
+  })
+
+  it('SummaryCard mendukung slot #media, #default, dan #actions', () => {    const wrapper = mount(SummaryCard, {
       props: { title: 'Custom Card' },
       slots: {
         media: '<div class="custom-media">Preview</div>',

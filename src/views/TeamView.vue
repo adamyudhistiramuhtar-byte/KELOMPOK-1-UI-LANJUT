@@ -34,6 +34,7 @@ const members = computed(() => getLocalMembers())
         tags-label="Skills"
         :to="`/team/${member.slug}`"
         link-label="View profile"
+        placeholder
       />
     </div>
   </section>

@@ -10,8 +10,21 @@ const route = useRoute()
 // Parameter rute memakai `:id` demi kompatibilitas repo, dengan nilai berupa slug.
 const memberSlug = computed(() => String(route.params.id ?? ''))
 const member = computed(() => getLocalMemberBySlug(memberSlug.value))
+const allMembers = computed(() => getLocalMembers())
 const otherMembers = computed(() =>
   getLocalMembers().filter((item) => item.slug !== memberSlug.value)
+)
+
+const currentIndex = computed(() =>
+  allMembers.value.findIndex((item) => item.slug === memberSlug.value)
+)
+const prevMember = computed(() =>
+  currentIndex.value > 0 ? allMembers.value[currentIndex.value - 1] : null
+)
+const nextMember = computed(() =>
+  currentIndex.value !== -1 && currentIndex.value < allMembers.value.length - 1
+    ? allMembers.value[currentIndex.value + 1]
+    : null
 )
 </script>
 
@@ -37,7 +50,10 @@ const otherMembers = computed(() =>
     <article v-else class="cg-detail cg-section">
       <h1 class="cg-page-title">{{ member.name }}</h1>
       <p class="cg-card__meta">{{ member.role }}</p>
+
+      <h2 class="cg-section-title">About</h2>
       <p v-if="member.bio" class="cg-lead">{{ member.bio }}</p>
+      <p v-else class="cg-muted">This member has not published a biography yet.</p>
 
       <ul v-if="member.skills?.length" class="cg-tag-list" aria-label="Skills">
         <li v-for="skill in member.skills" :key="skill" class="cg-tag">{{ skill }}</li>
@@ -90,6 +106,28 @@ const otherMembers = computed(() =>
           </SummaryCard>
         </div>
       </section>
+
+      <nav
+        v-if="prevMember || nextMember"
+        class="cg-member-pagination cg-section cg-divider"
+        aria-label="Member navigation"
+      >
+        <RouterLink
+          v-if="prevMember"
+          class="cg-btn cg-btn--secondary"
+          :to="`/team/${prevMember.slug}`"
+        >
+          ← {{ prevMember.name }}
+        </RouterLink>
+        <span v-else></span>
+        <RouterLink
+          v-if="nextMember"
+          class="cg-btn cg-btn--secondary"
+          :to="`/team/${nextMember.slug}`"
+        >
+          {{ nextMember.name }} →
+        </RouterLink>
+      </nav>
 
       <section
         v-if="otherMembers.length"

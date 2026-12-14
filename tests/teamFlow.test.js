@@ -43,6 +43,25 @@ describe('Alur kartu -> detail -> refresh dengan fixture lokal (#3 + #6 + #7)', 
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
+  it('profil individual menampilkan About dan navigasi antaranggota (#10)', async () => {
+    const router = createAppRouter(createMemoryHistory())
+    await router.push('/team/alexius')
+    await router.isReady()
+
+    const wrapper = mount(App, {
+      global: { plugins: [router] },
+    })
+
+    expect(wrapper.find('h1').text()).toBe('Alexius Prasta Nugraha')
+    expect(wrapper.text()).toContain('About')
+    expect(wrapper.find('ul[aria-label="Skills"]').exists()).toBe(true)
+
+    const pagination = wrapper.find('nav[aria-label="Member navigation"]')
+    expect(pagination.exists()).toBe(true)
+    expect(wrapper.find('a[href="/team/adam"]').exists()).toBe(true)
+    expect(wrapper.find('a[href="/team/marza"]').exists()).toBe(true)
+  })
+
   it('membuka detail proyek dari kartu di /projects dan menautkan kontributor ke profil', async () => {
     const router = createAppRouter(createMemoryHistory())
     await router.push('/projects')
