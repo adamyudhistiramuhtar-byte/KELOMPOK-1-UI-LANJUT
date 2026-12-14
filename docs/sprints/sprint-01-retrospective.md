@@ -30,3 +30,9 @@ Status: **retrospective asinkron, 14 Desember 2026**, disusun dari bukti commit,
 | Finalisasi kontrak API dan penyedia (#4 → #21) | Panji Laryan | Sprint 2 | `docs/api-contract.md`, PR #21 | Open |
 | Tambah uji browser responsif/aksesibilitas | Sindi Rahmawati / Alexius | Sprint 2 | Skenario + hasil uji | Open |
 | Ganti placeholder inisial dengan foto resmi | Alexius / Sindi | Setelah #11 | PR + screenshot | Open |
+
+## Keputusan PM — 14 Desember 2026
+- Sprint 1 ditutup sebagai engineering-complete; #4 (kontrak/API) dan #11 (konten/izin) menjadi backlog Sprint 2.
+- Placeholder inisial diterima untuk #9/#10 sampai foto resmi tersedia.
+- Penyedia API: MockAPI. Sprint 2 berjalan 14–20 Desember 2026 tanpa backdating.
+- Action item di atas tetap berlaku dan dipantau pada Sprint 2.
