@@ -98,12 +98,13 @@ viewport, ditambah pemeriksaan keyboard/focus mobile yang lulus.
   belum terdokumentasi → section relevan disembunyikan atau memakai data yang ada.
 - Hanya GitHub tersedia sebagai direct link; LinkedIn/Instagram/email belum tersedia.
 - Contact form belum punya endpoint/email nyata → perilaku jujur tanpa sukses palsu. Form tetap
-  ada sebagai composer opsional (bukan inbox kolektif), berbeda dari acceptance awal #16 dan
-  dicatat untuk keputusan PIC.
+  ada sebagai composer opsional (bukan inbox kolektif); review board internal 17 Desember 2026
+  menerima deviasi dari kalimat awal acceptance #16.
 - Deployment publik belum diverifikasi dalam sesi ini; `vercel.json` menyediakan SPA fallback.
-- Review manusia dan persetujuan final tiap PIC tetap diperlukan; stack PR ini tidak menggantikan
-  review tersebut. Bukti Sprint 2 tambahan: `docs/11-content-inventory.md`,
-  `docs/20-project-content-evidence.md`, `docs/sprints/sprint-02-review.md`.
+- Review board internal 17 Desember 2026 menyelesaikan verifikasi acceptance dan mencatat tindak
+  lanjut merge/deploy pada `docs/sprints/sprint-02-review.md`; review eksternal/dosen tetap perlu.
+  Bukti Sprint 2 tambahan: `docs/11-content-inventory.md`, `docs/20-project-content-evidence.md`,
+  `docs/sprints/sprint-02-review.md`.
 
 ## I. Matriks cakupan per anggota
 | Anggota | Fokus | Deliverable utama |

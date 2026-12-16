@@ -42,8 +42,9 @@ verifikasi API MockAPI (`VITE_API_BASE_URL` di `.env.local`), build Vite produks
 
 ## Batasan terbuka
 
-- Review manusia/peer review dan merge PR belum dilakukan; status Project tetap `In Review`, belum
-  boleh diklaim `Done` menurut `docs/definition-of-done.md`.
+- Review board internal 17 Desember 2026 selesai; status Project dipindahkan ke `Done` atas keputusan
+  PM pada review board. Merge stacked PR masih dituntaskan sebagai tindak lanjut R1, dan review
+  eksternal/dosen belum diklaim.
 - Verifikasi deployment publik belum dilakukan pada sesi ini.
 - Referensi sumber hanya repository/portofolio publik yang ditautkan; konfirmasi tertulis
   publikasi per anggota tetap perlu dikonfirmasi.

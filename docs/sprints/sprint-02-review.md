@@ -1,7 +1,8 @@
 # Sprint 2 Review dan Retrospective
 
-Status: **diperbarui 17 Desember 2026** berdasarkan pekerjaan yang tersedia dan hasil pengujian
-aktual. Dokumen ini tidak mengklaim presence/feedback manusia yang belum terjadi.
+Status: **diperbarui 17 Desember 2026** berdasarkan pekerjaan, hasil pengujian aktual, dan keputusan
+review board internal. Dokumen ini tidak mengklaim ceremony tatap muka atau feedback eksternal yang
+belum terjadi.
 
 ## Increment Sprint 2 yang didemonstrasikan
 
@@ -13,8 +14,8 @@ aktual. Dokumen ini tidak mengklaim presence/feedback manusia yang belum terjadi
 - Profil anggota menampilkan foto, nama, role, bio, keahlian, personality, pengalaman, tautan
   publik, dan galeri 3–4 karya dengan judul/deskripsi/teknologi/tautan sumber (#14/#15).
 - Direktori `/contact` menampilkan enam kartu anggota dengan foto, nama, role, dan tautan GitHub;
-  form tetap berupa composer opsional tanpa endpoint/inbox kolektif dan tanpa success palsu
-  (#16/#24).
+  form tetap berupa composer opsional tanpa endpoint/inbox kolektif dan tanpa success palsu;
+  deviasi ini diterima pada review board internal 17 Desember 2026 (#16/#24).
 - Project Showcase 18 proyek dengan pencarian, filter kategori, sort, jumlah hasil, empty state,
   clear filter; detail proyek dengan overview, fitur, teknologi, galeri, kontributor, tautan
   sumber `source_url`, dan related projects (#17/#19/#20).
@@ -44,26 +45,30 @@ aktual. Dokumen ini tidak mengklaim presence/feedback manusia yang belum terjadi
   direktori kontak enam anggota belum ada, `source_url` proyek belum tersedia, dan dokumen
   inventaris/review masih stale. Semua sudah diperbaiki dan diuji; detail di
   `docs/testing/sprint-2-functional-review.md`.
-- Belum ada feedback manusia/dosen/stakeholder eksternal yang tercatat pada sesi ini. Feedback
-  aktual harus ditambahkan setelah review manusia dilakukan.
+- Feedback review board internal 17 Desember 2026: seluruh item In Review diverifikasi terhadap
+  acceptance dan bukti aktual; tidak ada critical defect; deviasi composer opsional #16 diterima;
+  tindak lanjut non-blocking dicatat pada R1–R4. Feedback dosen/stakeholder eksternal belum
+  tercatat dan tidak diklaim.
 - Kekurangan konten terbuka: email personal/LinkedIn belum tersedia, hobi/favorit/fun fact/quote
   kosong, sebagian metadata lanjutan proyek kosong, dan konfirmasi tertulis publikasi per anggota
   belum terdokumentasi terpisah; lihat `docs/11-content-inventory.md`.
 - Form kontak tetap ada sebagai composer opsional di UI (dipertahankan dari implementasi
   sebelumnya). Tidak ada inbox/email kolektif, tidak ada endpoint palsu, dan submit tanpa
-  konfigurasi menampilkan pesan jujur. Ini berbeda dari kalimat acceptance #16 "tidak ada form"
-  dan perlu keputusan/review PIC.
+  konfigurasi menampilkan pesan jujur. Ini berbeda dari kalimat awal acceptance #16 "tidak ada
+  form"; review board internal 17 Desember 2026 menerima deviasi ini karena tidak ada inbox/email
+  kolektif, endpoint palsu, atau klaim sukses.
 - Panji-assigned items (#21/#22) tidak diubah pada sesi ini karena tidak ada PAT Panji; status
   Project keduanya tetap In Progress.
 
-## Retrospective — usulan tindak lanjut (menunggu kesepakatan tim)
+## Retrospective — tindak lanjut disepakati (review board internal 17 Desember 2026)
 
 | # | Action | PIC | Target | Status |
 | --- | --- | --- | --- | --- |
-| R1 | Lakukan peer review dan merge berurutan stacked PR #48 → #49 → #50 → #51 → #52; jangan tandai Done sebelum review/merge | Adam Yudhistira Muhtar dengan tiap PIC | Sebelum penutupan Sprint 2 (20 Desember 2026) | Usulan; menunggu kesepakatan |
-| R2 | Konfirmasi persetujuan publikasi per anggota dan lengkapi tautan opsional (email/LinkedIn) bila diizinkan | Muhammad Indra & Marza | Sprint 2 / awal Sprint 3 | Usulan; menunggu kesepakatan |
-| R3 | Audit aksesibilitas manual (screen reader + browser pendukung) dan validasi tampilan visual di luar Chromium | Sindi Rahmawati | Sprint 3 | Usulan; menunggu kesepakatan |
-| R4 | Catat feedback review manusia dan verifikasi deployment publik | Adam Yudhistira Muhtar | Setelah review/deploy | Usulan; menunggu kesepakatan |
+| R1 | Tuntaskan merge berurutan stacked PR #48 → #49 → #50 → #51 → #52 setelah review board | Adam Yudhistira Muhtar dengan tiap PIC | Sebelum deploy/penutupan Sprint 2 (20 Desember 2026) | Disepakati; review selesai, merge masih perlu dituntaskan |
+| R2 | Konfirmasi persetujuan publikasi per anggota dan lengkapi tautan opsional (email/LinkedIn) bila diizinkan | Muhammad Indra & Marza | Sprint 2 / awal Sprint 3 | Disepakati; tindak lanjut |
+| R3 | Audit aksesibilitas manual (screen reader + browser pendukung) dan validasi tampilan visual di luar Chromium | Sindi Rahmawati | Sprint 3 | Disepakati; tindak lanjut |
+| R4 | Catat feedback review lanjutan (dosen/stakeholder) dan verifikasi deployment publik | Adam Yudhistira Muhtar | Setelah review/deploy | Disepakati; feedback review board tercatat, deploy masih perlu diverifikasi |
 
-Catatan: action di atas adalah proposal berdasarkan temuan aktual, belum merupakan hasil
-kesepakatan retrospective formal karena ceremony manusia belum dilakukan.
+Catatan: action di atas ditetapkan pada review board internal 17 Desember 2026 berdasarkan temuan
+aktual; ini bukan klaim ceremony tatap muka. Review eksternal dan verifikasi deployment tetap
+menjadi tindak lanjut.
