@@ -16,11 +16,13 @@ const routes = [
 ]
 
 const viewports = [
+  { name: 'wide-1920', width: 1920, height: 1080 },
   { name: 'desktop-1440', width: 1440, height: 900 },
   { name: 'compact-1024', width: 1024, height: 768 },
   { name: 'tablet-768', width: 768, height: 1024 },
   { name: 'mobile-390', width: 390, height: 844 },
-  { name: 'mobile-360', width: 360, height: 640 },
+  { name: 'mobile-375', width: 375, height: 667 },
+  { name: 'mobile-320', width: 320, height: 640 },
 ]
 
 async function injectAxe(page) {
@@ -65,12 +67,68 @@ async function checkRoute(page, route) {
   }
 }
 
+async function checkKeyboardNavigation(page) {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' })
+  const toggle = page.locator('button.cg-nav-toggle')
+  await toggle.focus()
+  await page.keyboard.press('Enter')
+  await page.waitForTimeout(80)
+  const expanded = await toggle.getAttribute('aria-expanded')
+  await page.keyboard.press('Tab')
+  const firstLinkFocused = await page.evaluate(() => {
+    const active = document.activeElement
+    return {
+      isNavLink: Boolean(active?.closest?.('#primary-nav-menu a')),
+      label: active?.textContent?.trim() || '',
+    }
+  })
+  const focusStyle = await page.evaluate(() => {
+    const style = window.getComputedStyle(document.activeElement)
+    return {
+      outlineStyle: style.outlineStyle,
+      outlineWidth: style.outlineWidth,
+      boxShadow: style.boxShadow,
+    }
+  })
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(80)
+  const collapsed = await toggle.getAttribute('aria-expanded')
+  const focusReturned = await page.evaluate(
+    () => document.activeElement === document.querySelector('button.cg-nav-toggle')
+  )
+  const visibleFocus =
+    (focusStyle.outlineStyle !== 'none' && focusStyle.outlineWidth !== '0px') ||
+    (focusStyle.boxShadow && focusStyle.boxShadow !== 'none')
+  return {
+    expanded: expanded === 'true',
+    collapsed: collapsed === 'false',
+    firstLinkFocused,
+    focusReturned,
+    visibleFocus,
+    focusStyle,
+  }
+}
+
 async function main() {
   const browser = await chromium.launch()
   const context = await browser.newContext()
   const page = await context.newPage()
 
   let failures = 0
+
+  const keyboard = await checkKeyboardNavigation(page)
+  const keyboardPass = Boolean(
+    keyboard.expanded &&
+    keyboard.collapsed &&
+    keyboard.firstLinkFocused.isNavLink &&
+    keyboard.focusReturned &&
+    keyboard.visibleFocus
+  )
+  if (!keyboardPass) failures += 1
+  console.log(
+    `[keyboard-mobile-390] / | toggle=${keyboard.expanded ? 'open' : 'FAIL'} | escape=${keyboard.collapsed ? 'close' : 'FAIL'} | focus-return=${keyboard.focusReturned ? 'pass' : 'FAIL'} | focus-ring=${keyboard.visibleFocus ? 'pass' : 'FAIL'}`
+  )
 
   for (const viewport of viewports) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height })
