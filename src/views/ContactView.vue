@@ -1,91 +1,367 @@
 <script setup>
-import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
-import SummaryCard from '../components/SummaryCard.vue'
-import StatePanel from '../components/StatePanel.vue'
-import ArrowRightIcon from '../components/ArrowRightIcon.vue'
-import { useCommonGroundData } from '../composables/useCommonGroundData'
+import { computed, reactive, ref } from 'vue'
+import { usePortfolioData } from '../composables/usePortfolioData'
+import SectionHeading from '../components/SectionHeading.vue'
+import ErrorState from '../components/ErrorState.vue'
+import LoadingState from '../components/LoadingState.vue'
 
-const { status, data, error, retry } = useCommonGroundData()
-const contacts = computed(() => data.value.contacts)
+const { status, data, error, retry } = usePortfolioData()
 
-const errorMessage = computed(() =>
+const contactEmail = String(import.meta.env?.VITE_CONTACT_EMAIL ?? '').trim()
+const contactEndpoint = String(import.meta.env?.VITE_CONTACT_ENDPOINT ?? '').trim()
+
+const formRef = ref(null)
+const nameInputRef = ref(null)
+
+const form = reactive({
+  name: '',
+  email: '',
+  subject: '',
+  inquiry: '',
+  message: '',
+})
+
+const errors = reactive({
+  name: '',
+  email: '',
+  subject: '',
+  inquiry: '',
+  message: '',
+})
+
+const inquiryOptions = [
+  'Project Collaboration',
+  'Creative Partnership',
+  'General Inquiry',
+  'Just Saying Hi',
+  'Something Else',
+]
+
+const submitStatus = ref('idle') // idle | validating | loading | success | error | mailto | unconfigured
+const submitMessage = ref('')
+
+const loadingMembers = computed(() => status.value === 'loading')
+
+const membersErrorMessage = computed(() =>
   status.value === 'error' && error.value
-    ? String((error.value && error.value.message) || error.value)
-    : ''
+    ? String(error.value.message || error.value)
+    : 'Something went wrong while loading contact links.'
 )
+
+const directLinks = computed(() => {
+  const seen = new Set()
+  const links = []
+  for (const member of data.value.members) {
+    for (const link of member.public_links ?? []) {
+      if (!link?.url || seen.has(link.url)) continue
+      seen.add(link.url)
+      links.push({ label: link.label || 'Link', url: link.url, owner: member.name })
+    }
+  }
+  return links
+})
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function validate() {
+  errors.name = form.name.trim() ? '' : 'Hold up! Bagian ini masih perlu diisi.'
+  errors.subject = form.subject.trim() ? '' : 'Hold up! Bagian ini masih perlu diisi.'
+  errors.inquiry = form.inquiry ? '' : 'Hold up! Bagian ini masih perlu diisi.'
+  errors.message = form.message.trim() ? '' : 'Hold up! Bagian ini masih perlu diisi.'
+
+  if (!form.email.trim()) {
+    errors.email = 'Hold up! Bagian ini masih perlu diisi.'
+  } else if (!EMAIL_PATTERN.test(form.email.trim())) {
+    errors.email = 'Hmm, format email-nya kayaknya belum benar. Coba cek lagi.'
+  } else {
+    errors.email = ''
+  }
+
+  return Object.values(errors).every((value) => !value)
+}
+
+function scrollToForm() {
+  formRef.value?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  nameInputRef.value?.focus?.({ preventScroll: true })
+}
+
+function resetStatus() {
+  submitStatus.value = 'idle'
+  submitMessage.value = ''
+}
+
+async function submitForm() {
+  resetStatus()
+  if (!validate()) {
+    submitStatus.value = 'error'
+    submitMessage.value = 'Hold up! Bagian ini masih perlu diisi.'
+    return
+  }
+
+  const payload = {
+    name: form.name.trim(),
+    email: form.email.trim(),
+    subject: form.subject.trim(),
+    inquiry: form.inquiry,
+    message: form.message.trim(),
+  }
+
+  if (contactEndpoint) {
+    submitStatus.value = 'loading'
+    submitMessage.value = 'SENDING GOOD VIBES... AND YOUR MESSAGE.'
+    try {
+      const response = await fetch(contactEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      submitStatus.value = 'success'
+      submitMessage.value = "IT'S SENT!"
+      form.name = ''
+      form.email = ''
+      form.subject = ''
+      form.inquiry = ''
+      form.message = ''
+    } catch {
+      submitStatus.value = 'error'
+      submitMessage.value = "OOPS. THAT WASN'T PART OF THE PLAN."
+    }
+    return
+  }
+
+  if (contactEmail) {
+    const subject = encodeURIComponent(`[KELOMPOK 1] ${payload.subject}`)
+    const body = encodeURIComponent(
+      `Name: ${payload.name}\nEmail: ${payload.email}\nInquiry: ${payload.inquiry}\n\n${payload.message}`
+    )
+    if (typeof window !== 'undefined') {
+      window.location.href = `mailto:${contactEmail}?subject=${subject}&body=${body}`
+    }
+    submitStatus.value = 'mailto'
+    submitMessage.value =
+      'We opened your email app with a draft. Nothing is sent until you hit send there — no fake success here.'
+    return
+  }
+
+  submitStatus.value = 'unconfigured'
+  submitMessage.value =
+    'Online sending is not configured yet (no submission endpoint or contact email). Please reach out through the direct links below — we did not fake a success message.'
+}
 </script>
 
 <template>
-  <section class="cg-section">
-    <div class="cg-navy-band cg-navy-band--centered">
-      <div class="cg-container cg-section">
-        <p class="cg-eyebrow">Contact · /contact</p>
-        <h1 class="cg-navy-band__display">
-          Connect with the team.
-          <em>One shared direction.</em>
-        </h1>
-        <p class="cg-lead">
-          Approved professional links for each member of CommonGround. No contact form or shared
-          inbox is used.
-        </p>
-        <div class="cg-actions">
-          <RouterLink class="cg-btn cg-btn--inverted" to="/team">
-            <span>Browse Member Profiles</span>
-            <ArrowRightIcon />
-          </RouterLink>
-        </div>
+  <div class="cg-contact-view">
+    <section class="cg-band cg-band--hero cg-band--dark">
+      <div class="cg-container">
+        <header class="cg-page-hero">
+          <p class="cg-eyebrow">Contact</p>
+          <h1 class="cg-page-hero__title">GOT A GOOD IDEA? DON'T GATEKEEP.</h1>
+          <p class="cg-page-hero__lead">
+            No awkward introductions. No complicated conversations. Just a good place to start.
+            Punya ide yang ingin diwujudkan, pertanyaan, atau peluang kolaborasi? Ceritain ke kami.
+          </p>
+          <div class="cg-actions">
+            <button type="button" class="cg-btn cg-btn--inverted" @click="scrollToForm">
+              START A CONVERSATION <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </header>
       </div>
-    </div>
+    </section>
 
-    <StatePanel
-      v-if="status === 'loading'"
-      title="Loading contacts"
-      message="Loading approved contact links from the data source."
-    >
-      <template #actions>
-        <button type="button" class="cg-btn cg-btn--secondary" @click="retry">Retry</button>
-      </template>
-    </StatePanel>
+    <section class="cg-band cg-band--subtle">
+      <div class="cg-container cg-contact-layout">
+        <section
+          ref="formRef"
+          class="cg-section cg-contact-panel"
+          aria-labelledby="contact-form-title"
+        >
+          <SectionHeading
+            eyebrow="Drop the details"
+            title="DROP THE DETAILS. WE'RE LISTENING."
+            description="Isi sedikit informasi tentang apa yang ingin dibahas. Nggak perlu formal-formal banget, just tell us what's on your mind."
+            title-id="contact-form-title"
+          />
 
-    <StatePanel
-      v-else-if="status === 'error'"
-      variant="error"
-      title="Failed to load contacts"
-      :message="errorMessage"
-    >
-      <template #actions>
-        <button type="button" class="cg-btn cg-btn--secondary" @click="retry">Retry</button>
-      </template>
-    </StatePanel>
+          <form class="cg-form" novalidate @submit.prevent="submitForm">
+            <div class="cg-form__grid cg-form__grid--2">
+              <div class="cg-field" :class="{ 'cg-field--invalid': errors.name }">
+                <label class="cg-field__label" for="contact-name">Your Name</label>
+                <input
+                  id="contact-name"
+                  ref="nameInputRef"
+                  v-model="form.name"
+                  class="cg-field__control"
+                  type="text"
+                  placeholder="What should we call you?"
+                  autocomplete="name"
+                  :aria-invalid="Boolean(errors.name)"
+                  :aria-describedby="errors.name ? 'error-name' : undefined"
+                />
+                <p v-if="errors.name" id="error-name" class="cg-field__error">{{ errors.name }}</p>
+              </div>
 
-    <StatePanel
-      v-else-if="contacts.length === 0"
-      title="No contacts available"
-      message="No approved professional links are available yet."
-    />
+              <div class="cg-field" :class="{ 'cg-field--invalid': errors.email }">
+                <label class="cg-field__label" for="contact-email">Email Address</label>
+                <input
+                  id="contact-email"
+                  v-model="form.email"
+                  class="cg-field__control"
+                  type="email"
+                  placeholder="Where can we reach you?"
+                  autocomplete="email"
+                  :aria-invalid="Boolean(errors.email)"
+                  :aria-describedby="errors.email ? 'error-email' : undefined"
+                />
+                <p v-if="errors.email" id="error-email" class="cg-field__error">
+                  {{ errors.email }}
+                </p>
+              </div>
 
-    <div v-else class="cg-grid cg-grid--2">
-      <SummaryCard
-        v-for="member in contacts"
-        :key="member.slug"
-        :title="member.name"
-        :meta="member.role"
-      >
-        <template #actions>
-          <a
-            v-for="link in member.public_links"
-            :key="link.url"
-            class="cg-link"
-            :href="link.url"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {{ link.label }}
-          </a>
-          <RouterLink class="cg-link" :to="`/team/${member.slug}`">View profile</RouterLink>
-        </template>
-      </SummaryCard>
-    </div>
-  </section>
+              <div class="cg-field" :class="{ 'cg-field--invalid': errors.subject }">
+                <label class="cg-field__label" for="contact-subject">Subject</label>
+                <input
+                  id="contact-subject"
+                  v-model="form.subject"
+                  class="cg-field__control"
+                  type="text"
+                  placeholder="What's this about?"
+                  :aria-invalid="Boolean(errors.subject)"
+                  :aria-describedby="errors.subject ? 'error-subject' : undefined"
+                />
+                <p v-if="errors.subject" id="error-subject" class="cg-field__error">
+                  {{ errors.subject }}
+                </p>
+              </div>
+
+              <div class="cg-field" :class="{ 'cg-field--invalid': errors.inquiry }">
+                <label class="cg-field__label" for="contact-inquiry">Inquiry Type</label>
+                <select
+                  id="contact-inquiry"
+                  v-model="form.inquiry"
+                  class="cg-select"
+                  :aria-invalid="Boolean(errors.inquiry)"
+                  :aria-describedby="errors.inquiry ? 'error-inquiry' : undefined"
+                >
+                  <option value="">Choose your reason</option>
+                  <option v-for="option in inquiryOptions" :key="option" :value="option">
+                    {{ option.toUpperCase() }}
+                  </option>
+                </select>
+                <p v-if="errors.inquiry" id="error-inquiry" class="cg-field__error">
+                  {{ errors.inquiry }}
+                </p>
+              </div>
+            </div>
+
+            <div class="cg-field" :class="{ 'cg-field--invalid': errors.message }">
+              <label class="cg-field__label" for="contact-message">Your Message</label>
+              <textarea
+                id="contact-message"
+                v-model="form.message"
+                class="cg-field__control cg-textarea"
+                placeholder="Spill the idea. We're listening..."
+                :aria-invalid="Boolean(errors.message)"
+                :aria-describedby="errors.message ? 'error-message' : undefined"
+              ></textarea>
+              <p v-if="errors.message" id="error-message" class="cg-field__error">
+                {{ errors.message }}
+              </p>
+            </div>
+
+            <div class="cg-actions">
+              <button
+                type="submit"
+                class="cg-btn cg-btn--primary"
+                :disabled="submitStatus === 'loading'"
+              >
+                SEND IT, LET'S GO ↗
+              </button>
+            </div>
+
+            <p class="cg-field__hint">
+              Informasi yang kamu kirim hanya digunakan untuk menanggapi pesan atau pertanyaan yang
+              disampaikan.
+            </p>
+
+            <div
+              v-if="submitStatus !== 'idle'"
+              class="cg-form-status"
+              :class="{
+                'cg-form-status--loading': submitStatus === 'loading',
+                'cg-form-status--success': submitStatus === 'success',
+                'cg-form-status--error':
+                  submitStatus === 'error' ||
+                  submitStatus === 'unconfigured' ||
+                  submitStatus === 'mailto',
+              }"
+              :role="submitStatus === 'error' ? 'alert' : 'status'"
+              aria-live="polite"
+            >
+              <p>{{ submitMessage }}</p>
+              <div
+                v-if="submitStatus === 'error' || submitStatus === 'unconfigured'"
+                class="cg-actions"
+              >
+                <button type="button" class="cg-btn cg-btn--secondary" @click="resetStatus">
+                  GIVE IT ANOTHER SHOT ↗
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <aside class="cg-contact-aside" aria-labelledby="direct-contact-title">
+          <SectionHeading
+            eyebrow="Direct contact"
+            title="NOT INTO FORMS? THAT'S COOL TOO."
+            description="Kalau form terasa terlalu panjang, langsung sapa kami lewat kanal di bawah ini."
+            title-id="direct-contact-title"
+          />
+
+          <LoadingState
+            v-if="loadingMembers"
+            title="LOADING THE GOOD STUFF..."
+            message="Fetching contact links from the data source."
+          />
+
+          <ErrorState
+            v-else-if="status === 'error'"
+            :message="membersErrorMessage"
+            @retry="retry"
+          />
+
+          <template v-else>
+            <div v-if="contactEmail" class="cg-contact-card">
+              <p class="cg-contact-card__label">Email</p>
+              <a
+                class="cg-contact-card__value cg-contact-card__link"
+                :href="`mailto:${contactEmail}`"
+              >
+                {{ contactEmail }}
+              </a>
+            </div>
+
+            <div v-for="link in directLinks" :key="link.url" class="cg-contact-card">
+              <p class="cg-contact-card__label">{{ link.label }} · {{ link.owner }}</p>
+              <a
+                class="cg-contact-card__value cg-contact-card__link"
+                :href="link.url"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {{ link.url.replace(/^https?:\/\//, '') }}
+                <span aria-hidden="true"> ↗</span>
+              </a>
+            </div>
+
+            <p v-if="!contactEmail && !directLinks.length" class="cg-muted">
+              No public contact links are published yet.
+            </p>
+          </template>
+        </aside>
+      </div>
+    </section>
+  </div>
 </template>
