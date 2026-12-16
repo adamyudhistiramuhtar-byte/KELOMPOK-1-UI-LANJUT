@@ -32,9 +32,22 @@ function parseMaybeJson(value, fallback) {
   return value
 }
 
+function asBoolean(value) {
+  if (typeof value === 'boolean') return value
+  if (typeof value === 'string') return value.trim().toLowerCase() === 'true'
+  return false
+}
+
+function asNullableString(value) {
+  if (value === null || value === undefined) return null
+  const trimmed = String(value).trim()
+  return trimmed ? trimmed : null
+}
+
 function normalizeMember(member) {
   const skills = asArray(parseMaybeJson(member?.skills, []))
   const public_links = asArray(parseMaybeJson(member?.public_links, []))
+  const hobbies = asArray(parseMaybeJson(member?.hobbies, []))
   const rawItems = parseMaybeJson(member?.portfolio_items, [])
   const portfolio_items = asArray(rawItems)
     .map((item) => ({
@@ -42,15 +55,38 @@ function normalizeMember(member) {
       technologies: asArray(parseMaybeJson(item?.technologies, [])),
     }))
     .sort((a, b) => Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0))
-  return { ...member, skills, public_links, portfolio_items }
+  return {
+    ...member,
+    photo_url: asNullableString(member?.photo_url),
+    preferred_name: asNullableString(member?.preferred_name),
+    personality: asNullableString(member?.personality),
+    experience: asNullableString(member?.experience),
+    favorites: asNullableString(member?.favorites),
+    fun_fact: asNullableString(member?.fun_fact),
+    quote: asNullableString(member?.quote),
+    hobbies,
+    skills,
+    public_links,
+    portfolio_items,
+  }
 }
 
 function normalizeProject(project) {
   return {
     ...project,
+    featured: asBoolean(parseMaybeJson(project?.featured, false)),
+    year: project?.year ?? null,
+    audience: asNullableString(project?.audience),
+    scope: asNullableString(project?.scope),
+    timeline: asNullableString(project?.timeline),
+    problem: asNullableString(project?.problem),
+    solution: asNullableString(project?.solution),
     technologies: asArray(parseMaybeJson(project?.technologies, [])),
     objectives: asArray(parseMaybeJson(project?.objectives, [])),
     features: asArray(parseMaybeJson(project?.features, [])),
+    process: asArray(parseMaybeJson(project?.process, [])),
+    results: asArray(parseMaybeJson(project?.results, [])),
+    learnings: asArray(parseMaybeJson(project?.learnings, [])),
     gallery: asArray(parseMaybeJson(project?.gallery, [])),
     project_contributors: asArray(parseMaybeJson(project?.project_contributors, [])),
   }

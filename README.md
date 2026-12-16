@@ -1,6 +1,10 @@
 # Kelompok 1 — Team Portfolio Website
 
-> Sprint 1 core member flow is implemented on `main`; team content approval, real API integration, and peer review remain open. See [actual test results](docs/testing/test-results.md).
+> KELOMPOK 1 portfolio is implemented on the Sprint 2 feature stack (final integration branch
+> `feature/24-32-final-integration-docs`, stacked on `feature/sprint-2-data-layer` / PR #46):
+> five required features, 18 real projects, MockAPI integration, responsive design, and automated
+> tests. Remaining content gaps and human review are documented honestly in the
+> [final report](docs/final-report.md) and [actual test results](docs/testing/test-results.md).
 
 ## Project Overview dan Product Goal
 Website portofolio responsif untuk mengenalkan enam anggota, kompetensi, karya, proyek, dan kontak profesional yang disetujui untuk publikasi. Mata kuliah Pengembangan UI Lanjut; Agile dengan Scrum yang diadaptasi.
@@ -15,7 +19,11 @@ Beranda `/` berisi hero, nilai, CTA Tim dan Proyek serta tautan teks proyek ungg
 Responsif desktop/tablet/mobile, aksesibilitas, komponen reusable, state loading/error/empty dan retry, serta pengujian relevan. Integrasi minimal satu API dengan request-response nyata; array statis tidak memenuhi ketentuan.
 
 ## Technology Stack
-Vue 3 + Vite 6 + Vue Router 4, with Vitest, ESLint, and Prettier. Node.js >= 20.19.0 is required. The Sprint 1 application is implemented on `main`; team review and peer approval remain the responsibility of each issue PIC. [Arsitektur](docs/component-architecture.md) and [kontrak API](docs/api-contract.md) remain drafts, and the data layer still uses local fixtures until a real API is approved.
+Vue 3 + Vite 6 + Vue Router 4, with Vitest, ESLint, Prettier, and Playwright + axe-core for
+browser/a11y checks. Node.js >= 20.19.0 is required. The data layer reads MockAPI when
+`VITE_API_BASE_URL` is configured and otherwise uses local fixtures; tests always use fixtures.
+See [architecture](docs/component-architecture.md), [API contract](docs/api-contract.md), and the
+[final report](docs/final-report.md).
 
 ## Local Setup
 ```bash
@@ -24,6 +32,8 @@ npm run dev      # local development server
 npm run build    # production build
 npm run lint     # ESLint
 npm test         # Vitest unit/component/router tests
+npm run seed     # seed MockAPI (uses VITE_API_BASE_URL or --base-url)
+npm run test:e2e # Playwright + axe against a running preview server
 ```
 Direct URL access and refresh are supported by the history-mode router; `vercel.json` provides the SPA fallback for deployment.
 

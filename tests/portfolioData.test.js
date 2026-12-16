@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { createPortfolioApi } from '../src/services/portfolioApi'
 import { fetchAllData, loadLocalData } from '../src/services/portfolioData'
-import { useCommonGroundData } from '../src/composables/useCommonGroundData'
+import { usePortfolioData } from '../src/composables/usePortfolioData'
 
 function jsonResponse(body, init = {}) {
   return {
@@ -46,8 +46,8 @@ describe('Data layer: local fixtures and API mode (#21/#22)', () => {
         return Promise.resolve(
           jsonResponse([
             {
-              slug: 'adam',
-              name: 'Adam',
+              slug: 'api-guest',
+              name: 'API Guest',
               role: 'Project Manager',
               skills: ['Scrum'],
               public_links: [{ label: 'GitHub', url: 'https://github.com/a' }],
@@ -86,14 +86,14 @@ describe('Data layer: local fixtures and API mode (#21/#22)', () => {
     ])
   })
 
-  it('useCommonGroundData tanpa API memakai fixture lokal', () => {
-    const state = useCommonGroundData()
+  it('usePortfolioData tanpa API memakai fixture lokal', () => {
+    const state = usePortfolioData()
     expect(state.status.value).toBe('ready')
     expect(state.source.value).toBe('local')
     expect(state.data.value.members).toHaveLength(6)
   })
 
-  it('useCommonGroundData dalam mode API menampilkan loading lalu data siap', async () => {
+  it('usePortfolioData dalam mode API menampilkan loading lalu data siap', async () => {
     const fetchImpl = vi.fn((url) => {
       if (url.endsWith('/members')) {
         return Promise.resolve(
@@ -104,7 +104,7 @@ describe('Data layer: local fixtures and API mode (#21/#22)', () => {
       return Promise.resolve(jsonResponse([]))
     })
     const client = createPortfolioApi({ baseUrl: API_BASE, fetchImpl })
-    const state = useCommonGroundData({ apiClient: client })
+    const state = usePortfolioData({ apiClient: client })
 
     expect(state.status.value).toBe('loading')
     await flushPromises()
@@ -113,7 +113,7 @@ describe('Data layer: local fixtures and API mode (#21/#22)', () => {
     expect(state.data.value.members).toHaveLength(1)
   })
 
-  it('useCommonGroundData menampilkan error lalu retry bisa mengganti dengan data baru', async () => {
+  it('usePortfolioData menampilkan error lalu retry bisa mengganti dengan data baru', async () => {
     let calls = 0
     const fetchImpl = vi.fn().mockImplementation((url) => {
       calls += 1
@@ -127,7 +127,7 @@ describe('Data layer: local fixtures and API mode (#21/#22)', () => {
       return Promise.resolve(jsonResponse([]))
     })
     const client = createPortfolioApi({ baseUrl: API_BASE, fetchImpl })
-    const state = useCommonGroundData({ apiClient: client })
+    const state = usePortfolioData({ apiClient: client })
     await flushPromises()
 
     expect(state.status.value).toBe('error')
@@ -140,15 +140,15 @@ describe('Data layer: local fixtures and API mode (#21/#22)', () => {
     expect(state.data.value.members).toHaveLength(1)
   })
 
-  it('useCommonGroundData menampilkan empty state saat API mengembalikan array kosong', async () => {
+  it('usePortfolioData mempertahankan katalog lokal saat API mengembalikan array kosong', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(jsonResponse([]))
     const client = createPortfolioApi({ baseUrl: API_BASE, fetchImpl })
-    const state = useCommonGroundData({ apiClient: client })
+    const state = usePortfolioData({ apiClient: client })
     await flushPromises()
 
     expect(state.status.value).toBe('ready')
     expect(state.data.value.members).toEqual([])
-    expect(state.data.value.projects).toEqual([])
+    expect(state.data.value.projects.length).toBeGreaterThanOrEqual(18)
     expect(state.data.value.contacts).toEqual([])
   })
 })

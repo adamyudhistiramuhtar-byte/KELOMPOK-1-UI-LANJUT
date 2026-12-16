@@ -16,9 +16,11 @@ const routes = [
 ]
 
 const viewports = [
-  { name: 'mobile', width: 375, height: 667 },
-  { name: 'tablet', width: 768, height: 1024 },
-  { name: 'desktop', width: 1280, height: 800 },
+  { name: 'desktop-1440', width: 1440, height: 900 },
+  { name: 'compact-1024', width: 1024, height: 768 },
+  { name: 'tablet-768', width: 768, height: 1024 },
+  { name: 'mobile-390', width: 390, height: 844 },
+  { name: 'mobile-360', width: 360, height: 640 },
 ]
 
 async function injectAxe(page) {

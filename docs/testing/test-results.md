@@ -59,3 +59,56 @@ headless) dan axe-core setelah `npm run build` dan `npm run preview`. Skrip: `sc
 - Validasi lokal: `npm run lint` pass; `npm test` pass (9 file, 52 test, termasuk unit test dengan mock fetch). `npm run build` pass dengan `VITE_API_BASE_URL` set.
 - Browser checks (Playwright + axe) dijalankan terhadap build preview dengan `VITE_API_BASE_URL` set: route utama `/`, `/team`, `/team/adam`, `/projects`, `/projects/commonground-portal`, `/contact` pada mobile/tablet/desktop — 0 overflow horizontal, 0 violation axe serious/critical pada kombinasi tersebut (18 skenario).
 - Catatan: test CRUD POST/PATCH/DELETE record MockAPI tidak dilakukan otomatis di sesi ini; data seed asli tidak dihapus.
+
+---
+
+# Hasil terbaru — KELOMPOK 1 completion (2026-12-17)
+
+Branch: `feature/24-32-final-integration-docs` (stacked di atas `feature/sprint-2-data-layer` /
+PR #46). Environment: macOS, Node v24.21.0, Vitest 4.1.12, jsdom, Playwright Chromium headless,
+axe-core. `.env.local` berisi `VITE_API_BASE_URL` (tidak di-commit).
+
+| Test | Command | Result | Evidence |
+| --- | --- | --- | --- |
+| Build produksi | `npm run build` | Pass | 50 modules; JS 207.87 kB, CSS 55.03 kB |
+| Lint | `npm run lint` | Pass | ESLint tanpa error/warning |
+| Unit/component/router/API (mock) | `npm test` | Pass | 11 file, 66 test lulus |
+| Real API read | curl/fetch | Pass | `GET /members` 200 (6), `GET /projects` 200 (3), `?slug=` filter 200 |
+| Real API write | curl | Pass | Probe `POST` 201, `PUT` 200, `DELETE` 200, `GET` setelah delete 404; seed tetap 6/3 |
+| Real API in browser | Playwright | Pass | Data API tampil di `/team`, `/projects`, `/projects/:id` |
+| Responsive + a11y | `npm run test:e2e` | Pass | 6 route × 5 viewport = 30 skenario; 0 overflow; 0 violation axe |
+
+## Cakupan baru (2026-12-17)
+
+- Brand KELOMPOK 1 pada navbar, footer, judul dokumen, meta description, dan favicon.
+- Home lengkap: hero, capabilities, project highlights, team preview, values, closing CTA.
+- Our Team personality-focused: tanpa role/job title/skills/teknologi/kontribusi project.
+- Member Profile: foto asli, catatan personality, pengalaman, tautan publik, dan galeri 3–4
+  karya dengan judul, deskripsi, teknologi dan tautan sumber.
+- Project Showcase: 18 proyek nyata dengan search (judul/summary/kategori/teknologi), category
+  filter, sorting FEATURED/LATEST/OLDEST, result count, clear filter, empty state.
+- Project Detail: overview, problem/our take, key features, tech stack terkelompok, galeri
+  visual proyek, contributors, related projects, back navigation.
+- Contact: validasi required + format email, loading/success hanya jika `VITE_CONTACT_ENDPOINT`
+  nyata, mailto fallback jika `VITE_CONTACT_EMAIL` diset, dan tanpa success palsu saat keduanya
+  kosong. Direct contact memakai `members[].public_links` aktual.
+- Normalizer terpusat menangani JSON native maupun JSON string dan fallback aman.
+
+## Aset dan data (2026-12-17)
+
+- `src/data/portfolioSeed.js` memuat 6 profil anggota dan 18 proyek nyata (3–4 karya per
+  anggota termasuk portofolio tim).
+- Aset lokal: `public/profil-*.jpg` untuk enam anggota dan `public/projects/*` untuk preview
+  seluruh proyek; tidak ada request gambar eksternal yang diperlukan saat runtime.
+- Personality note tersedia untuk enam anggota; field hobi/favorit/fun fact/quote masih kosong.
+
+## Batasan yang masih terbuka (jujur)
+
+- Hobi, favorit, fun fact, dan quote anggota belum tersedia → UI menampilkan fallback sopan,
+  bukan data karangan.
+- `year`, problem/solution/process/results/learnings, audience/scope/timeline sebagian proyek
+  belum terdokumentasi → section disembunyikan atau memakai data yang ada.
+- Endpoint `contacts` tidak ada di MockAPI (404) dan endpoint/email form belum dikonfigurasi →
+  contact form tidak mengirim ke endpoint fiktif dan tidak menampilkan sukses palsu.
+- Hanya GitHub yang tersedia sebagai direct link; LinkedIn/Instagram/email belum tersedia.
+- Deployment publik belum diverifikasi dalam sesi ini.
