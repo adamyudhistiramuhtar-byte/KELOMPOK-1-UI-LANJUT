@@ -70,13 +70,15 @@ axe-core. `.env.local` berisi `VITE_API_BASE_URL` (tidak di-commit).
 
 | Test | Command | Result | Evidence |
 | --- | --- | --- | --- |
-| Build produksi | `npm run build` | Pass | 50 modules; JS 207.87 kB, CSS 55.03 kB |
+| Build produksi | `npm run build` | Pass | 50 modules; JS 210.81 kB, CSS 56.61 kB (setelah perubahan Sprint 2 completion) |
 | Lint | `npm run lint` | Pass | ESLint tanpa error/warning |
 | Unit/component/router/API (mock) | `npm test` | Pass | 11 file, 66 test lulus |
 | Real API read | curl/fetch | Pass | `GET /members` 200 (6), `GET /projects` 200 (3), `?slug=` filter 200 |
 | Real API write | curl | Pass | Probe `POST` 201, `PUT` 200, `DELETE` 200, `GET` setelah delete 404; seed tetap 6/3 |
 | Real API in browser | Playwright | Pass | Data API tampil di `/team`, `/projects`, `/projects/:id` |
-| Responsive + a11y | `npm run test:e2e` | Pass | 6 route × 5 viewport = 30 skenario; 0 overflow; 0 violation axe |
+| Responsive + a11y | `npm run test:e2e` | Pass | 6 route × 7 viewport = 42 skenario; 0 overflow; 0 violation axe; keyboard mobile pass |
+| Profil bio/skills/galeri | `npm test` | Pass | `tests/teamFlow.test.js`: bio, 5 skill, 4 kartu karya, tautan GitHub, source_url proyek |
+| Direktori kontak 6 anggota | `npm test` | Pass | `tests/contactForm.test.js`: 6 `.cg-contact-member` dengan img, nama, role, link GitHub |
 
 ## Cakupan baru (2026-12-17)
 
@@ -112,3 +114,20 @@ axe-core. `.env.local` berisi `VITE_API_BASE_URL` (tidak di-commit).
   contact form tidak mengirim ke endpoint fiktif dan tidak menampilkan sukses palsu.
 - Hanya GitHub yang tersedia sebagai direct link; LinkedIn/Instagram/email belum tersedia.
 - Deployment publik belum diverifikasi dalam sesi ini.
+
+
+## Hasil pembaruan Sprint 2 (17 Desember 2026)
+
+Perubahan yang diuji: `MemberView.vue` menampilkan bio dan keahlian (dengan label yang tidak
+melanggar assertion teks lama), `ContactView.vue` menampilkan direktori enam anggota, data proyek
+memiliki `source_url` dan tautan **VIEW THE SOURCE**, serta `portfolioData.js` menggabungkan
+`bio`/`skills`/`preferred_name` dari profil lokal saat mode API.
+
+- `npm test -- --run`: 11 file, 66 test lulus.
+- `npm run lint`: pass.
+- `npm run build`: pass, 50 modul (JS 210.81 kB, CSS 56.61 kB).
+- `npm run test:e2e` terhadap build preview: 42 kombinasi rute × viewport, 0 overflow, 0 violation
+  axe; keyboard mobile: toggle Enter membuka, Tab ke link navigasi pertama, focus ring terlihat,
+  Escape menutup dan fokus kembali ke tombol toggle.
+- Detail laporan: `docs/testing/sprint-2-a11y-responsive.md` dan
+  `docs/testing/sprint-2-functional-review.md`.

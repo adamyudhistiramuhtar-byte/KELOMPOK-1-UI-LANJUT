@@ -17,21 +17,21 @@ menyembunyikan section terkait.
 - **Our Team (`/team`)** — kartu personality-focused. Sesuai batasan, **tidak** menampilkan
   role/job title, skills, teknologi, atau kontribusi proyek. Field personality yang kosong
   menampilkan fallback sopan, bukan data palsu.
-- **Member (`/team/:id`)** — foto profil, nama, role, catatan personality, pengalaman, minat,
-  tautan publik yang tersedia, galeri 3–4 karya beserta judul, deskripsi, teknologi dan tautan
-  sumber, navigasi anggota sebelumnya/berikutnya, serta kembali ke daftar. Slug tidak dikenal →
-  not found.
+- **Member (`/team/:id`)** — foto profil, nama, role, bio, keahlian, catatan personality,
+  pengalaman, minat, tautan publik yang tersedia, galeri 3–4 karya beserta judul, deskripsi,
+  teknologi dan tautan sumber, navigasi anggota sebelumnya/berikutnya, serta kembali ke daftar.
+  Slug tidak dikenal → not found.
 - **Projects (`/projects`)** — katalog 18 proyek nyata dengan pencarian
   (judul/summary/kategori/teknologi), filter kategori, sorting FEATURED/LATEST/OLDEST, jumlah
   hasil, tombol reset, empty state, dan spotlight proyek unggulan. Status tampil dalam label
   yang ramah.
 - **Project Detail (`/projects/:id`)** — overview, problem/our take, fitur kunci, teknologi
-  terkelompok, galeri visual, kontributor (menaut ke profil), proyek terkait, dan tombol
-  kembali. Section tanpa data disembunyikan.
-- **Contact (`/contact`)** — validasi nama/email/pesan, state loading, dan pengiriman jujur:
-  memakai `VITE_CONTACT_ENDPOINT` bila ada, `mailto:` bila `VITE_CONTACT_EMAIL` diisi, dan pesan
-  "belum dikonfigurasi" bila keduanya kosong — tidak pernah menampilkan sukses palsu. Direct
-  contact memakai `public_links` aktual (saat ini GitHub).
+  terkelompok, galeri visual, kontributor (menaut ke profil), tautan sumber `source_url`
+  (VIEW THE SOURCE), proyek terkait, dan tombol kembali. Section tanpa data disembunyikan.
+- **Contact (`/contact`)** — direktori enam anggota dengan foto, nama, role, dan tautan GitHub;
+  validasi nama/email/pesan, state loading, dan pengiriman jujur: memakai
+  `VITE_CONTACT_ENDPOINT` bila ada, `mailto:` bila `VITE_CONTACT_EMAIL` diisi, dan pesan
+  "belum dikonfigurasi" bila keduanya kosong — tidak pernah menampilkan sukses palsu.
 - **404** — halaman not found dengan navigasi kembali.
 - **Loading/error/empty/retry** — konsisten di seluruh view.
 
@@ -52,9 +52,9 @@ Token di `styles/tokens.css` (warna, tipografi, spasi, radius, shadow, motion) d
 `styles/base.css`. Palet putih-dominan dengan navy `#11335f` dan aksen `#0563e9`. Tipografi
 editorial: **EB Garamond** untuk display/heading dan **Inter** untuk antarmuka/body, sesuai
 DESIGN.md.
-Motion 220–320 ms dengan `prefers-reduced-motion`. Layout diuji pada 1440, 1024, 768, 390, dan
-360 px: **0 overflow horizontal** dan **0 violation axe serious/critical** di 30 kombinasi
-rute × viewport.
+Motion 220–320 ms dengan `prefers-reduced-motion`. Layout diuji pada 1920, 1440, 1024, 768, 390,
+375, dan 320 px: **0 overflow horizontal** dan **0 violation axe** di 42 kombinasi rute ×
+viewport, ditambah pemeriksaan keyboard/focus mobile yang lulus.
 
 ## E. Integrasi API dan kontribusi data
 - Base URL: `https://6b1fcf2d1cafc5cf6f042acb.mockapi.io` via `VITE_API_BASE_URL` (`.env.local`,
@@ -73,10 +73,11 @@ rute × viewport.
 - `npm test`: **11 file, 66 test lulus** (unit, komponen, router, alur tim, filter proyek,
   contact, normalisasi).
 - `npm run lint`: bersih tanpa error/warning.
-- `npm run build`: sukses, 50 modul (JS 207.87 kB, CSS 55.03 kB).
-- `npm run test:e2e` (Playwright + axe): 6 rute × 5 viewport = 30 skenario, 0 overflow,
-  0 violation.
-- Detail lengkap: `docs/testing/test-results.md`.
+- `npm run build`: sukses, 50 modul (JS 210.81 kB, CSS 56.61 kB).
+- `npm run test:e2e` (Playwright + axe): 6 rute × 7 viewport = 42 skenario, 0 overflow,
+  0 violation; keyboard mobile lulus.
+- Detail lengkap: `docs/testing/test-results.md`,
+  `docs/testing/sprint-2-a11y-responsive.md`, `docs/testing/sprint-2-functional-review.md`.
 
 ## G. Keterlacakan kebutuhan
 | Kebutuhan | Implementasi | Bukti |
@@ -84,10 +85,10 @@ rute × viewport.
 | FR-01–03 Home/hero/nav/featured | `HomeView.vue` | `landingScroll.test.js`, e2e |
 | FR-04–08 Tim/profil/tautan | `TeamView.vue`, `MemberView.vue` | `teamFlow.test.js`, e2e |
 | FR-09–12 Projects/search/filter/detail | `ProjectsView.vue`, `ProjectView.vue` | `projectsFilter.test.js`, e2e |
-| FR-13 Contact | `ContactView.vue` | `contactForm.test.js` |
+| FR-13 Contact | `ContactView.vue` (direktori 6 anggota) | `contactForm.test.js` |
 | FR-14–15 State & retry | `usePortfolioData.js`, state components | `viewDataStates.test.js` |
 | FR-16 Kembali | tombol back di detail | `teamFlow.test.js`, `router.test.js` |
-| NFR-05/06 Responsif & a11y | tokens/base CSS, ARIA | e2e 30 skenario |
+| NFR-05/06 Responsif & a11y | tokens/base CSS, ARIA | e2e 42 skenario + keyboard |
 | NFR-09/10 Maintainability/testability | komponen + 66 test | `npm test`, `npm run build` |
 
 ## H. Batasan dan risiko (jujur)
@@ -96,10 +97,13 @@ rute × viewport.
 - `year`, problem/solution/process/results/learnings, audience/scope/timeline proyek sebagian
   belum terdokumentasi → section relevan disembunyikan atau memakai data yang ada.
 - Hanya GitHub tersedia sebagai direct link; LinkedIn/Instagram/email belum tersedia.
-- Contact form belum punya endpoint/email nyata → perilaku jujur tanpa sukses palsu.
+- Contact form belum punya endpoint/email nyata → perilaku jujur tanpa sukses palsu. Form tetap
+  ada sebagai composer opsional (bukan inbox kolektif), berbeda dari acceptance awal #16 dan
+  dicatat untuk keputusan PIC.
 - Deployment publik belum diverifikasi dalam sesi ini; `vercel.json` menyediakan SPA fallback.
 - Review manusia dan persetujuan final tiap PIC tetap diperlukan; stack PR ini tidak menggantikan
-  review tersebut.
+  review tersebut. Bukti Sprint 2 tambahan: `docs/11-content-inventory.md`,
+  `docs/20-project-content-evidence.md`, `docs/sprints/sprint-02-review.md`.
 
 ## I. Matriks cakupan per anggota
 | Anggota | Fokus | Deliverable utama |

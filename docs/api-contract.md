@@ -67,6 +67,7 @@ kosong ditangani UI dengan fallback sopan.
   "status": "in_progress",
   "featured": true,
   "year": null,
+  "source_url": "https://github.com/…",
   "audience": null,
   "scope": null,
   "timeline": null,
@@ -92,6 +93,10 @@ kosong ditangani UI dengan fallback sopan.
 ```
 
 `featured` adalah boolean; normalizer menerima boolean native maupun string `"true"`/`"false"`.
+`source_url` adalah tautan sumber publik proyek; ditampilkan sebagai **VIEW THE SOURCE** pada
+halaman detail. Saat mode API aktif, `bio`, `skills`, `preferred_name`, `role`, `personality`,
+`experience`, foto, dan `portfolio_items` digabung dari profil lokal agar field yang belum ada di
+API tetap tersedia.
 
 ## Model `contacts`
 Tidak ada resource API. Dibentuk di `src/services/portfolioData.js`:
