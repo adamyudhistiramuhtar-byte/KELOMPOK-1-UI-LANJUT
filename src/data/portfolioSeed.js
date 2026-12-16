@@ -344,6 +344,7 @@ function contributor(slug, name, photo_url, role, contribution) {
 export const LOCAL_PROJECTS = [
   {
     slug: 'commonground-portal',
+    source_url: 'https://github.com/adamyudhistiramuhtar-byte/KELOMPOK-1-UI-LANJUT',
     title: 'KELOMPOK 1 Team Portfolio',
     summary:
       'Website portofolio kolaboratif KELOMPOK 1 dengan pendekatan editorial minimalis dan aksesibilitas tinggi.',
@@ -426,6 +427,7 @@ export const LOCAL_PROJECTS = [
   },
   {
     slug: 'siris-capstone-42',
+    source_url: 'https://github.com/adamyudhistiramuhtar-byte/SIRIS-CAPSTONE-42',
     title: 'SIRIS — Sistem Informasi Rekonsiliasi & Inventaris Stok',
     summary:
       'Aplikasi web pendamping Erasoft untuk gudang PT Harina Chemicals Industry, mencakup inbound, work order, stok fisik, rekonsiliasi, dan bukti audit.',
@@ -481,6 +483,7 @@ export const LOCAL_PROJECTS = [
   },
   {
     slug: 'pakar-air',
+    source_url: 'https://github.com/PPL-KELOMPOK-D-23-04/PAKAR-AIR',
     title: 'PAKAR-AIR — Sistem Pakar Klasifikasi Sanitasi Air',
     summary:
       'Aplikasi klasifikasi kelayakan air yang memadukan YOLOv8 untuk citra dan Random Forest untuk data manual, dengan dashboard admin, riwayat, edukasi, dan chatbot.',
@@ -539,6 +542,7 @@ export const LOCAL_PROJECTS = [
   },
   {
     slug: 'sistrack-v2',
+    source_url: 'https://github.com/adamyudhistiramuhtar-byte/SistrackV2',
     title: 'SisTrackV2 — Cloud-Native Microservices',
     summary:
       'Sistem pemesanan dan manajemen tempat duduk restoran berbasis microservices di Azure dengan gateway, gRPC, Socket.IO, dan high availability.',
@@ -595,6 +599,7 @@ export const LOCAL_PROJECTS = [
   },
   {
     slug: 'infratrack',
+    source_url: 'https://github.com/PPL-KelompokB-TUJ/InfraTrack',
     title: 'InfraTrack — Platform Manajemen Infrastruktur',
     summary:
       'Platform manajemen aset dan petugas lapangan dengan React/Vite, Express, Supabase, serta deployment multi-VM Azure di balik Nginx load balancer.',
@@ -653,6 +658,7 @@ export const LOCAL_PROJECTS = [
   },
   {
     slug: 'capstone36-pengadaan-spj',
+    source_url: 'https://github.com/alexiusprst-tech/capstone36',
     title: 'Pengadaan Barang & SPJ Dokumen — Capstone 36',
     summary:
       'Sistem terintegrasi pengadaan barang dan pengelolaan dokumen SPJ untuk CV. Alpharo Artha Jaya dengan frontend Vue 3 dan backend Laravel 12.',
@@ -700,6 +706,7 @@ export const LOCAL_PROJECTS = [
   },
   {
     slug: 'shopnest-gatherly',
+    source_url: 'https://github.com/alexiusprst-tech/UILanjut',
     title: 'SHOPNEST & Gatherly — E-Commerce + Event Platform',
     summary:
       'Aplikasi Vue 3 dengan alur e-commerce SHOPNEST dan manajemen acara Gatherly: katalog produk, keranjang, registrasi, tiket, dan dashboard penyelenggara.',
@@ -747,6 +754,7 @@ export const LOCAL_PROJECTS = [
   },
   {
     slug: 'portofolio-indra',
+    source_url: 'https://github.com/dinta19/Portofolio_Indra',
     title: 'Portofolio Muhammad Indra Fata',
     summary:
       'Website portofolio statis Vue 3 + Vite yang menampilkan pengalaman QA, proyek, keahlian, pendidikan, dan kontak dengan mode dwibahasa serta tema gelap/terang.',
@@ -794,6 +802,7 @@ export const LOCAL_PROJECTS = [
   },
   {
     slug: 'taman-teras-cafe',
+    source_url: 'https://github.com/dinta19/draft_metopen',
     title: 'Taman Teras Cafe — Self-Ordering Website',
     summary:
       'Website self-ordering kafe dengan Vue 3, Express, dan Supabase: pemesanan dari meja, katalog menu, checkout, dan dashboard admin lengkap.',
@@ -841,6 +850,7 @@ export const LOCAL_PROJECTS = [
   },
   {
     slug: 'clipsi-merchandise',
+    source_url: 'https://github.com/dinta19/web_kewirausahaan',
     title: 'Clipsi — Landing Page PO Lanyard + Carabiner',
     summary:
       'Landing page statis satu halaman untuk Pre-Order Batch 1 lanyard sublimasi dan carabiner 2-in-1 khas Telkom University Jakarta oleh Kelompok 5.',
@@ -888,6 +898,7 @@ export const LOCAL_PROJECTS = [
   },
   {
     slug: 'canva-portofolio-marza',
+    source_url: 'https://marzaporto.my.canva.site/dahlhl5lzyw',
     title: 'Marza — Portofolio Canva',
     summary:
       'Portofolio pribadi Marza berbasis situs Canva yang merangkum profil, minat, dan karya kreatif dalam satu halaman.',
@@ -930,6 +941,7 @@ export const LOCAL_PROJECTS = [
   },
   {
     slug: 'marza-ui-lanjut-events',
+    source_url: 'https://github.com/zhahere/marza_102042300107_uilanjut',
     title: 'Aplikasi Manajemen Acara — UI Lanjut',
     summary:
       'Aplikasi Vue 3 untuk menjelajah acara, registrasi peserta, tiket, dan pengelolaan acara penyelenggara dengan filter kategori dan riwayat acara.',
@@ -977,6 +989,7 @@ export const LOCAL_PROJECTS = [
   },
   {
     slug: 'marza-web-dasar',
+    source_url: 'https://github.com/zhahere/Pengembangan-Web',
     title: 'Pengembangan Web Dasar — Halaman Profil & Latihan',
     summary:
       'Kumpulan halaman HTML/CSS dasar berisi latihan alignment, tabel, form, text indent, dan halaman profil/CV Marza.',
@@ -1022,6 +1035,7 @@ export const LOCAL_PROJECTS = [
   },
   {
     slug: 'panji-praktikum-ui-lanjut',
+    source_url: 'https://github.com/panjilaryan/Praktikum-UI-Lanjut',
     title: 'Aplikasi Manajemen Acara — Praktikum UI Lanjut',
     summary:
       'Aplikasi Vue 3 untuk daftar dan detail acara, filter kategori, pendaftaran peserta, pembuatan acara, pengelolaan acara, dan tiket peserta.',
@@ -1069,6 +1083,7 @@ export const LOCAL_PROJECTS = [
   },
   {
     slug: 'panji-cv-website',
+    source_url: 'https://github.com/panjilaryan/CV-panjilaryan',
     title: 'CV Website — M. Panji Laryan',
     summary:
       'Website CV satu halaman berbasis HTML dan CSS yang menampilkan profil, pendidikan, kemampuan, serta pengalaman kerja dan organisasi.',
@@ -1111,6 +1126,7 @@ export const LOCAL_PROJECTS = [
   },
   {
     slug: 'hirify',
+    source_url: 'https://github.com/KelompokPPLA/HIRIFY-KELA',
     title: 'Hirify — Platform Pengembangan Karier',
     summary:
       'Aplikasi monolitik Laravel 12 + Tailwind CSS untuk mahasiswa dan pencari kerja: CV ATS, roadmap karier, pelatihan, mentorship, job matching, dan notifikasi.',
@@ -1158,6 +1174,7 @@ export const LOCAL_PROJECTS = [
   },
   {
     slug: 'temukerja',
+    source_url: 'https://github.com/sindirhmwti/capstone-project',
     title: 'Temukerja — Pencocokan Pekerja & Klien',
     summary:
       'Sistem informasi untuk PT Shaka Abadi Nusantara yang mempertemukan klien dengan calon ART, baby sitter, dan perawat lansia, lengkap dengan rekomendasi cosine similarity.',
@@ -1205,6 +1222,7 @@ export const LOCAL_PROJECTS = [
   },
   {
     slug: 'sindi-ui-lanjut-events',
+    source_url: 'https://github.com/sindirhmwti/uilanjutsindi',
     title: 'Aplikasi Manajemen Acara — UI Lanjut',
     summary:
       'Aplikasi Vue 3 untuk katalog acara, detail dan kategori, registrasi peserta, tiket, dashboard penyelenggara, serta pengelolaan acara.',

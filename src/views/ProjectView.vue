@@ -122,6 +122,16 @@ watch(
               <ul v-if="project.technologies?.length" class="cg-tag-list" aria-label="Technologies">
                 <li v-for="tech in project.technologies" :key="tech" class="cg-tag">{{ tech }}</li>
               </ul>
+              <div v-if="project.source_url" class="cg-actions">
+                <a
+                  class="cg-link"
+                  :href="project.source_url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  VIEW THE SOURCE ↗
+                </a>
+              </div>
             </div>
 
             <div class="cg-detail-hero__cover">

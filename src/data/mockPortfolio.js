@@ -57,6 +57,7 @@ export function getLocalProjects() {
       year: project.year ?? null,
       technologies: [...(project.technologies ?? [])],
       cover_url: project.cover_url,
+      source_url: project.source_url ?? null,
     }))
 }
 
@@ -69,6 +70,7 @@ export function getLocalProjectBySlug(slug) {
 
   return {
     ...found,
+    source_url: found.source_url ?? null,
     technologies: [...(found.technologies ?? [])],
     objectives: [...(found.objectives ?? [])],
     features: [...(found.features ?? [])],
