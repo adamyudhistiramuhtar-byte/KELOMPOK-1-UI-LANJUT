@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { createRouter, createWebHistory } from 'vue-router'
+import { createMemoryHistory } from 'vue-router'
 import { ref } from 'vue'
+import { createAppRouter } from '../src/router'
 
 const state = vi.hoisted(() => ({
   status: 'ready',
@@ -10,8 +11,8 @@ const state = vi.hoisted(() => ({
   retry: vi.fn(),
 }))
 
-vi.mock('../src/composables/useCommonGroundData', () => ({
-  useCommonGroundData: () => ({
+vi.mock('../src/composables/usePortfolioData', () => ({
+  usePortfolioData: () => ({
     status: ref(state.status),
     source: ref('api'),
     data: ref(state.data),
@@ -20,33 +21,40 @@ vi.mock('../src/composables/useCommonGroundData', () => ({
   }),
 }))
 
-const router = createRouter({
-  history: createWebHistory(),
-  routes: [{ path: '/', component: { template: '<div />' } }],
-})
+async function mountTeam() {
+  const router = createAppRouter(createMemoryHistory())
+  await router.push('/team')
+  await router.isReady()
+  const { default: TeamView } = await import('../src/views/TeamView.vue')
+  return mount(TeamView, { global: { plugins: [router] } })
+}
 
-describe('State UI di view (#22: loading, empty, error, retry)', () => {
-  it('menampilkan panel loading dan tombol retry saat status loading', async () => {
+describe('State UI di view (loading, error, retry, ready)', () => {
+  it('menampilkan panel loading saat status loading', async () => {
     state.status = 'loading'
-    const { default: TeamView } = await import('../src/views/TeamView.vue')
-    const wrapper = mount(TeamView, { global: { plugins: [router] } })
+    state.error = null
+    const wrapper = await mountTeam()
 
-    expect(wrapper.text()).toContain('Loading team members')
-    expect(wrapper.find('button.cg-btn--secondary').text()).toContain('Retry')
+    expect(wrapper.text()).toContain('GETTING THE CREW READY...')
   })
 
-  it('menampilkan panel error dan tombol retry saat status error', async () => {
+  it('menampilkan panel error dengan tombol retry saat status error', async () => {
     state.status = 'error'
     state.error = { message: 'API tidak tersedia' }
-    const { default: TeamView } = await import('../src/views/TeamView.vue')
-    const wrapper = mount(TeamView, { global: { plugins: [router] } })
+    const wrapper = await mountTeam()
 
-    expect(wrapper.text()).toContain('Failed to load team members')
+    expect(wrapper.text()).toContain("OOPS. THAT WASN'T PART OF THE PLAN.")
     expect(wrapper.text()).toContain('API tidak tersedia')
-    expect(wrapper.find('button.cg-btn--secondary').text()).toContain('Retry')
+
+    const retryButton = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('GIVE IT ANOTHER SHOT'))
+    expect(retryButton).toBeTruthy()
+    await retryButton.trigger('click')
+    expect(state.retry).toHaveBeenCalled()
   })
 
-  it('menampilkan data lokal saat status ready', async () => {
+  it('menampilkan data saat status ready', async () => {
     state.status = 'ready'
     state.error = null
     state.data = {
@@ -54,19 +62,18 @@ describe('State UI di view (#22: loading, empty, error, retry)', () => {
         {
           slug: 'adam',
           name: 'Adam Yudhistira Muhtar',
-          role: 'Project Manager',
-          skills: ['Project Management'],
+          preferred_name: 'Adam',
+          personality: null,
+          hobbies: [],
           public_links: [],
-          portfolio_items: [],
         },
       ],
       projects: [],
       contacts: [],
     }
-    const { default: TeamView } = await import('../src/views/TeamView.vue')
-    const wrapper = mount(TeamView, { global: { plugins: [router] } })
+    const wrapper = await mountTeam()
 
-    expect(wrapper.text()).toContain('Adam Yudhistira Muhtar')
-    expect(wrapper.text()).not.toContain('Loading team members')
+    expect(wrapper.text()).toContain('Adam')
+    expect(wrapper.text()).not.toContain('GETTING THE CREW READY...')
   })
 })

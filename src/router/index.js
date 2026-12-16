@@ -11,57 +11,98 @@ import NotFoundView from '../views/NotFoundView.vue'
 import { getStickyHeaderHeight, prefersReducedMotion } from '../composables/useLandingSectionSpy'
 
 /**
- * Definisi rute CommonGround (#3).
- * Catatan kompatibilitas: parameter `:id` pada `/team/:id` dan `/projects/:id`
- * membawa nilai **slug** unik (bukan UUID) agar URL stabil dan ramah dibaca,
- * selaras dengan README dan docs/requirements.md.
+ * Definisi rute KELOMPOK 1.
+ * Parameter `:id` pada `/team/:id` dan `/projects/:id` membawa nilai **slug** unik.
  */
 export const routes = [
   {
     path: '/',
     name: 'home',
     component: HomeView,
-    meta: { title: 'Beranda' },
+    meta: {
+      title: 'KELOMPOK 1 — We Make “What If?” Happen',
+      description:
+        'Kenalan dengan Kelompok 1, a creative tech collective yang menggabungkan kreativitas, desain, dan teknologi untuk membangun pengalaman digital.',
+    },
   },
   {
     path: '/team',
     name: 'team',
     component: TeamView,
-    meta: { title: 'Tim' },
+    meta: {
+      title: 'Our Team — Meet KELOMPOK 1',
+      description: 'Kenali karakter, minat, dan cerita orang-orang di balik Kelompok 1.',
+    },
   },
   {
     path: '/team/:id',
     name: 'member-detail',
     component: MemberView,
     props: true,
-    meta: { title: 'Profil Anggota' },
+    meta: {
+      title: 'Our Team — KELOMPOK 1',
+      description: 'Kenali karakter, minat, dan cerita orang-orang di balik Kelompok 1.',
+    },
   },
   {
     path: '/projects',
     name: 'projects',
     component: ProjectsView,
-    meta: { title: 'Proyek' },
+    meta: {
+      title: 'Projects — KELOMPOK 1',
+      description:
+        'Jelajahi karya dan project digital Kelompok 1, lengkap dengan cerita dan dokumentasi setiap project.',
+    },
   },
   {
     path: '/projects/:id',
     name: 'project-detail',
     component: ProjectView,
     props: true,
-    meta: { title: 'Detail Proyek' },
+    meta: {
+      title: 'Projects — KELOMPOK 1',
+      description:
+        'Kenali latar belakang, tantangan, proses, teknologi, dan hasil project KELOMPOK 1.',
+    },
   },
   {
     path: '/contact',
     name: 'contact',
     component: ContactView,
-    meta: { title: 'Kontak' },
+    meta: {
+      title: 'Contact — KELOMPOK 1',
+      description:
+        'Punya ide, pertanyaan, atau peluang kolaborasi? Hubungi Kelompok 1 dan mulai percakapan.',
+    },
   },
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: NotFoundView,
-    meta: { title: 'Halaman Tidak Ditemukan' },
+    meta: {
+      title: 'Not Found — KELOMPOK 1',
+      description: 'Halaman yang kamu cari tidak ditemukan di website KELOMPOK 1.',
+    },
   },
 ]
+
+/**
+ * Memperbarui judul dokumen dan meta description untuk SEO dasar.
+ * Dipakai oleh router setelah navigasi dan oleh detail view untuk metadata dinamis.
+ */
+export function applyPageMeta({ title, description } = {}) {
+  if (typeof document === 'undefined') return
+  if (title) document.title = title
+  if (description) {
+    let tag = document.querySelector('meta[name="description"]')
+    if (!tag) {
+      tag = document.createElement('meta')
+      tag.setAttribute('name', 'description')
+      document.head.appendChild(tag)
+    }
+    tag.setAttribute('content', description)
+  }
+}
 
 export function createAppRouter(history = createWebHistory(import.meta.env.BASE_URL)) {
   const router = createRouter({
@@ -94,10 +135,10 @@ export function createAppRouter(history = createWebHistory(import.meta.env.BASE_
   })
 
   router.afterEach((to) => {
-    const pageTitle = to.meta?.title
-    if (typeof document !== 'undefined') {
-      document.title = pageTitle ? `${pageTitle} — CommonGround` : 'CommonGround'
-    }
+    applyPageMeta({
+      title: to.meta?.title || 'KELOMPOK 1',
+      description: to.meta?.description,
+    })
   })
 
   return router

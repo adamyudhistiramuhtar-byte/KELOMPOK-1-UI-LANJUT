@@ -1,48 +1,30 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
-import {
-  activeLandingSection,
-  getStickyHeaderHeight,
-  prefersReducedMotion,
-  setActiveLandingSection,
-} from '../composables/useLandingSectionSpy'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 
 const route = useRoute()
-const router = useRouter()
 
 const isMenuOpen = ref(false)
 const menuButtonRef = ref(null)
 
 const navItems = [
-  { sectionId: 'home', routePath: '/', hashTarget: '/', label: 'Home' },
-  { sectionId: 'team', routePath: '/team', hashTarget: '/#team', label: 'Our Team' },
-  { sectionId: 'projects', routePath: '/projects', hashTarget: '/#projects', label: 'Projects' },
-  { sectionId: 'contact', routePath: '/contact', hashTarget: '/#contact', label: 'Contact' },
+  { to: '/', label: 'Home', match: (path) => path === '/' },
+  {
+    to: '/team',
+    label: 'Our Team',
+    match: (path) => path === '/team' || path.startsWith('/team/'),
+  },
+  {
+    to: '/projects',
+    label: 'Projects',
+    match: (path) => path === '/projects' || path.startsWith('/projects/'),
+  },
 ]
 
-const isOnLanding = computed(() => route.name === 'home')
+const contactItem = { to: '/contact', label: 'Contact', match: (path) => path === '/contact' }
 
-function getLinkTarget(item) {
-  return isOnLanding.value ? item.hashTarget : item.routePath
-}
-
-function isItemActive(item) {
-  if (isOnLanding.value) {
-    return activeLandingSection.value === item.sectionId
-  }
-  if (item.sectionId === 'home') {
-    return false
-  }
-  return route.path === item.routePath || route.path.startsWith(`${item.routePath}/`)
-}
-
-function getAriaCurrent(item) {
-  if (!isItemActive(item)) return undefined
-  if (isOnLanding.value && item.sectionId !== 'home') {
-    return 'location'
-  }
-  return 'page'
+function isActive(item) {
+  return item.match(route.path)
 }
 
 function toggleMenu() {
@@ -53,52 +35,7 @@ async function closeMenu({ restoreFocus = false } = {}) {
   if (!isMenuOpen.value) return
   isMenuOpen.value = false
   await nextTick()
-  if (restoreFocus) {
-    menuButtonRef.value?.focus()
-  }
-}
-
-function scrollDirectlyToSection(sectionId) {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return
-  const behavior = prefersReducedMotion() ? 'auto' : 'smooth'
-
-  if (sectionId === 'home') {
-    window.scrollTo({ top: 0, behavior })
-    return
-  }
-
-  const targetEl = document.getElementById(sectionId)
-  if (!targetEl) return
-  const top = targetEl.getBoundingClientRect().top + window.scrollY - (getStickyHeaderHeight() + 16)
-  window.scrollTo({ top: Math.max(0, top), behavior })
-}
-
-async function handleNavClick(event, item) {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
-    return
-  }
-  event.preventDefault()
-
-  // Tutup panel mobile terlebih dahulu agar tinggi header kembali ringkas sebelum scroll
-  await closeMenu()
-
-  const target = getLinkTarget(item)
-
-  if (isOnLanding.value) {
-    setActiveLandingSection(item.sectionId)
-    if (route.fullPath === target) {
-      scrollDirectlyToSection(item.sectionId)
-      return
-    }
-    await router.push(target)
-    return
-  }
-
-  await router.push(target)
-}
-
-async function handleWordmarkClick(event) {
-  await handleNavClick(event, navItems[0])
+  if (restoreFocus) menuButtonRef.value?.focus()
 }
 
 function handleKeydown(event) {
@@ -127,8 +64,8 @@ onBeforeUnmount(() => {
 <template>
   <header class="cg-header" data-cg-header>
     <div class="cg-container cg-header__inner">
-      <RouterLink class="cg-wordmark" to="/" @click="handleWordmarkClick($event)">
-        Common<em>Ground</em>
+      <RouterLink class="cg-wordmark" to="/">
+        <span>KELOMPOK 1</span>
       </RouterLink>
 
       <button
@@ -140,15 +77,8 @@ onBeforeUnmount(() => {
         :aria-label="isMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'"
         @click="toggleMenu"
       >
-        <span class="cg-nav-toggle__label">{{ isMenuOpen ? 'Close' : 'Menu' }}</span>
-        <svg
-          class="cg-nav-toggle__icon"
-          width="20"
-          height="20"
-          viewBox="0 0 20 20"
-          fill="none"
-          aria-hidden="true"
-        >
+        <span>{{ isMenuOpen ? 'Close' : 'Menu' }}</span>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <path
             v-if="!isMenuOpen"
             d="M3 5.5H17M3 10H17M3 14.5H17"
@@ -173,19 +103,37 @@ onBeforeUnmount(() => {
         aria-label="Navigasi utama"
       >
         <ul class="cg-nav__list">
-          <li v-for="item in navItems" :key="item.sectionId">
+          <li v-for="item in navItems" :key="item.to">
             <RouterLink
               class="cg-nav__link"
-              :class="{ 'cg-nav__link--active': isItemActive(item) }"
-              :aria-current="getAriaCurrent(item)"
-              :to="getLinkTarget(item)"
-              @click="handleNavClick($event, item)"
+              :class="{ 'cg-nav__link--active': isActive(item) }"
+              :aria-current="isActive(item) ? 'page' : undefined"
+              :to="item.to"
+              @click="closeMenu()"
             >
               {{ item.label }}
             </RouterLink>
           </li>
+          <li>
+            <RouterLink
+              class="cg-nav__link"
+              :class="{ 'cg-nav__link--active': isActive(contactItem) }"
+              :aria-current="isActive(contactItem) ? 'page' : undefined"
+              :to="contactItem.to"
+              @click="closeMenu()"
+            >
+              {{ contactItem.label }}
+            </RouterLink>
+          </li>
         </ul>
       </nav>
+
+      <div class="cg-header__actions">
+        <RouterLink class="cg-header__cta" to="/projects">
+          <span>Explore Our Work</span>
+          <span aria-hidden="true">↗</span>
+        </RouterLink>
+      </div>
     </div>
   </header>
 </template>
