@@ -51,8 +51,11 @@ export async function fetchAllData(client = getApiClient()) {
     const local = localProfiles.get(member?.slug)
     return {
       ...member,
+      preferred_name: local?.preferred_name || member?.preferred_name || null,
       photo_url: LOCAL_MEMBER_PHOTOS[member?.slug] || member?.photo_url || null,
       role: local?.role || member?.role || null,
+      bio: local?.bio || member?.bio || null,
+      skills: local?.skills?.length ? local.skills : (member?.skills ?? []),
       personality: local?.personality || member?.personality || null,
       experience: local?.experience || member?.experience || null,
       portfolio_items: local?.portfolio_items?.length

@@ -33,13 +33,21 @@ describe('Our Team (personality-focused) & project flow', () => {
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
-  it('membuka profil anggota dan hanya menampilkan info personal', async () => {
+  it('membuka profil anggota dengan bio, keahlian, tautan GitHub, dan galeri karya', async () => {
     const wrapper = await mountAt('/team/alexius')
 
     expect(wrapper.find('h1').text()).toBe('Alexius')
     expect(wrapper.text()).toContain('Alexius Prasta Nugraha')
     expect(wrapper.find('a[href="https://github.com/alexiusprst-tech"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('MORE OF THE CREW')
+    expect(wrapper.find('.cg-member-profile__bio').text()).toContain(
+      'Mengerjakan sisi frontend dan backend aplikasi'
+    )
+    const toolkit = wrapper.find('.cg-member-profile__toolkit')
+    expect(toolkit.text()).toContain('Vue 3')
+    expect(toolkit.findAll('.cg-tag').length).toBeGreaterThanOrEqual(3)
+    expect(wrapper.findAll('.cg-portfolio-card')).toHaveLength(4)
+    expect(wrapper.find('.cg-portfolio-card__title').text()).toBeTruthy()
 
     const text = wrapper.text()
     expect(text).not.toContain('About')
@@ -61,5 +69,10 @@ describe('Our Team (personality-focused) & project flow', () => {
     expect(h1.text()).toBe('KELOMPOK 1 Team Portfolio')
     expect(wrapper.find('a[href="/team/alexius"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('WHO COOKED THIS UP?')
+    expect(
+      wrapper
+        .find('a[href="https://github.com/adamyudhistiramuhtar-byte/KELOMPOK-1-UI-LANJUT"]')
+        .exists()
+    ).toBe(true)
   })
 })

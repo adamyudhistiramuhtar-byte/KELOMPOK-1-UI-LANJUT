@@ -67,7 +67,13 @@ const facts = computed(() => {
 })
 
 const hasPersonalContent = computed(() =>
-  Boolean(member.value?.personality || member.value?.quote || facts.value.length)
+  Boolean(
+    member.value?.personality ||
+    member.value?.bio ||
+    member.value?.skills?.length ||
+    member.value?.quote ||
+    facts.value.length
+  )
 )
 
 const errorMessage = computed(() =>
@@ -144,6 +150,18 @@ watch(
             <div v-if="member.personality" class="cg-member-profile__note">
               <p class="cg-panel__label">Personal note</p>
               <p class="cg-lead">{{ member.personality }}</p>
+            </div>
+
+            <div v-if="member.bio" class="cg-member-profile__bio">
+              <p class="cg-panel__label">The short version</p>
+              <p class="cg-lead">{{ member.bio }}</p>
+            </div>
+
+            <div v-if="member.skills?.length" class="cg-member-profile__toolkit">
+              <p class="cg-panel__label">What they bring</p>
+              <ul class="cg-tag-list" :aria-label="`Keahlian ${displayName}`">
+                <li v-for="skill in member.skills" :key="skill" class="cg-tag">{{ skill }}</li>
+              </ul>
             </div>
 
             <div v-if="member.experience" class="cg-member-profile__experience">

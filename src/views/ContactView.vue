@@ -1,5 +1,6 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { usePortfolioData } from '../composables/usePortfolioData'
 import SectionHeading from '../components/SectionHeading.vue'
 import ErrorState from '../components/ErrorState.vue'
@@ -48,18 +49,20 @@ const membersErrorMessage = computed(() =>
     : 'Something went wrong while loading contact links.'
 )
 
-const directLinks = computed(() => {
-  const seen = new Set()
-  const links = []
-  for (const member of data.value.members) {
-    for (const link of member.public_links ?? []) {
-      if (!link?.url || seen.has(link.url)) continue
-      seen.add(link.url)
-      links.push({ label: link.label || 'Link', url: link.url, owner: member.name })
-    }
-  }
-  return links
-})
+const contactMembers = computed(() =>
+  data.value.members.map((member) => ({
+    ...member,
+    displayName: member.preferred_name || member.name || member.slug,
+    initials: String(member.name || member.slug || '?')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word.charAt(0))
+      .join('')
+      .toUpperCase(),
+  }))
+)
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -343,20 +346,43 @@ async function submitForm() {
               </a>
             </div>
 
-            <div v-for="link in directLinks" :key="link.url" class="cg-contact-card">
-              <p class="cg-contact-card__label">{{ link.label }} · {{ link.owner }}</p>
-              <a
-                class="cg-contact-card__value cg-contact-card__link"
-                :href="link.url"
-                target="_blank"
-                rel="noopener noreferrer"
+            <div v-if="contactMembers.length" class="cg-contact-directory">
+              <article
+                v-for="member in contactMembers"
+                :key="member.slug"
+                class="cg-contact-member"
               >
-                {{ link.url.replace(/^https?:\/\//, '') }}
-                <span aria-hidden="true"> ↗</span>
-              </a>
+                <div class="cg-contact-member__media" aria-hidden="true">
+                  <img
+                    v-if="member.photo_url"
+                    :src="member.photo_url"
+                    :alt="`Portrait of ${member.name}`"
+                    loading="lazy"
+                  />
+                  <span v-else class="cg-contact-member__initials">{{ member.initials }}</span>
+                </div>
+                <div class="cg-contact-member__body">
+                  <h3 class="cg-contact-member__name">
+                    <RouterLink :to="`/team/${member.slug}`">{{ member.displayName }}</RouterLink>
+                  </h3>
+                  <p v-if="member.role" class="cg-contact-member__role">{{ member.role }}</p>
+                  <div v-if="member.public_links?.length" class="cg-contact-member__links">
+                    <a
+                      v-for="link in member.public_links"
+                      :key="link.url"
+                      class="cg-contact-card__link"
+                      :href="link.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {{ link.label }} ↗
+                    </a>
+                  </div>
+                </div>
+              </article>
             </div>
 
-            <p v-if="!contactEmail && !directLinks.length" class="cg-muted">
+            <p v-if="!contactEmail && !contactMembers.length" class="cg-muted">
               No public contact links are published yet.
             </p>
           </template>

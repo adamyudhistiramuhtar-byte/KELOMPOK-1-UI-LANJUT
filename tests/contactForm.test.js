@@ -50,11 +50,17 @@ describe('Contact form — validation & no fake success', () => {
     expect(wrapper.text()).not.toContain("IT'S SENT!")
   })
 
-  it('menampilkan direct contact links aktual (GitHub) dari data members', async () => {
+  it('menampilkan direktori enam anggota dengan foto, nama, role, dan tautan GitHub', async () => {
     const wrapper = await mountContact()
 
     expect(wrapper.text()).toContain("NOT INTO FORMS? THAT'S COOL TOO.")
-    const githubLinks = wrapper.findAll('a[href^="https://github.com/"]')
-    expect(githubLinks.length).toBeGreaterThan(0)
+    const entries = wrapper.findAll('.cg-contact-member')
+    expect(entries).toHaveLength(6)
+    for (const entry of entries) {
+      expect(entry.find('.cg-contact-member__media img').exists()).toBe(true)
+      expect(entry.find('.cg-contact-member__name').text()).toBeTruthy()
+      expect(entry.find('.cg-contact-member__role').text()).toBeTruthy()
+      expect(entry.find('a[href^="https://github.com/"]').exists()).toBe(true)
+    }
   })
 })
