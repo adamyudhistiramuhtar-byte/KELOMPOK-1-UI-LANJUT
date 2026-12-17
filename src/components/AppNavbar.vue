@@ -5,6 +5,7 @@ import { RouterLink, useRoute } from 'vue-router'
 const route = useRoute()
 
 const isMenuOpen = ref(false)
+const isScrolled = ref(false)
 const menuButtonRef = ref(null)
 
 const navItems = [
@@ -45,6 +46,16 @@ function handleKeydown(event) {
   }
 }
 
+function handleScroll() {
+  isScrolled.value = (window.scrollY || 0) > 8
+}
+
+function handleResize() {
+  if (window.innerWidth >= 900 && isMenuOpen.value) {
+    closeMenu()
+  }
+}
+
 watch(
   () => route.fullPath,
   () => {
@@ -52,20 +63,33 @@ watch(
   }
 )
 
+watch(isMenuOpen, (open) => {
+  if (typeof document === 'undefined') return
+  document.body.classList.toggle('cg-menu-open', open)
+})
+
 onMounted(() => {
+  handleScroll()
   window.addEventListener('keydown', handleKeydown)
+  window.addEventListener('scroll', handleScroll, { passive: true })
+  window.addEventListener('resize', handleResize)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleKeydown)
+  window.removeEventListener('scroll', handleScroll)
+  window.removeEventListener('resize', handleResize)
+  document.body.classList.remove('cg-menu-open')
 })
 </script>
 
 <template>
-  <header class="cg-header" data-cg-header>
+  <header class="cg-header" :class="{ 'cg-header--scrolled': isScrolled }" data-cg-header>
     <div class="cg-container cg-header__inner">
-      <RouterLink class="cg-wordmark" to="/">
-        <span>KELOMPOK 1</span>
+      <RouterLink class="cg-wordmark" to="/" @click="closeMenu()">
+        <span class="cg-wordmark__text">
+          <span class="cg-wordmark__name">KELOMPOK 1</span>
+        </span>
       </RouterLink>
 
       <button
@@ -126,14 +150,15 @@ onBeforeUnmount(() => {
             </RouterLink>
           </li>
         </ul>
-      </nav>
-
-      <div class="cg-header__actions">
-        <RouterLink class="cg-header__cta" to="/projects">
-          <span>Explore Our Work</span>
+        <RouterLink class="cg-nav__cta" to="/contact" @click="closeMenu()">
+          <span>Start a conversation</span>
           <span aria-hidden="true">↗</span>
         </RouterLink>
-      </div>
+      </nav>
     </div>
   </header>
+
+  <Transition name="cg-backdrop">
+    <div v-if="isMenuOpen" class="cg-nav-backdrop" aria-hidden="true" @click="closeMenu()"></div>
+  </Transition>
 </template>

@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import { usePortfolioData } from '../composables/usePortfolioData'
 import MemberCard from '../components/MemberCard.vue'
 import SectionHeading from '../components/SectionHeading.vue'
@@ -9,17 +10,6 @@ import EmptyState from '../components/EmptyState.vue'
 
 const { status, data, error, retry } = usePortfolioData()
 const members = computed(() => data.value.members)
-
-const hasPersonalityData = computed(() =>
-  members.value.some(
-    (member) =>
-      member.personality ||
-      member.quote ||
-      member.hobbies?.length ||
-      member.favorites ||
-      member.fun_fact
-  )
-)
 
 const errorMessage = computed(() =>
   status.value === 'error' && error.value
@@ -39,6 +29,10 @@ const errorMessage = computed(() =>
             Setiap orang punya karakter, kebiasaan, minat, dan cara pandang yang berbeda. Justru
             perbedaan itulah yang membuat Kelompok 1 punya cerita sendiri.
           </p>
+          <div class="cg-page-hero__meta" aria-label="Team overview">
+            <span>Design / Develop / Experiment</span>
+            <span v-if="members.length">{{ members.length }} people · one collective</span>
+          </div>
         </header>
       </div>
     </section>
@@ -71,18 +65,27 @@ const errorMessage = computed(() =>
       </div>
     </section>
 
-    <section
-      v-if="status === 'ready' && hasPersonalityData"
-      class="cg-band cg-band--white"
-      aria-labelledby="personality-title"
-    >
+    <section v-if="status === 'ready'" class="cg-band cg-band--white">
       <div class="cg-container">
-        <SectionHeading
-          eyebrow="Personality showcase"
-          title="DIFFERENT PERSONALITIES. DIFFERENT INTERESTS. ONE COLLECTIVE."
-          description="Beda karakter, beda kesukaan, dan tentunya punya cerita masing-masing. Justru itu yang bikin tim ini seru."
-          title-id="personality-title"
-        />
+        <div class="cg-closing-panel">
+          <h2 class="cg-closing-panel__title">GOOD PEOPLE. <em>Better together.</em></h2>
+          <div class="cg-closing-panel__foot">
+            <p class="cg-closing-panel__text">
+              Enam karakter berbeda dengan satu rasa ingin tahu yang sama. Lihat apa yang sudah kami
+              bangun atau mulai percakapan berikutnya.
+            </p>
+            <div class="cg-actions">
+              <RouterLink class="cg-btn cg-btn--inverted" to="/projects">
+                SEE OUR WORK
+                <span class="cg-btn__arrow" aria-hidden="true">↗</span>
+              </RouterLink>
+              <RouterLink class="cg-btn cg-btn--outline-light" to="/contact">
+                SAY HELLO
+                <span class="cg-btn__arrow" aria-hidden="true">↗</span>
+              </RouterLink>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </div>

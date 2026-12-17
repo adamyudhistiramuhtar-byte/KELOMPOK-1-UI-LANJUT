@@ -45,15 +45,8 @@ const initials = computed(() =>
     .toUpperCase()
 )
 
-function initialsFor(person) {
-  return String(person?.name ?? '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word.charAt(0))
-    .join('')
-    .toUpperCase()
+function pad(n) {
+  return String(n).padStart(2, '0')
 }
 
 const facts = computed(() => {
@@ -97,19 +90,20 @@ watch(
 </script>
 
 <template>
-  <div class="cg-member-view">
-    <nav class="cg-breadcrumb-bar" aria-label="Breadcrumb">
-      <div class="cg-container cg-breadcrumb-bar__inner">
+  <div class="mp">
+    <nav class="mp-crumbs" aria-label="Breadcrumb">
+      <div class="mp-wrap mp-crumbs__inner">
         <RouterLink to="/">Home</RouterLink>
         <span aria-hidden="true">/</span>
         <RouterLink to="/team">Our Team</RouterLink>
         <span aria-hidden="true">/</span>
-        <span class="cg-breadcrumb-bar__current">{{ displayName || memberSlug }}</span>
+        <span class="mp-crumbs__current" aria-current="page">{{ displayName || memberSlug }}</span>
       </div>
     </nav>
 
-    <section class="cg-band cg-band--hero cg-band--white">
-      <div class="cg-container">
+    <!-- PROFILE -->
+    <section class="mp-profile-section">
+      <div class="mp-wrap">
         <LoadingState
           v-if="status === 'loading'"
           title="GETTING THE CREW READY..."
@@ -123,77 +117,87 @@ watch(
           :message="`Anggota dengan slug '${memberSlug}' tidak ditemukan.`"
         >
           <template #actions>
-            <RouterLink class="cg-btn cg-btn--primary" to="/team">BACK TO OUR TEAM ↗</RouterLink>
+            <RouterLink class="mp-btn mp-btn--solid" to="/team">
+              Back to our team
+              <span class="mp-btn__arrow" aria-hidden="true">↗</span>
+            </RouterLink>
           </template>
         </StatePanel>
 
-        <article v-else class="cg-member-profile">
-          <div class="cg-member-profile__media" aria-hidden="true">
+        <article v-else class="mp-profile cg-member-profile">
+          <figure class="mp-media">
             <img
               v-if="member.photo_url"
               :src="member.photo_url"
               :alt="`Portrait of ${member.name}`"
             />
-            <span v-else class="cg-member-profile__initials">{{ initials }}</span>
-          </div>
-
-          <div class="cg-member-profile__details">
-            <div class="cg-member-profile__badges">
-              <span class="cg-pill">Member Profile</span>
-              <span v-if="member.role" class="cg-pill cg-pill--role">{{ member.role }}</span>
+            <div
+              v-else
+              class="mp-media__ph"
+              role="img"
+              :aria-label="`${member.name} portrait placeholder`"
+            >
+              <span aria-hidden="true">{{ initials }}</span>
             </div>
-            <h1 class="cg-member-profile__name">{{ displayName }}</h1>
-            <p v-if="member.name && member.preferred_name" class="cg-member-profile__subname">
-              {{ member.name }}
+          </figure>
+
+          <div class="mp-body">
+            <p class="mp-kicker">
+              <span class="mp-dot" aria-hidden="true"></span>
+              Member profile<template v-if="member.role"> · {{ member.role }}</template>
             </p>
 
-            <div v-if="member.personality" class="cg-member-profile__note">
-              <p class="cg-panel__label">Personal note</p>
-              <p class="cg-lead">{{ member.personality }}</p>
-            </div>
+            <h1 class="mp-name">{{ displayName }}</h1>
+            <p v-if="member.name && member.preferred_name" class="mp-subname">{{ member.name }}</p>
 
-            <div v-if="member.bio" class="cg-member-profile__bio">
-              <p class="cg-panel__label">The short version</p>
-              <p class="cg-lead">{{ member.bio }}</p>
-            </div>
+            <p v-if="member.personality" class="mp-lead">{{ member.personality }}</p>
 
-            <div v-if="member.skills?.length" class="cg-member-profile__toolkit">
-              <p class="cg-panel__label">What they bring</p>
-              <ul class="cg-tag-list" :aria-label="`Keahlian ${displayName}`">
-                <li v-for="skill in member.skills" :key="skill" class="cg-tag">{{ skill }}</li>
-              </ul>
-            </div>
+            <dl
+              v-if="member.bio || member.skills?.length || member.experience || facts.length"
+              class="mp-rows"
+            >
+              <div v-if="member.bio" class="mp-row cg-member-profile__bio">
+                <dt>The short version</dt>
+                <dd class="mp-row__text">{{ member.bio }}</dd>
+              </div>
 
-            <div v-if="member.experience" class="cg-member-profile__experience">
-              <p class="cg-panel__label">Experience</p>
-              <p class="cg-member-profile__experience-value">{{ member.experience }}</p>
-            </div>
+              <div v-if="member.skills?.length" class="mp-row cg-member-profile__toolkit">
+                <dt>What they bring</dt>
+                <dd>
+                  <ul class="mp-slash cg-tag-list" :aria-label="`Keahlian ${displayName}`">
+                    <li v-for="skill in member.skills" :key="skill" class="cg-tag">{{ skill }}</li>
+                  </ul>
+                </dd>
+              </div>
 
-            <blockquote v-if="member.quote" class="cg-member-profile__quote">
-              “{{ member.quote }}”
-            </blockquote>
+              <div v-if="member.experience" class="mp-row">
+                <dt>Experience</dt>
+                <dd class="mp-row__text">{{ member.experience }}</dd>
+              </div>
 
-            <ul v-if="facts.length" class="cg-member-facts">
-              <li v-for="fact in facts" :key="fact.label" class="cg-member-facts__item">
-                <span class="cg-member-facts__label">{{ fact.label }}:</span>
-                <span>{{ fact.value }}</span>
-              </li>
-            </ul>
+              <div v-for="fact in facts" :key="fact.label" class="mp-row">
+                <dt>{{ fact.label }}</dt>
+                <dd class="mp-row__text">{{ fact.value }}</dd>
+              </div>
+            </dl>
 
-            <p v-if="!hasPersonalContent" class="cg-member-card__empty">
+            <blockquote v-if="member.quote" class="mp-quote">“{{ member.quote }}”</blockquote>
+
+            <p v-if="!hasPersonalContent" class="mp-empty">
               Personal notes for this member are still being written. Check back soon.
             </p>
 
-            <div v-if="member.public_links?.length" class="cg-actions">
+            <div v-if="member.public_links?.length" class="mp-actions">
               <a
                 v-for="link in member.public_links"
                 :key="link.url"
-                class="cg-btn cg-btn--secondary"
+                class="mp-btn mp-btn--line"
                 :href="link.url"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {{ link.label }} ↗
+                {{ link.label }}
+                <span class="mp-btn__arrow" aria-hidden="true">↗</span>
               </a>
             </div>
           </div>
@@ -201,62 +205,61 @@ watch(
       </div>
     </section>
 
+    <!-- PORTFOLIO -->
     <section
       v-if="member?.portfolio_items?.length"
-      class="cg-band cg-band--white"
+      class="mp-section mp-section--tint"
       aria-labelledby="member-projects-title"
     >
-      <div class="cg-container cg-detail-block">
-        <p class="cg-eyebrow">Made along the way</p>
-        <h2 id="member-projects-title" class="cg-section-title">
-          THINGS {{ (displayName || 'THEY').toUpperCase() }} BUILT.
-        </h2>
-        <div class="cg-portfolio-grid">
+      <div class="mp-wrap">
+        <header class="mp-head">
+          <h2 id="member-projects-title" class="mp-h2">
+            THINGS <em>{{ displayName || 'they' }}</em> BUILT.
+          </h2>
+          <p class="mp-sub">Beberapa hal yang dikerjakan sepanjang perjalanan.</p>
+        </header>
+
+        <div class="mp-work cg-portfolio-grid">
           <article
             v-for="(item, index) in member.portfolio_items"
             :key="item.title || index"
-            class="cg-portfolio-card"
+            class="mp-card cg-portfolio-card"
           >
-            <div class="cg-portfolio-card__media">
+            <div class="mp-card__media">
               <img
                 v-if="item.image_url"
                 :src="item.image_url"
                 :alt="`Preview of ${item.title}`"
                 loading="lazy"
               />
-              <div
-                v-else
-                class="cg-cover-placeholder"
-                role="img"
-                :aria-label="`${item.title} preview`"
-              >
-                <span class="cg-cover-placeholder__mark" aria-hidden="true">{{
+              <div v-else class="mp-card__ph" role="img" :aria-label="`${item.title} preview`">
+                <span aria-hidden="true">{{
                   String(item.title ?? '✦')
                     .trim()
                     .charAt(0)
-                    .toUpperCase()
+                    .toUpperCase() || '✦'
                 }}</span>
-                <span class="cg-cover-placeholder__label">Preview coming soon</span>
               </div>
             </div>
-            <div class="cg-portfolio-card__body">
-              <h3 class="cg-portfolio-card__title">{{ item.title }}</h3>
-              <p class="cg-portfolio-card__text">{{ item.description }}</p>
+            <div class="mp-card__body">
+              <p class="mp-index">{{ pad(index + 1) }}</p>
+              <h3 class="mp-card__title cg-portfolio-card__title">{{ item.title }}</h3>
+              <p v-if="item.description" class="mp-card__text">{{ item.description }}</p>
               <ul
                 v-if="item.technologies?.length"
-                class="cg-tag-list"
+                class="mp-slash"
                 :aria-label="`Teknologi ${item.title}`"
               >
-                <li v-for="tech in item.technologies" :key="tech" class="cg-tag">{{ tech }}</li>
+                <li v-for="tech in item.technologies" :key="tech">{{ tech }}</li>
               </ul>
               <a
                 v-if="item.external_url"
-                class="cg-link"
+                class="mp-link"
                 :href="item.external_url"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                VIEW THE SOURCE ↗
+                View the source ↗
               </a>
             </div>
           </article>
@@ -265,72 +268,622 @@ watch(
     </section>
 
     <template v-if="member">
-      <section v-if="previousMember || nextMember" class="cg-band cg-band--tight cg-band--subtle">
-        <div class="cg-container">
-          <nav class="cg-member-nav" aria-label="More members">
+      <!-- PREV / NEXT -->
+      <section v-if="previousMember || nextMember" class="mp-section mp-section--tight">
+        <div class="mp-wrap">
+          <nav class="mp-pager" aria-label="More members">
             <RouterLink
               v-if="previousMember"
-              class="cg-member-nav__link"
+              class="mp-pager__link"
               :to="`/team/${previousMember.slug}`"
             >
-              <span class="cg-member-nav__arrow" aria-hidden="true">←</span>
-              <span class="cg-member-nav__meta">
-                <span class="cg-member-nav__label">Previous</span>
-                <span class="cg-member-nav__name">{{
-                  previousMember.preferred_name || previousMember.name
-                }}</span>
-              </span>
+              <span class="mp-pager__label">← Previous</span>
+              <span class="mp-pager__name">{{
+                previousMember.preferred_name || previousMember.name
+              }}</span>
             </RouterLink>
             <span v-else></span>
 
-            <RouterLink class="cg-member-nav__link cg-member-nav__link--back" to="/team">
-              ALL CREW
+            <RouterLink class="mp-pager__link mp-pager__link--mid" to="/team">
+              <span class="mp-pager__label">Everyone</span>
+              <span class="mp-pager__name">All crew</span>
             </RouterLink>
 
             <RouterLink
               v-if="nextMember"
-              class="cg-member-nav__link cg-member-nav__link--next"
+              class="mp-pager__link mp-pager__link--next"
               :to="`/team/${nextMember.slug}`"
             >
-              <span class="cg-member-nav__meta">
-                <span class="cg-member-nav__label">Next</span>
-                <span class="cg-member-nav__name">{{
-                  nextMember.preferred_name || nextMember.name
-                }}</span>
-              </span>
-              <span class="cg-member-nav__arrow" aria-hidden="true">→</span>
+              <span class="mp-pager__label">Next →</span>
+              <span class="mp-pager__name">{{ nextMember.preferred_name || nextMember.name }}</span>
             </RouterLink>
             <span v-else></span>
           </nav>
         </div>
       </section>
 
+      <!-- THE REST -->
       <section
         v-if="otherMembers.length"
-        class="cg-band cg-band--white"
+        class="mp-section mp-section--tint"
         aria-labelledby="other-members-title"
       >
-        <div class="cg-container cg-member-more">
-          <div class="cg-stack" style="gap: var(--space-2)">
-            <p class="cg-eyebrow">The rest of the crew</p>
-            <h2 id="other-members-title" class="cg-section-title">MORE OF THE CREW</h2>
-          </div>
-          <div class="cg-peer-grid">
-            <RouterLink
-              v-for="peer in otherMembers"
-              :key="peer.slug"
-              class="cg-peer-card"
-              :to="`/team/${peer.slug}`"
-            >
-              <span class="cg-peer-card__person">
-                <span class="cg-peer-card__avatar" aria-hidden="true">{{ initialsFor(peer) }}</span>
-                <span class="cg-peer-card__name">{{ peer.preferred_name || peer.name }}</span>
-              </span>
-              <span class="cg-peer-card__arrow" aria-hidden="true">↗</span>
-            </RouterLink>
-          </div>
+        <div class="mp-wrap">
+          <header class="mp-head">
+            <h2 id="other-members-title" class="mp-h2">MORE OF THE <em>CREW.</em></h2>
+            <p class="mp-sub">Kenalan juga dengan anggota lainnya.</p>
+          </header>
+
+          <ul class="mp-people">
+            <li v-for="(peer, index) in otherMembers" :key="peer.slug" class="mp-people__item">
+              <RouterLink class="mp-person" :to="`/team/${peer.slug}`">
+                <span class="mp-person__top">
+                  <span class="mp-index">{{ pad(index + 1) }}</span>
+                  <span class="mp-person__arrow" aria-hidden="true">↗</span>
+                </span>
+                <span class="mp-person__bottom">
+                  <span class="mp-person__name">{{ peer.preferred_name || peer.name }}</span>
+                  <span v-if="peer.role" class="mp-person__role">{{ peer.role }}</span>
+                </span>
+              </RouterLink>
+            </li>
+          </ul>
         </div>
       </section>
     </template>
   </div>
 </template>
+
+<style scoped>
+.mp {
+  --ink: var(--color-brand);
+  --paper: var(--color-bg);
+  --tint: var(--color-surface);
+  --muted: var(--color-text-secondary);
+  --line: var(--color-border);
+  --accent: var(--color-interactive);
+  --sans: var(--font-body);
+  --serif: var(--font-display);
+  --radius: 28px;
+  --gutter: clamp(20px, 4vw, 48px);
+
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+.mp *,
+.mp *::before,
+.mp *::after {
+  box-sizing: border-box;
+}
+
+.mp a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mp :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.mp-wrap {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+/* ---------- shared type ---------- */
+.mp em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: -0.015em;
+  font-size: 1.1em;
+}
+
+.mp-h2 {
+  margin: 0;
+  font-size: clamp(32px, 4.6vw, 64px);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.mp-sub {
+  margin: 0;
+  max-width: 38ch;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.mp-link {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 15px;
+  font-weight: 500;
+  padding-bottom: 2px;
+  border-bottom: 1px solid currentColor;
+  transition: opacity 0.2s ease;
+}
+.mp-link:hover {
+  opacity: 0.55;
+}
+
+.mp-index {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-section {
+  padding-block: clamp(72px, 10vw, 144px);
+}
+.mp-section--tint {
+  background: var(--tint);
+}
+.mp-section--tight {
+  padding-block: clamp(40px, 6vw, 80px);
+}
+
+.mp-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: clamp(24px, 5vw, 80px);
+  align-items: end;
+  margin-bottom: clamp(40px, 6vw, 80px);
+}
+
+/* slash-separated list (skills, technologies) */
+.mp-slash {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.mp-slash li + li::before {
+  content: '/';
+  margin-inline: 10px;
+  color: var(--muted);
+}
+
+/* ---------- buttons ---------- */
+.mp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  border: 1px solid transparent;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.mp-btn__arrow {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+.mp-btn:hover .mp-btn__arrow {
+  transform: translate(2px, -2px);
+}
+.mp-btn--solid {
+  background: var(--ink);
+  color: #fff !important;
+}
+.mp-btn--solid:hover {
+  background: var(--color-accent-hover);
+}
+.mp-btn--line {
+  border-color: var(--ink);
+}
+.mp-btn--line:hover {
+  background: var(--ink);
+  color: #fff !important;
+}
+
+/* ---------- breadcrumb ---------- */
+.mp-crumbs {
+  padding-top: 28px;
+}
+.mp-crumbs__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.mp-crumbs a {
+  transition: color 0.2s ease;
+}
+.mp-crumbs a:hover {
+  color: var(--ink);
+}
+.mp-crumbs__current {
+  color: var(--ink);
+}
+
+/* ---------- profile ---------- */
+.mp-profile-section {
+  padding-block: clamp(32px, 5vw, 72px) clamp(72px, 10vw, 144px);
+}
+
+.mp-profile {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+
+.mp-media {
+  position: sticky;
+  top: 96px;
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--tint);
+}
+.mp-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mp-media__ph {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.mp-media__ph span {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(120px, 18vw, 280px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: rgba(17, 51, 95, 0.18);
+}
+
+.mp-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mp-kicker {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 10px;
+  margin: 0 0 clamp(20px, 3vw, 32px);
+  font-size: 14px;
+  color: var(--muted);
+}
+.mp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.mp-name {
+  margin: 0;
+  font-size: clamp(52px, 8.4vw, 124px);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.mp-subname {
+  margin: 14px 0 0;
+  font-size: 17px;
+  color: var(--muted);
+}
+
+.mp-lead {
+  margin: clamp(32px, 4vw, 56px) 0 0;
+  max-width: 30ch;
+  font-size: clamp(22px, 2.3vw, 32px);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+
+.mp-rows {
+  margin: clamp(40px, 5vw, 72px) 0 0;
+  border-bottom: 1px solid var(--line);
+}
+.mp-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.34fr) minmax(0, 1fr);
+  gap: 8px 24px;
+  padding-block: 22px;
+  border-top: 1px solid var(--line);
+}
+.mp-row dt {
+  font-size: 14px;
+  color: var(--muted);
+  padding-top: 3px;
+}
+.mp-row dd {
+  margin: 0;
+  min-width: 0;
+}
+.mp-row__text {
+  font-size: 17px;
+  line-height: 1.55;
+  max-width: 52ch;
+}
+
+.mp-quote {
+  margin: clamp(40px, 5vw, 72px) 0 0;
+  max-width: 20ch;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(34px, 4.2vw, 60px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.mp-empty {
+  margin: 40px 0 0;
+  font-size: 17px;
+  color: var(--muted);
+}
+
+.mp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: clamp(32px, 4vw, 48px);
+}
+
+/* ---------- portfolio ---------- */
+.mp-work {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(32px, 4vw, 56px) clamp(20px, 2.5vw, 32px);
+}
+.mp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.mp-card__media {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-bg-secondary);
+}
+.mp-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.mp-card:hover .mp-card__media img {
+  transform: scale(1.03);
+}
+.mp-card__ph {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.mp-card__ph span {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(96px, 14vw, 180px);
+  line-height: 1;
+  color: rgba(17, 51, 95, 0.18);
+}
+.mp-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mp-card__title {
+  margin: 0;
+  font-size: clamp(24px, 2.4vw, 34px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.mp-card__text {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- pager ---------- */
+.mp-pager {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+}
+.mp-pager__link {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: 24px clamp(0px, 1vw, 16px) 28px 0;
+  transition: opacity 0.2s ease;
+}
+.mp-pager__link--mid {
+  align-items: center;
+  text-align: center;
+  padding-inline: 16px;
+  border-inline: 1px solid var(--line);
+}
+.mp-pager__link--next {
+  align-items: flex-end;
+  text-align: right;
+  padding: 24px 0 28px clamp(0px, 1vw, 16px);
+}
+.mp-pager:hover .mp-pager__link {
+  opacity: 0.45;
+}
+.mp-pager .mp-pager__link:hover {
+  opacity: 1;
+}
+.mp-pager__label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.mp-pager__name {
+  font-size: clamp(24px, 3.2vw, 44px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* ---------- more crew ---------- */
+.mp-people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+.mp-people__item {
+  border-bottom: 1px solid var(--line);
+}
+.mp-people__item:not(:nth-child(3n)) {
+  border-right: 1px solid var(--line);
+}
+.mp-person {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 56px;
+  min-height: 200px;
+  padding: 24px clamp(16px, 2vw, 28px) 28px;
+  transition: background-color 0.25s ease;
+}
+.mp-person:hover {
+  background: var(--paper);
+}
+.mp-person__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.mp-person__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mp-person__arrow {
+  font-size: 20px;
+  line-height: 1;
+  opacity: 0;
+  transform: translate(-4px, 4px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+.mp-person:hover .mp-person__arrow,
+.mp-person:focus-visible .mp-person__arrow {
+  opacity: 1;
+  transform: none;
+}
+.mp-person__name {
+  font-size: clamp(26px, 2.8vw, 38px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.mp-person__role {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 960px) {
+  .mp-profile,
+  .mp-head {
+    grid-template-columns: 1fr;
+  }
+  .mp-media {
+    position: static;
+    aspect-ratio: 4 / 3;
+  }
+  .mp-people {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mp-people__item:not(:nth-child(3n)) {
+    border-right: 0;
+  }
+  .mp-people__item:nth-child(odd) {
+    border-right: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 600px) {
+  .mp-work,
+  .mp-people {
+    grid-template-columns: 1fr;
+  }
+  .mp-people__item:nth-child(odd) {
+    border-right: 0;
+  }
+  .mp-person {
+    min-height: 160px;
+  }
+  .mp-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .mp-pager {
+    grid-template-columns: 1fr;
+  }
+  .mp-pager__link,
+  .mp-pager__link--mid,
+  .mp-pager__link--next {
+    align-items: flex-start;
+    text-align: left;
+    padding: 20px 0;
+    gap: 14px;
+    border-inline: 0;
+  }
+  .mp-pager__link--mid {
+    border-block: 1px solid var(--line);
+  }
+  .mp-btn {
+    height: 48px;
+    padding: 0 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp *,
+  .mp *::before,
+  .mp *::after {
+    transition: none !important;
+  }
+}
+</style>

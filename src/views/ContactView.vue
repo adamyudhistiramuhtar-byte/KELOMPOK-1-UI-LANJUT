@@ -164,6 +164,12 @@ async function submitForm() {
             No awkward introductions. No complicated conversations. Just a good place to start.
             Punya ide yang ingin diwujudkan, pertanyaan, atau peluang kolaborasi? Ceritain ke kami.
           </p>
+          <div class="cg-page-hero__meta" aria-label="Contact overview">
+            <span>Ideas / Questions / Collaborations</span>
+            <span v-if="contactMembers.length"
+              >{{ contactMembers.length }} people · direct links</span
+            >
+          </div>
           <div class="cg-actions">
             <button type="button" class="cg-btn cg-btn--inverted" @click="scrollToForm">
               START A CONVERSATION <span aria-hidden="true">↗</span>

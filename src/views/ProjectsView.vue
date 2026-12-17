@@ -108,6 +108,12 @@ function firstLetter(value) {
             A COLLECTION OF IDEAS, FINALLY OUT IN THE WORLD. Daripada cuma cerita apa yang bisa kami
             lakukan, mending lihat hasil yang sudah kami buat.
           </p>
+          <div class="cg-page-hero__meta" aria-label="Projects overview">
+            <span>Search / Filter / Sort</span>
+            <span v-if="projects.length">
+              {{ projects.length }} projects · {{ categories.length }} categories
+            </span>
+          </div>
         </header>
       </div>
     </section>
