@@ -14,16 +14,16 @@ Status: **dimulai 14 Desember 2026** atas keputusan PM. Baseline perencanaan pro
 ## Backlog Sprint 2 dan kesiapan
 | Issue | PIC | Status kesiapan | Catatan |
 | --- | --- | --- | --- |
-| #14 Galeri karya individu | Sindi | Blocked #11 | Butuh 3–5 screenshot dan izin per anggota |
-| #15 Konten profil dan tautan profesional | Marza | Partial | Struktur profil ada; butuh konten/tautan disetujui (#11) |
-| #16 Direktori kontak | Marza | Partial | ContactView ada di main; butuh konten disetujui (#11) |
+| #14 Galeri karya individu | Sindi | Partial | Galeri per anggota memakai data yang tersedia; screenshot 3–5 dan izin masih perlu (#11) |
+| #15 Konten profil dan tautan profesional | Marza | Partial | Struktur profil ada; konten disetujui dan tautan opsional (LinkedIn) perlu (#11) |
+| #16 Direktori kontak | Marza | Partial | ContactView ada di main; konten disetujui dan tautan opsional (LinkedIn) perlu (#11) |
 | #17 Kartu proyek dan showcase | Indra | Siap verifikasi | ProjectsView dengan 3 proyek sudah ada di main (PR #43) |
-| #18 Search/filter/state proyek | Alexius | Siap verifikasi | Sudah diimplementasikan + tests/projectsFilter.test.js |
-| #19 Halaman Project Detail | Indra | In Review | ProjectView ada; galeri/visual dan konten nyata menyusul |
-| #20 Konten proyek dan kontribusi | Indra | Blocked #11 | Butuh konten proyek resmi |
-| #21 Integrasi API request-response nyata | Panji | Blocked #4/URL | Penyedia MockAPI dipilih; base URL belum tersedia |
-| #22 Loading/empty/error/retry | Panji | Blocked #21 | Bergantung pada integrasi API |
-| #23 Refinement responsif/aksesibilitas | Sindi | Siap sebagian | Didahului audit browser nyata |
+| #18 Search/filter/state proyek | Alexius | Siap verifikasi | Sudah diimplementasikan + tests/projectsFilter.test.js; state loading/empty/error/retry ditambahkan (#22) |
+| #19 Halaman Project Detail | Indra | In Review | ProjectView ada; section Visual untuk galeri ditambahkan; konten nyata menyusul (#11/#20) |
+| #20 Konten proyek dan kontribusi | Indra | Blocked #11 | Butuh konten proyek resmi dan izin (#11) |
+| #21 Integrasi API request-response nyata | Panji | In Progress | Client (`src/services/portfolioApi.js`), data layer, dan unit test selesai; request-response nyata menunggu URL (`VITE_API_BASE_URL`) |
+| #22 Loading/empty/error/retry | Panji | In Progress | State loading/empty/error/retry di view ditambahkan (unit test dengan mock fetch); request nyata menunggu URL |
+| #23 Refinement responsif/aksesibilitas | Sindi | In Progress | Audit browser nyata masih perlu; unit test responstif/a11y belum ada tooling browser |
 | #24 Integrasi lintas fitur | Adam | Blocked #22 | Menunggu API dan konten |
 | #25 Review/retrospective Sprint 2 | Adam | Blocked #24 | Ceremony aktual |
 

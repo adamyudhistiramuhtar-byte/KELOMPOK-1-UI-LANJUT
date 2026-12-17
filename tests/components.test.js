@@ -54,7 +54,8 @@ describe('Komponen Reusable (#6)', () => {
     expect(wrapper.find('img').attributes('src')).toBe('/photo.jpg')
   })
 
-  it('SummaryCard mendukung slot #media, #default, dan #actions', () => {    const wrapper = mount(SummaryCard, {
+  it('SummaryCard mendukung slot #media, #default, dan #actions', () => {
+    const wrapper = mount(SummaryCard, {
       props: { title: 'Custom Card' },
       slots: {
         media: '<div class="custom-media">Preview</div>',

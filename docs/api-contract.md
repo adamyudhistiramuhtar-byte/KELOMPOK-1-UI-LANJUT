@@ -1,17 +1,23 @@
-# API contract — MockAPI (Sprint 2)
+# API contract — MockAPI (KELOMPOK 1)
 
-Penyedia yang dipilih PM: **MockAPI**. Base URL disediakan melalui environment variable `VITE_API_BASE_URL` (lihat `.env.example`). Base URL dan data resource belum tersedia saat kontrak ini ditulis; tidak ada hasil request-response nyata yang diklaim sampai URL terpasang.
+Penyedia: **MockAPI**. Base URL dikonfigurasi melalui `VITE_API_BASE_URL` (lihat `.env.example`).
+**Base URL terverifikasi:** `https://6b1fcf2d1cafc5cf6f042acb.mockapi.io` (tanpa prefix `/api/v1`).
+
+Resource yang tersedia: `GET/POST/PUT/DELETE /members` dan `/projects`. Saat verifikasi terakhir
+(16 Desember 2026) berisi **6 member** dan **3 project** hasil seed dari
+`src/data/mockPortfolio.js` melalui `npm run seed`. Resource `contacts` **tidak ada** (404);
+data kontak diturunkan dari `members[].public_links` di layer data.
 
 ## Konvensi umum
 - Format: JSON, `Accept: application/json`.
-- Base URL: `https://<project>.mockapi.io/api/v1` (contoh bentuk; nilai aktual dari `VITE_API_BASE_URL`).
-- Timeout klien: 8000 ms (AbortController).
-- Endpoint yang dipakai:
-  - `GET /members`
-  - `GET /members?slug=:slug`
-  - `GET /projects`
-  - `GET /projects?slug=:slug`
-  - `GET /contacts`
+- Timeout klien: 8000 ms (`AbortController`).
+- Endpoint baca yang dipakai:
+  - `GET /members` — daftar member.
+  - `GET /members?slug=:slug` — filter slug (respons berupa array).
+  - `GET /projects` — daftar project.
+  - `GET /projects?slug=:slug` — filter slug (respons berupa array).
+- Endpoint tulis yang diverifikasi: `POST`, `PUT /:id`, `DELETE /:id`.
+- `GET /contacts` → **404** (tidak dipakai). `contacts` dibangun di frontend.
 
 ## Model `members`
 ```json
@@ -19,9 +25,15 @@ Penyedia yang dipilih PM: **MockAPI**. Base URL disediakan melalui environment v
   "id": "1",
   "slug": "adam",
   "name": "Adam Yudhistira Muhtar",
+  "preferred_name": "Adam",
   "role": "Project Manager",
   "bio": "…",
   "photo_url": null,
+  "personality": null,
+  "hobbies": [],
+  "favorites": null,
+  "fun_fact": null,
+  "quote": null,
   "skills": ["Project Management", "Scrum"],
   "public_links": [{ "label": "GitHub", "url": "https://github.com/…" }],
   "portfolio_items": [
@@ -37,15 +49,33 @@ Penyedia yang dipilih PM: **MockAPI**. Base URL disediakan melalui environment v
 }
 ```
 
+Catatan: `role`, `bio`, `skills`, `portfolio_items` tetap disimpan sebagai data faktual untuk
+Project Detail, tetapi **tidak ditampilkan** di halaman Our Team (personality-focused). Data
+lokal `src/data/portfolioSeed.js` menyertakan foto, `personality`, `experience`, dan
+`portfolio_items`; saat mode API aktif, field ini dan katalog 18 proyek lokal digabungkan oleh
+`src/services/portfolioData.js`. Field opsional `hobbies`/`favorites`/`fun_fact`/`quote` yang
+kosong ditangani UI dengan fallback sopan.
+
 ## Model `projects`
 ```json
 {
   "id": "1",
   "slug": "commonground-portal",
-  "title": "CommonGround Team Portfolio",
+  "title": "KELOMPOK 1 Team Portfolio",
   "summary": "…",
   "category": "Web Application",
   "status": "in_progress",
+  "featured": true,
+  "year": null,
+  "source_url": "https://github.com/…",
+  "audience": null,
+  "scope": null,
+  "timeline": null,
+  "problem": null,
+  "solution": null,
+  "process": [],
+  "results": [],
+  "learnings": [],
   "technologies": ["Vue 3", "Vite"],
   "cover_url": null,
   "background": "…",
@@ -62,16 +92,27 @@ Penyedia yang dipilih PM: **MockAPI**. Base URL disediakan melalui environment v
 }
 ```
 
+`featured` adalah boolean; normalizer menerima boolean native maupun string `"true"`/`"false"`.
+`source_url` adalah tautan sumber publik proyek; ditampilkan sebagai **VIEW THE SOURCE** pada
+halaman detail. Saat mode API aktif, `bio`, `skills`, `preferred_name`, `role`, `personality`,
+`experience`, foto, dan `portfolio_items` digabung dari profil lokal agar field yang belum ada di
+API tetap tersedia.
+
 ## Model `contacts`
+Tidak ada resource API. Dibentuk di `src/services/portfolioData.js`:
 ```json
 {
-  "id": "1",
   "slug": "adam",
   "name": "Adam Yudhistira Muhtar",
   "role": "Project Manager",
   "public_links": [{ "label": "GitHub", "url": "https://github.com/…" }]
 }
 ```
+
+## Contact form (tanpa endpoint palsu)
+- Jika `VITE_CONTACT_ENDPOINT` diset → `POST` JSON; sukses hanya bila HTTP `ok`.
+- Jika endpoint kosong dan `VITE_CONTACT_EMAIL` diset → fallback `mailto:`.
+- Jika keduanya kosong → tampilkan pesan konfigurasi; **tidak ada success palsu**.
 
 ## Failure contract
 | Kondisi | Perilaku klien | State UI |
@@ -84,8 +125,23 @@ Penyedia yang dipilih PM: **MockAPI**. Base URL disediakan melalui environment v
 | Slug tidak ada | `getMember`/`getProject` mengembalikan `null` | Not found |
 
 ## Modul implementasi
-- `src/services/portfolioApi.js` — fetch, timeout, normalisasi, dan error terstruktur.
-- `tests/portfolioApi.test.js` — success, empty, 4xx/5xx, timeout, not-configured, dan mapping.
+- `src/services/portfolioApi.js` — fetch, timeout, normalisasi (native/string JSON), error terstruktur.
+- `src/services/portfolioData.js` — data layer gabungan (API atau fixture lokal) dan pemetaan.
+- `src/composables/usePortfolioData.js` — state `loading`/`ready`/`error` plus retry untuk semua view.
+- `scripts/seed-mockapi.mjs` — seed idempoten (hapus record seed lama, POST ulang, verifikasi).
+- `tests/portfolioApi.test.js` — unit test client (mock fetch, bukan request nyata).
+- `tests/portfolioData.test.js` — data layer, mapping, empty, error, retry.
+- `tests/viewDataStates.test.js` — state UI (loading/empty/error/retry) di view.
 
-## Belum dilakukan
-- UI belum dialihkan ke API karena base URL MockAPI belum tersedia; view masih memakai fixture lokal. Setelah `VITE_API_BASE_URL` tersedia, wiring loading/empty/error/retry ke view dilakukan pada #21/#22.
+## Bukti real API (16 Desember 2026)
+- `GET /members` → 200, 6 record. `GET /projects` → 200, 3 record.
+- `GET /members?slug=adam` → 200, array berisi `adam`. `GET /projects?slug=commonground-portal` → 200.
+- `GET /contacts` → 404 (sesuai dugaan; tidak dipakai).
+- `GET /members/1` saat record tidak ada → 500 (MockAPI); klien memperlakukan detail hilang sebagai
+  not found / error yang dapat di-retry.
+- Probe CRUD pada record sementara: `POST /projects` berhasil, `PUT /projects/:id` 200,
+  `DELETE /projects/:id` 200, `GET` setelah delete 404. Seed asli tetap 6 member / 3 project.
+- Respons berupa JSON native (bukan string) untuk field kompleks pada data seed saat ini; normalizer
+  tetap menangani kemungkinan string JSON.
+- Build preview dengan `VITE_API_BASE_URL` memuat data API nyata di browser (`/team`, `/projects`,
+  `/projects/:id`), diverifikasi Playwright.

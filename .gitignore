@@ -136,3 +136,10 @@ mcp.json
 *.chat.json
 *.chatlog
 *.session.json
+
+# Local env
+.env.local
+
+# Local private notes and credentials
+PAT-GITHUB.md
+Reference-UI.md

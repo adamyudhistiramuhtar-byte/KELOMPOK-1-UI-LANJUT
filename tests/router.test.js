@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory } from 'vue-router'
 import App from '../src/App.vue'
 import { createAppRouter } from '../src/router'
@@ -10,32 +10,28 @@ async function mountAt(path) {
   await router.isReady()
 
   const wrapper = mount(App, {
-    global: {
-      plugins: [router],
-    },
+    global: { plugins: [router] },
   })
 
   return { wrapper, router }
 }
 
-describe('CommonGround Router & Data Lokal (#3)', () => {
+describe('KELOMPOK 1 Router & Data Lokal', () => {
   afterEach(() => {
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
   })
 
   it.each([
-    ['/', 'home', 'Explore our work'],
-    ['/team', 'team', 'Alexius Prasta Nugraha'],
-    ['/team/alexius', 'member-detail', 'Alexius Prasta Nugraha'],
-    ['/projects', 'projects', 'CommonGround Team Portfolio'],
-    ['/projects/commonground-portal', 'project-detail', 'CommonGround Team Portfolio'],
-    ['/contact', 'contact', 'Approved professional links'],
+    ['/', 'home', 'WE MAKE'],
+    ['/team', 'team', 'A BUNCH OF DIFFERENT MINDS'],
+    ['/team/adam', 'member-detail', 'Adam Yudhistira Muhtar'],
+    ['/projects', 'projects', 'THE RECEIPTS'],
+    ['/projects/commonground-portal', 'project-detail', 'KELOMPOK 1 Team Portfolio'],
+    ['/contact', 'contact', 'GOT A GOOD IDEA'],
   ])(
     'merender rute %s (%s) memakai fixture lokal tanpa memanggil fetch',
     async (path, name, expectedText) => {
-      vi.stubEnv('VITE_SUPABASE_URL', '')
-      vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', '')
       const fetchSpy = vi.fn()
       vi.stubGlobal('fetch', fetchSpy)
 
@@ -47,57 +43,62 @@ describe('CommonGround Router & Data Lokal (#3)', () => {
     }
   )
 
-  it('tetap lulus dan bebas request Supabase saat env Supabase berisi nilai dummy', async () => {
-    vi.stubEnv('VITE_SUPABASE_URL', 'https://dummy-dev.supabase.co')
-    vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_dummy_local_key')
-    const fetchSpy = vi.fn()
-    vi.stubGlobal('fetch', fetchSpy)
+  it('tidak meninggalkan branding OFFSCRIPT pada judul dokumen', async () => {
+    const { router } = await mountAt('/')
 
-    for (const [path, expected] of [
-      ['/team', 'Alexius Prasta Nugraha'],
-      ['/team/alexius', 'CommonGround SPA Shell & Routing'],
-      ['/projects', 'CommonGround Team Portfolio'],
-      ['/projects/commonground-portal', 'Contributors'],
-    ]) {
-      const { wrapper } = await mountAt(path)
-      expect(wrapper.text()).toContain(expected)
-    }
+    await flushPromises()
+    expect(router.currentRoute.value.name).toBe('home')
+    expect(document.title).toBe('KELOMPOK 1 — We Make “What If?” Happen')
+    expect(document.title).not.toContain('OFFSCRIPT')
+    expect(document.title).not.toContain('CommonGround')
+  })
 
-    expect(fetchSpy).not.toHaveBeenCalled()
+  it('memakai metadata dinamis untuk detail project dan anggota', async () => {
+    const { router } = await mountAt('/projects/commonground-portal')
+    await flushPromises()
+    expect(router.currentRoute.value.name).toBe('project-detail')
+    expect(document.title).toBe('KELOMPOK 1 Team Portfolio — KELOMPOK 1')
+
+    await router.push('/team/adam')
+    await flushPromises()
+    expect(document.title).toBe('Adam Yudhistira Muhtar — KELOMPOK 1')
   })
 
   it('menampilkan state tidak ditemukan untuk slug anggota dan proyek asing', async () => {
     const memberNotFound = await mountAt('/team/slug-tidak-ada')
-    expect(memberNotFound.wrapper.text()).toContain('Profil tidak ditemukan')
+    expect(memberNotFound.wrapper.text()).toContain('NOTHING HERE. YET.')
+    expect(memberNotFound.wrapper.text()).toContain('tidak ditemukan')
 
     const projectNotFound = await mountAt('/projects/proyek-tidak-ada')
-    expect(projectNotFound.wrapper.text()).toContain('Proyek tidak ditemukan')
+    expect(projectNotFound.wrapper.text()).toContain('NOTHING HERE. YET.')
+    expect(projectNotFound.wrapper.text()).toContain('tidak ditemukan')
   })
 
   it('menangani URL tidak dikenal dengan halaman 404', async () => {
     const { wrapper, router } = await mountAt('/rute-tidak-dikenal/uji')
 
     expect(router.currentRoute.value.name).toBe('not-found')
-    expect(wrapper.text()).toContain('Halaman tidak ditemukan')
+    expect(wrapper.text()).toContain('NOTHING HERE. YET.')
     expect(wrapper.text()).toContain('/rute-tidak-dikenal/uji')
   })
 
-  it('memperbarui konten saat berpindah slug pada instance MemberView dan ProjectView yang sama', async () => {
+  it('memperbarui konten saat berpindah slug pada instance yang sama', async () => {
     const memberSession = await mountAt('/team/alexius')
-    expect(memberSession.wrapper.text()).toContain('Alexius Prasta Nugraha')
+    expect(memberSession.wrapper.find('h1').text()).toBe('Alexius')
 
     await memberSession.router.push('/team/sindi')
     await memberSession.wrapper.vm.$nextTick()
     expect(memberSession.router.currentRoute.value.params.id).toBe('sindi')
-    expect(memberSession.wrapper.text()).toContain('Sindi Rahmawati')
-    expect(memberSession.wrapper.find('h1').text()).toBe('Sindi Rahmawati')
+    expect(memberSession.wrapper.find('h1').text()).toBe('Sindi')
 
     const projectSession = await mountAt('/projects/commonground-portal')
-    expect(projectSession.wrapper.find('h1').text()).toBe('CommonGround Team Portfolio')
+    expect(projectSession.wrapper.find('h1').text()).toBe('KELOMPOK 1 Team Portfolio')
 
-    await projectSession.router.push('/projects/campus-notes')
+    await projectSession.router.push('/projects/siris-capstone-42')
     await projectSession.wrapper.vm.$nextTick()
-    expect(projectSession.router.currentRoute.value.params.id).toBe('campus-notes')
-    expect(projectSession.wrapper.find('h1').text()).toBe('Campus Notes Editorial Hub')
+    expect(projectSession.router.currentRoute.value.params.id).toBe('siris-capstone-42')
+    expect(projectSession.wrapper.find('h1').text()).toBe(
+      'SIRIS — Sistem Informasi Rekonsiliasi & Inventaris Stok'
+    )
   })
 })

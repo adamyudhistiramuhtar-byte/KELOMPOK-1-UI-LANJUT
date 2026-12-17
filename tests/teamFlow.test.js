@@ -4,72 +4,60 @@ import { createMemoryHistory } from 'vue-router'
 import App from '../src/App.vue'
 import { createAppRouter } from '../src/router'
 
-describe('Alur kartu -> detail -> refresh dengan fixture lokal (#3 + #6 + #7)', () => {
+async function mountAt(path) {
+  const router = createAppRouter(createMemoryHistory())
+  await router.push(path)
+  await router.isReady()
+  return mount(App, { global: { plugins: [router] } })
+}
+
+describe('Our Team (personality-focused) & project flow', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
   })
 
-  it('membuka profil anggota dari kartu di /team dan tetap bekerja saat direct mount (refresh)', async () => {
+  it('tidak menampilkan professional role, skills, atau teknologi di halaman Our Team', async () => {
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
 
-    const router = createAppRouter(createMemoryHistory())
-    await router.push('/team')
-    await router.isReady()
+    const wrapper = await mountAt('/team')
 
-    const wrapper = mount(App, {
-      global: { plugins: [router] },
-    })
+    expect(wrapper.find('h1').text()).toContain('A BUNCH OF DIFFERENT MINDS')
+    expect(wrapper.find('a[href="/team/alexius"]').exists()).toBe(true)
 
-    const alexiusLink = wrapper.find('a[href="/team/alexius"]')
-    expect(alexiusLink.exists()).toBe(true)
-
-    await alexiusLink.trigger('click')
-    await flushPromises()
-
-    expect(router.currentRoute.value.fullPath).toBe('/team/alexius')
-    expect(wrapper.find('h1').text()).toBe('Alexius Prasta Nugraha')
-    expect(wrapper.text()).toContain('CommonGround SPA Shell & Routing')
-    expect(fetchSpy).not.toHaveBeenCalled()
-
-    // Simulasi refresh langsung pada URL detail
-    const refreshedRouter = createAppRouter(createMemoryHistory())
-    await refreshedRouter.push('/team/alexius')
-    await refreshedRouter.isReady()
-    const refreshedWrapper = mount(App, {
-      global: { plugins: [refreshedRouter] },
-    })
-    expect(refreshedWrapper.find('h1').text()).toBe('Alexius Prasta Nugraha')
+    const text = wrapper.text()
+    expect(text).not.toContain('Project Manager')
+    expect(text).not.toContain('Frontend')
+    expect(text).not.toContain('Skills')
+    expect(text).not.toContain('Vue 3')
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
-  it('profil individual menampilkan About dan navigasi antaranggota (#10)', async () => {
-    const router = createAppRouter(createMemoryHistory())
-    await router.push('/team/alexius')
-    await router.isReady()
+  it('membuka profil anggota dengan bio, keahlian, tautan GitHub, dan galeri karya', async () => {
+    const wrapper = await mountAt('/team/alexius')
 
-    const wrapper = mount(App, {
-      global: { plugins: [router] },
-    })
+    expect(wrapper.find('h1').text()).toBe('Alexius')
+    expect(wrapper.text()).toContain('Alexius Prasta Nugraha')
+    expect(wrapper.find('a[href="https://github.com/alexiusprst-tech"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('MORE OF THE CREW')
+    expect(wrapper.find('.cg-member-profile__bio').text()).toContain(
+      'Mengerjakan sisi frontend dan backend aplikasi'
+    )
+    const toolkit = wrapper.find('.cg-member-profile__toolkit')
+    expect(toolkit.text()).toContain('Vue 3')
+    expect(toolkit.findAll('.cg-tag').length).toBeGreaterThanOrEqual(3)
+    expect(wrapper.findAll('.cg-portfolio-card')).toHaveLength(4)
+    expect(wrapper.find('.cg-portfolio-card__title').text()).toBeTruthy()
 
-    expect(wrapper.find('h1').text()).toBe('Alexius Prasta Nugraha')
-    expect(wrapper.text()).toContain('About')
-    expect(wrapper.find('ul[aria-label="Skills"]').exists()).toBe(true)
-
-    const pagination = wrapper.find('nav[aria-label="Member navigation"]')
-    expect(pagination.exists()).toBe(true)
-    expect(wrapper.find('a[href="/team/adam"]').exists()).toBe(true)
-    expect(wrapper.find('a[href="/team/marza"]').exists()).toBe(true)
+    const text = wrapper.text()
+    expect(text).not.toContain('About')
+    expect(text).not.toContain('Skills')
+    expect(text).not.toContain('Selected Works')
+    expect(text).not.toContain('Project Contribution')
   })
 
-  it('membuka detail proyek dari kartu di /projects dan menautkan kontributor ke profil', async () => {
-    const router = createAppRouter(createMemoryHistory())
-    await router.push('/projects')
-    await router.isReady()
-
-    const wrapper = mount(App, {
-      global: { plugins: [router] },
-    })
+  it('membuka detail proyek dari kartu dan menautkan kontributor ke profil', async () => {
+    const wrapper = await mountAt('/projects')
 
     const projectLink = wrapper.find('a[href="/projects/commonground-portal"]')
     expect(projectLink.exists()).toBe(true)
@@ -77,8 +65,14 @@ describe('Alur kartu -> detail -> refresh dengan fixture lokal (#3 + #6 + #7)', 
     await projectLink.trigger('click')
     await flushPromises()
 
-    expect(router.currentRoute.value.fullPath).toBe('/projects/commonground-portal')
-    expect(wrapper.find('h1').text()).toBe('CommonGround Team Portfolio')
+    const h1 = wrapper.find('h1')
+    expect(h1.text()).toBe('KELOMPOK 1 Team Portfolio')
     expect(wrapper.find('a[href="/team/alexius"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('WHO COOKED THIS UP?')
+    expect(
+      wrapper
+        .find('a[href="https://github.com/adamyudhistiramuhtar-byte/KELOMPOK-1-UI-LANJUT"]')
+        .exists()
+    ).toBe(true)
   })
 })
