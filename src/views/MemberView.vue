@@ -252,15 +252,16 @@ watch(
               >
                 <li v-for="tech in item.technologies" :key="tech">{{ tech }}</li>
               </ul>
-              <a
-                v-if="item.external_url"
-                class="mp-link"
-                :href="item.external_url"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                View the source ↗
-              </a>
+              <div v-if="item.external_url" class="mp-card__foot">
+                <a
+                  class="mp-link"
+                  :href="item.external_url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View the source ↗
+                </a>
+              </div>
             </div>
           </article>
         </div>
@@ -405,16 +406,24 @@ watch(
 }
 
 .mp-link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   align-self: flex-start;
-  font-size: 15px;
-  font-weight: 500;
-  padding-bottom: 2px;
-  border-bottom: 1px solid currentColor;
-  transition: opacity 0.2s ease;
+  padding-bottom: 0.15rem;
+  border-bottom: 1px solid transparent;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 .mp-link:hover {
-  opacity: 0.55;
+  color: var(--accent);
+  border-bottom-color: currentColor;
 }
 
 .mp-index {
@@ -610,29 +619,75 @@ watch(
 }
 
 .mp-rows {
-  margin: clamp(40px, 5vw, 72px) 0 0;
-  border-bottom: 1px solid var(--line);
+  margin: clamp(36px, 4.5vw, 60px) 0 0;
+  padding: 0 clamp(20px, 2.4vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 2px);
+  background: var(--tint);
+  box-shadow: 0 24px 48px -44px rgba(17, 51, 95, 0.3);
 }
-.mp-row {
+.mp-row,
+.mp-row.cg-member-profile__bio,
+.mp-row.cg-member-profile__toolkit {
   display: grid;
-  grid-template-columns: minmax(120px, 0.34fr) minmax(0, 1fr);
-  gap: 8px 24px;
-  padding-block: 22px;
+  grid-template-columns: minmax(7.5rem, 0.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem 1.75rem;
+  width: auto;
+  margin: 0;
+  padding: 1.35rem 0;
+  border: 0;
   border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.mp-row:first-child {
+  border-top: 0;
 }
 .mp-row dt {
-  font-size: 14px;
+  margin: 0;
+  padding-top: 0.18rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--muted);
-  padding-top: 3px;
 }
 .mp-row dd {
   margin: 0;
   min-width: 0;
 }
 .mp-row__text {
-  font-size: 17px;
-  line-height: 1.55;
-  max-width: 52ch;
+  max-width: 56ch;
+  font-size: 1.03rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.mp-row .cg-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mp-row .cg-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+.mp-row .cg-tag + .cg-tag::before {
+  content: none;
+  margin: 0;
 }
 
 .mp-quote {
@@ -663,28 +718,43 @@ watch(
 .mp-work {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(32px, 4vw, 56px) clamp(20px, 2.5vw, 32px);
+  gap: clamp(20px, 2.4vw, 32px);
 }
 .mp-card {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  height: 100%;
+  padding: 11px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 2px);
+  background: var(--paper);
+  box-shadow: 0 20px 44px -40px rgba(17, 51, 95, 0.35);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+.mp-card:hover {
+  border-color: rgba(17, 51, 95, 0.16);
+  box-shadow: 0 30px 54px -38px rgba(17, 51, 95, 0.32);
+  transform: translateY(-4px);
 }
 .mp-card__media {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--color-bg-secondary);
+  border-radius: calc(var(--radius) - 4px);
+  background: var(--tint);
 }
 .mp-card__media img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .mp-card:hover .mp-card__media img {
-  transform: scale(1.03);
+  transform: scale(1.035);
 }
 .mp-card__ph {
   width: 100%;
@@ -695,28 +765,46 @@ watch(
 .mp-card__ph span {
   font-family: var(--serif);
   font-style: italic;
-  font-size: clamp(96px, 14vw, 180px);
+  font-size: clamp(72px, 10vw, 140px);
   line-height: 1;
   color: rgba(17, 51, 95, 0.18);
 }
 .mp-card__body {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 12px;
+  gap: 0.7rem;
+  padding: 1.1rem 0.55rem 0.45rem;
 }
 .mp-card__title {
   margin: 0;
-  font-size: clamp(24px, 2.4vw, 34px);
+  font-size: clamp(1.35rem, 2vw, 1.85rem);
   font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.035em;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: var(--ink);
 }
 .mp-card__text {
   margin: 0;
-  max-width: 46ch;
-  font-size: 16px;
+  max-width: 48ch;
+  font-size: 0.93rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.mp-card__foot {
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+.mp-card__body .mp-slash {
+  font-size: 0.82rem;
   line-height: 1.5;
   color: var(--muted);
+}
+.mp-card .mp-index {
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
 }
 
 /* ---------- pager ---------- */
@@ -854,9 +942,15 @@ watch(
   .mp-person {
     min-height: 160px;
   }
-  .mp-row {
+  .mp-rows {
+    padding: 0 1.1rem;
+  }
+  .mp-row,
+  .mp-row.cg-member-profile__bio,
+  .mp-row.cg-member-profile__toolkit {
     grid-template-columns: 1fr;
-    gap: 6px;
+    gap: 0.3rem;
+    padding: 1.05rem 0;
   }
   .mp-pager {
     grid-template-columns: 1fr;

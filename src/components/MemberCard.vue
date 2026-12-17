@@ -4,7 +4,7 @@ import { RouterLink } from 'vue-router'
 
 const props = defineProps({
   member: { type: Object, required: true },
-  linkLabel: { type: String, default: 'GET TO KNOW THEM ↗' },
+  linkLabel: { type: String, default: 'GET TO KNOW THEM' },
   showRole: { type: Boolean, default: false },
 })
 

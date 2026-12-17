@@ -129,7 +129,7 @@ watch(
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  VIEW THE SOURCE ↗
+                  VIEW THE SOURCE
                 </a>
               </div>
             </div>

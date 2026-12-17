@@ -65,7 +65,7 @@ const initial = computed(
 
       <div class="cg-project-card__links">
         <RouterLink class="cg-link" :to="`/projects/${project.slug}`">
-          EXPLORE THIS PROJECT ↗
+          EXPLORE THIS PROJECT
         </RouterLink>
       </div>
     </div>

@@ -297,7 +297,7 @@ function firstLetter(value) {
                   </li>
                 </ul>
                 <RouterLink class="cg-link" :to="`/projects/${featuredProject.slug}`">
-                  GET THE FULL STORY ↗
+                  GET THE FULL STORY
                 </RouterLink>
               </div>
             </article>
