@@ -10,7 +10,7 @@ import ErrorState from '../components/ErrorState.vue'
 import StatePanel from '../components/StatePanel.vue'
 
 const route = useRoute()
-const { status, data, error, retry } = usePortfolioData()
+const { status, data, error, retry } = usePortfolioData({ resource: 'projects' })
 
 const projectSlug = computed(() => String(route.params.id ?? ''))
 const projects = computed(() => data.value.projects)
@@ -138,7 +138,7 @@ watch(
               <img
                 v-if="project.cover_url"
                 :src="project.cover_url"
-                :alt="`Preview of ${project.title}`"
+                :alt="`Cover for ${project.title}`"
               />
               <div
                 v-else

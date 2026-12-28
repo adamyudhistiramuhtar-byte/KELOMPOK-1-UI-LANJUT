@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <title>Career training and job search</title>
+  <desc>Cover illustration using the Lucide graduation-cap and briefcase-business vectors.</desc>
+  <!-- Lucide icons from https://lucide.dev/icons/ . See LICENSE.txt for their license. -->
+  <defs>
+    <linearGradient id="background" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#eeeff8"/>
+      <stop offset="1" stop-color="#d9dcf3"/>
+    </linearGradient>
+    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#515d9a" opacity=".35"/>
+    </pattern>
+  </defs>
+  <path d="M0 0h640v400H0z" fill="url(#background)"/>
+  <path d="M0 0h640v400H0z" fill="url(#grid)"/>
+  <g fill="none" stroke="#515d9a" opacity=".23">
+    <circle cx="320" cy="200" r="144"/>
+    <circle cx="320" cy="200" r="165"/>
+    <path d="M0 200h160m320 0h160M320 0v35m0 330v35"/>
+  </g>
+  <g fill="#515d9a" opacity=".66">
+    <circle cx="155" cy="200" r="4"/>
+    <circle cx="485" cy="200" r="4"/>
+    <circle cx="320" cy="35" r="3"/>
+    <circle cx="320" cy="365" r="3"/>
+  </g>
+  <rect x="221" y="118" width="192" height="188" rx="36" fill="#25345c" opacity=".13"/>
+  <rect x="215" y="108" width="192" height="188" rx="36" fill="#25345c"/>
+  <rect x="224" y="117" width="174" height="170" rx="28" fill="none" stroke="#394878"/>
+  <g transform="translate(250 141) scale(5.0833)" fill="none" stroke="#eeeff8" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.28">
+    <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+    <path d="M22 10v6" />
+    <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+  </g>
+  <rect x="374" y="237" width="82" height="76" rx="21" fill="#25345c" opacity=".17"/>
+  <rect x="370" y="232" width="82" height="76" rx="21" fill="#eeeff8" stroke="#515d9a" stroke-opacity=".3"/>
+  <g transform="translate(391 250) scale(1.6667)" fill="none" stroke="#25345c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+    <path d="M12 12h.01" />
+    <path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+    <path d="M22 13a18.15 18.15 0 0 1-20 0" />
+    <rect width="20" height="14" x="2" y="6" rx="2" />
+  </g>
+</svg>

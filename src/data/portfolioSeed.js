@@ -19,6 +19,7 @@ const TEAM_PORTFOLIO_ITEM = {
   description:
     'Website portofolio kolaboratif enam anggota tim: profil kepribadian, katalog proyek nyata, detail kontributor, dan halaman kontak dalam satu SPA Vue 3.',
   image_url: '/projects/kelompok-1-portfolio.jpg',
+  thumbnail_url: '/projects/thumbnails/commonground-portal.svg',
   technologies: ['Vue 3', 'Vite', 'Vue Router', 'CSS'],
   external_url: 'https://github.com/adamyudhistiramuhtar-byte/KELOMPOK-1-UI-LANJUT',
   sort_order: 9,
@@ -39,13 +40,18 @@ export const LOCAL_MEMBERS = [
     quote: null,
     experience: 'Ex Quality Engineer at Perum Peruri',
     skills: ['Project Management', 'Scrum', 'Roadmap', 'Coordination'],
-    public_links: [{ label: 'GitHub', url: 'https://github.com/adamyudhistiramuhtar-byte' }],
+    public_links: [
+      { label: 'GitHub', url: 'https://github.com/adamyudhistiramuhtar-byte' },
+      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/adamyudhistira' },
+      { label: 'Email', url: 'mailto:adamyudhistiramuhtar@gmail.com' },
+    ],
     portfolio_items: [
       {
         title: 'SIRIS — Sistem Informasi Rekonsiliasi & Inventaris Stok',
         description:
           'Aplikasi web pendamping Erasoft untuk gudang PT Harina Chemicals Industry: penerimaan barang, work order, pencatatan stok fisik, rekonsiliasi inventaris, serta audit bukti dengan Vue 3, Express/TypeScript, dan PostgreSQL.',
         image_url: '/projects/siris-capstone-42.png',
+        thumbnail_url: '/projects/thumbnails/siris-capstone-42.svg',
         technologies: [
           'Vue 3',
           'TypeScript',
@@ -63,6 +69,7 @@ export const LOCAL_MEMBERS = [
         description:
           'Sistem klasifikasi kelayakan air yang menggabungkan YOLOv8 untuk analisis citra air dan Random Forest untuk data manual, dilengkapi dashboard admin, riwayat analisis, edukasi, notifikasi, dan chatbot Gemini.',
         image_url: '/projects/pakar-air.png',
+        thumbnail_url: '/projects/thumbnails/pakar-air.svg',
         technologies: [
           'Vue 3',
           'Vite',
@@ -83,6 +90,7 @@ export const LOCAL_MEMBERS = [
         description:
           'Sistem pemesanan dan manajemen tempat duduk restoran berbasis microservices di Azure: API gateway, layanan auth/produk/pesanan/notifikasi/analitik, komunikasi gRPC dan Socket.IO, serta load balancing dengan failover.',
         image_url: '/projects/sistrack-v2.png',
+        thumbnail_url: '/projects/thumbnails/sistrack-v2.svg',
         technologies: [
           'Vue 3',
           'Node.js',
@@ -113,13 +121,18 @@ export const LOCAL_MEMBERS = [
     quote: null,
     experience: 'Ex Full-Stack Web Developer at Telkom University Jakarta',
     skills: ['Vue 3', 'Vite', 'Vue Router', 'JavaScript', 'Vitest'],
-    public_links: [{ label: 'GitHub', url: 'https://github.com/alexiusprst-tech' }],
+    public_links: [
+      { label: 'GitHub', url: 'https://github.com/alexiusprst-tech' },
+      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/alexiusprastanugraha' },
+      { label: 'Email', url: 'mailto:alexiusprst@gmail.com' },
+    ],
     portfolio_items: [
       {
         title: 'InfraTrack — Platform Manajemen Infrastruktur',
         description:
           'Platform pemantauan kondisi aset dan alur petugas lapangan dengan React/Vite, backend Express, Supabase, serta deployment multi-VM Azure di balik Nginx load balancer; mendukung rekap dan ekspor laporan PDF/Excel.',
         image_url: '/projects/infratrack.jpg',
+        thumbnail_url: '/projects/thumbnails/infratrack.svg',
         technologies: [
           'React',
           'Vite',
@@ -140,6 +153,7 @@ export const LOCAL_MEMBERS = [
         description:
           'Sistem terintegrasi pengadaan barang dan pengelolaan dokumen SPJ untuk CV. Alpharo Artha Jaya, mencakup katalog produk, permintaan gudang, transaksi pembelian, proyek SPJ, dan REST API terautentikasi.',
         image_url: '/projects/capstone36-pengadaan-spj.png',
+        thumbnail_url: '/projects/thumbnails/capstone36-pengadaan-spj.svg',
         technologies: ['Vue 3', 'Vite', 'Tailwind CSS', 'Laravel 12', 'PHP', 'REST API', 'Sanctum'],
         external_url: 'https://github.com/alexiusprst-tech/capstone36',
         sort_order: 2,
@@ -149,6 +163,7 @@ export const LOCAL_MEMBERS = [
         description:
           'Aplikasi Vue 3 dengan dua alur terpadu: SHOPNEST untuk katalog produk, keranjang, profil, dan dashboard admin e-commerce; Gatherly untuk katalog acara, registrasi, tiket, serta manajemen acara penyelenggara.',
         image_url: '/projects/shopnest-gatherly.png',
+        thumbnail_url: '/projects/thumbnails/shopnest-gatherly.svg',
         technologies: ['Vue 3', 'Vite', 'JavaScript', 'Vue Router', 'CSS'],
         external_url: 'https://github.com/alexiusprst-tech/UILanjut',
         sort_order: 3,
@@ -170,13 +185,18 @@ export const LOCAL_MEMBERS = [
     quote: null,
     experience: 'Ex QA Engineer at Perum Peruri',
     skills: ['QA Testing', 'Test Planning', 'Cross-Browser', 'Bug Tracking'],
-    public_links: [{ label: 'GitHub', url: 'https://github.com/dinta19' }],
+    public_links: [
+      { label: 'GitHub', url: 'https://github.com/dinta19' },
+      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/muhammad-indra-fata-109920285/' },
+      { label: 'Email', url: 'mailto:indrafataa19@gmail.com' },
+    ],
     portfolio_items: [
       {
         title: 'Portofolio Muhammad Indra Fata',
         description:
           'Website portofolio statis Vue 3 + Vite yang menampilkan pengalaman QA, proyek, keahlian, pendidikan, dan kontak; dilengkapi pilihan bahasa Indonesia/Inggris, tema terang/gelap, serta pengujian browser.',
         image_url: '/projects/portofolio-indra.webp',
+        thumbnail_url: '/projects/thumbnails/portofolio-indra.svg',
         technologies: ['Vue 3', 'Vite', 'JavaScript', 'CSS', 'HTML'],
         external_url: 'https://github.com/dinta19/Portofolio_Indra',
         sort_order: 1,
@@ -186,6 +206,7 @@ export const LOCAL_MEMBERS = [
         description:
           'Website self-ordering kafe dengan frontend Vue 3, backend Express, dan integrasi Supabase PostgreSQL/Auth: katalog menu, keranjang, checkout, serta dashboard admin untuk menu, pesanan, stok, laporan, dan QR meja.',
         image_url: '/projects/taman-teras-cafe.jpg',
+        thumbnail_url: '/projects/thumbnails/taman-teras-cafe.svg',
         technologies: ['Vue 3', 'Node.js', 'Express', 'Supabase', 'PostgreSQL', 'Vite', 'CSS'],
         external_url: 'https://github.com/dinta19/draft_metopen',
         sort_order: 2,
@@ -195,6 +216,7 @@ export const LOCAL_MEMBERS = [
         description:
           'Landing page statis satu halaman untuk Pre-Order Batch 1 lanyard sublimasi dan carabiner 2-in-1 khas Telkom University Jakarta oleh Kelompok 5, lengkap dengan modal checkout dan integrasi Google Sheets.',
         image_url: '/projects/clipsi-merchandise.jpg',
+        thumbnail_url: '/projects/thumbnails/clipsi-merchandise.svg',
         technologies: ['HTML', 'CSS', 'JavaScript', 'Google Sheets', 'Vercel'],
         external_url: 'https://github.com/dinta19/web_kewirausahaan',
         sort_order: 3,
@@ -216,13 +238,18 @@ export const LOCAL_MEMBERS = [
     quote: null,
     experience: 'Ex System Analyst at Perum Peruri',
     skills: ['System Analysis', 'SRS', 'User Flow', 'Requirements'],
-    public_links: [{ label: 'GitHub', url: 'https://github.com/zhahere' }],
+    public_links: [
+      { label: 'GitHub', url: 'https://github.com/zhahere' },
+      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/marzaa/' },
+      { label: 'Email', url: 'mailto:Marza1824@gmail.com' },
+    ],
     portfolio_items: [
       {
         title: 'Marza — Portofolio Canva',
         description:
           'Portofolio pribadi Marza berbasis situs Canva yang merangkum profil, minat, dan karya kreatif dalam satu halaman.',
         image_url: '/projects/canva-portofolio-marza.jpg',
+        thumbnail_url: '/projects/thumbnails/canva-portofolio-marza.svg',
         technologies: ['Canva', 'Web Design'],
         external_url: 'https://marzaporto.my.canva.site/dahlhl5lzyw',
         sort_order: 1,
@@ -232,6 +259,7 @@ export const LOCAL_MEMBERS = [
         description:
           'Aplikasi berbasis Vue 3 untuk menjelajah acara, melihat detail dan kategori, mendaftar sebagai peserta, menerima tiket, mengelola acara, serta melihat riwayat acara yang diikuti.',
         image_url: '/projects/marza-ui-lanjut-events.png',
+        thumbnail_url: '/projects/thumbnails/marza-ui-lanjut-events.svg',
         technologies: ['Vue 3', 'Vite', 'Vue Router', 'JavaScript', 'CSS'],
         external_url: 'https://github.com/zhahere/marza_102042300107_uilanjut',
         sort_order: 2,
@@ -241,6 +269,7 @@ export const LOCAL_MEMBERS = [
         description:
           'Kumpulan halaman HTML/CSS dasar berisi latihan alignment, tabel, form, text indent, dan halaman profil/CV Marza.',
         image_url: '/projects/marza-web-dasar.png',
+        thumbnail_url: '/projects/thumbnails/marza-web-dasar.svg',
         technologies: ['HTML', 'CSS'],
         external_url: 'https://github.com/zhahere/Pengembangan-Web',
         sort_order: 3,
@@ -262,13 +291,18 @@ export const LOCAL_MEMBERS = [
     quote: null,
     experience: 'Ex Designer & Editor at DPR RI',
     skills: ['PostgreSQL', 'Supabase', 'REST API', 'RLS', 'API Testing'],
-    public_links: [{ label: 'GitHub', url: 'https://github.com/panjilaryan' }],
+    public_links: [
+      { label: 'GitHub', url: 'https://github.com/panjilaryan' },
+      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/m-panji-laryan' },
+      { label: 'Email', url: 'mailto:laryanpanji31@gmail.com' },
+    ],
     portfolio_items: [
       {
         title: 'Aplikasi Manajemen Acara — Praktikum UI Lanjut',
         description:
           'Aplikasi Vue 3 untuk daftar dan detail acara, filter kategori, pendaftaran peserta, pembuatan acara, pengelolaan acara penyelenggara, dan tiket peserta.',
         image_url: '/projects/panji-praktikum-ui-lanjut.png',
+        thumbnail_url: '/projects/thumbnails/panji-praktikum-ui-lanjut.svg',
         technologies: ['Vue 3', 'Vite', 'Vue Router', 'JavaScript', 'CSS'],
         external_url: 'https://github.com/panjilaryan/Praktikum-UI-Lanjut',
         sort_order: 1,
@@ -278,6 +312,7 @@ export const LOCAL_MEMBERS = [
         description:
           'Website CV satu halaman berbasis HTML dan CSS untuk menampilkan profil, pendidikan, kemampuan, serta pengalaman kerja dan organisasi.',
         image_url: '/projects/panji-cv-website.png',
+        thumbnail_url: '/projects/thumbnails/panji-cv-website.svg',
         technologies: ['HTML', 'CSS'],
         external_url: 'https://github.com/panjilaryan/CV-panjilaryan',
         sort_order: 2,
@@ -299,13 +334,18 @@ export const LOCAL_MEMBERS = [
     quote: null,
     experience: 'Ex UI/UX Designer at Kemdiktisaintek',
     skills: ['Figma', 'Design System', 'Typography', 'CSS', 'Accessibility'],
-    public_links: [{ label: 'GitHub', url: 'https://github.com/sindirhmwti' }],
+    public_links: [
+      { label: 'GitHub', url: 'https://github.com/sindirhmwti' },
+      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/sindi-rahmawati-a32b66290/' },
+      { label: 'Email', url: 'mailto:rhmwtisindi@gmail.com' },
+    ],
     portfolio_items: [
       {
         title: 'Hirify — Platform Pengembangan Karier',
         description:
           'Aplikasi monolitik Laravel 12 + Tailwind CSS untuk mahasiswa dan pencari kerja: profil, generator CV ATS, roadmap karier, self-assessment, pelatihan, mentorship, job matching, dan notifikasi.',
         image_url: '/projects/hirify.png',
+        thumbnail_url: '/projects/thumbnails/hirify.svg',
         technologies: ['Laravel 12', 'PHP', 'Blade', 'Tailwind CSS', 'MySQL', 'JWT'],
         external_url: 'https://github.com/KelompokPPLA/HIRIFY-KELA',
         sort_order: 1,
@@ -315,6 +355,7 @@ export const LOCAL_MEMBERS = [
         description:
           'Sistem informasi untuk PT Shaka Abadi Nusantara yang mempertemukan klien dengan calon ART, baby sitter, dan perawat lansia; dibangun dengan Laravel 12, MySQL, Tailwind CSS 4, serta rekomendasi berbasis cosine similarity.',
         image_url: '/projects/temukerja.webp',
+        thumbnail_url: '/projects/thumbnails/temukerja.svg',
         technologies: ['Laravel 12', 'PHP', 'Blade', 'Tailwind CSS', 'MySQL', 'Cosine Similarity'],
         external_url: 'https://github.com/sindirhmwti/capstone-project',
         sort_order: 2,
@@ -324,6 +365,7 @@ export const LOCAL_MEMBERS = [
         description:
           'Aplikasi Vue 3 untuk katalog acara, detail dan kategori, registrasi peserta, tiket, dashboard penyelenggara, serta pengelolaan acara.',
         image_url: '/projects/sindi-ui-lanjut-events.png',
+        thumbnail_url: '/projects/thumbnails/sindi-ui-lanjut-events.svg',
         technologies: ['Vue 3', 'Vite', 'Vue Router', 'JavaScript', 'CSS'],
         external_url: 'https://github.com/sindirhmwti/uilanjutsindi',
         sort_order: 3,
@@ -353,7 +395,7 @@ export const LOCAL_PROJECTS = [
     featured: true,
     year: 2026,
     technologies: ['Vue 3', 'Vite', 'Vue Router', 'CSS', 'JavaScript'],
-    cover_url: '/projects/kelompok-1-portfolio.jpg',
+    cover_url: '/projects/thumbnails/commonground-portal.svg',
     background:
       'Dibangun sebagai ruang publik terpadu untuk memperkenalkan enam anggota tim, karya individu, proyek kolaboratif, dan kontak yang disetujui.',
     objectives: [
@@ -444,7 +486,7 @@ export const LOCAL_PROJECTS = [
       'Express',
       'PostgreSQL',
     ],
-    cover_url: '/projects/siris-capstone-42.png',
+    cover_url: '/projects/thumbnails/siris-capstone-42.svg',
     background:
       'SIRIS dikembangkan dengan metode Evolutionary Prototyping sebagai monorepo npm workspaces berisi aplikasi web Vue 3, API Express/TypeScript, kontrak data bersama, dan database PostgreSQL.',
     objectives: [
@@ -503,7 +545,7 @@ export const LOCAL_PROJECTS = [
       'Supabase',
       'Docker',
     ],
-    cover_url: '/projects/pakar-air.png',
+    cover_url: '/projects/thumbnails/pakar-air.svg',
     background:
       'PAKAR-AIR memakai dua pendekatan sekaligus: deteksi objek YOLOv8 pada citra air dan klasifikasi Random Forest dari parameter kimia manual. Keduanya digabung menjadi satu prediksi kelayakan.',
     objectives: [
@@ -560,7 +602,7 @@ export const LOCAL_PROJECTS = [
       'Azure',
       'Nginx',
     ],
-    cover_url: '/projects/sistrack-v2.png',
+    cover_url: '/projects/thumbnails/sistrack-v2.svg',
     background:
       'SisTrackV2 memisahkan domain bisnis menjadi enam layanan: gateway, auth, product, order, notification, dan analytics. Infrastruktur berjalan di Microsoft Azure dengan load balancer dan availability set.',
     objectives: [
@@ -619,7 +661,7 @@ export const LOCAL_PROJECTS = [
       'Azure',
       'Nginx',
     ],
-    cover_url: '/projects/infratrack.jpg',
+    cover_url: '/projects/thumbnails/infratrack.svg',
     background:
       'InfraTrack dirancang untuk kebutuhan tugas besar cloud computing: frontend di Vercel, backend Express berjalan di dua VM Azure, target database Supabase, dan load balancer Nginx dengan SSL Let’s Encrypt.',
     objectives: [
@@ -667,7 +709,7 @@ export const LOCAL_PROJECTS = [
     featured: false,
     year: 2026,
     technologies: ['Vue 3', 'Vite', 'Tailwind CSS', 'Laravel 12', 'PHP', 'REST API', 'Sanctum'],
-    cover_url: '/projects/capstone36-pengadaan-spj.png',
+    cover_url: '/projects/thumbnails/capstone36-pengadaan-spj.svg',
     background:
       'Sistem memisahkan frontend SPA Vue 3 dan backend REST API Laravel 12 untuk mendukung proses pengadaan barang hingga dokumentasi SPJ di CV. Alpharo Artha Jaya.',
     objectives: [
@@ -715,7 +757,7 @@ export const LOCAL_PROJECTS = [
     featured: false,
     year: 2026,
     technologies: ['Vue 3', 'Vite', 'JavaScript', 'Vue Router', 'CSS'],
-    cover_url: '/projects/shopnest-gatherly.png',
+    cover_url: '/projects/thumbnails/shopnest-gatherly.svg',
     background:
       'Proyek praktikum UI Lanjut ini menggabungkan alur belanja dan alur acara dalam satu aplikasi SPA, lengkap dengan halaman publik, halaman peserta, dan dashboard admin.',
     objectives: [
@@ -763,7 +805,7 @@ export const LOCAL_PROJECTS = [
     featured: false,
     year: 2026,
     technologies: ['Vue 3', 'Vite', 'JavaScript', 'CSS', 'HTML'],
-    cover_url: '/projects/portofolio-indra.webp',
+    cover_url: '/projects/thumbnails/portofolio-indra.svg',
     background:
       'Proyek ini disusun dari CV sebagai website statis tanpa backend, database, API, atau environment variable. Pengunjung dapat membaca profil dan pengalaman QA dalam bahasa Indonesia atau Inggris.',
     objectives: [
@@ -811,7 +853,7 @@ export const LOCAL_PROJECTS = [
     featured: false,
     year: 2026,
     technologies: ['Vue 3', 'Node.js', 'Express', 'Supabase', 'PostgreSQL', 'Vite', 'CSS'],
-    cover_url: '/projects/taman-teras-cafe.jpg',
+    cover_url: '/projects/thumbnails/taman-teras-cafe.svg',
     background:
       'Dibangun berdasarkan proposal tugas akhir dan draft rancangan, frontend Vue 3 melayani pemesanan pelanggan, sementara backend Express menangani autentikasi dan integrasi data Supabase.',
     objectives: [
@@ -859,7 +901,7 @@ export const LOCAL_PROJECTS = [
     featured: false,
     year: 2026,
     technologies: ['HTML', 'CSS', 'JavaScript', 'Google Sheets', 'Vercel'],
-    cover_url: '/projects/clipsi-merchandise.jpg',
+    cover_url: '/projects/thumbnails/clipsi-merchandise.svg',
     background:
       'Website mempromosikan produk merchandise khas Telkom University Jakarta dan menerima PO langsung lewat modal checkout tanpa pelanggan perlu login. Data pesanan dapat terhubung ke Google Sheets.',
     objectives: [
@@ -907,7 +949,7 @@ export const LOCAL_PROJECTS = [
     featured: false,
     year: 2026,
     technologies: ['Canva', 'Web Design'],
-    cover_url: '/projects/canva-portofolio-marza.jpg',
+    cover_url: '/projects/thumbnails/canva-portofolio-marza.svg',
     background:
       'Marza memakai Canva Sites untuk menyusun portofolio pribadi yang mudah diperbarui dan dibagikan melalui tautan publik.',
     objectives: [
@@ -950,7 +992,7 @@ export const LOCAL_PROJECTS = [
     featured: false,
     year: 2026,
     technologies: ['Vue 3', 'Vite', 'Vue Router', 'JavaScript', 'CSS'],
-    cover_url: '/projects/marza-ui-lanjut-events.png',
+    cover_url: '/projects/thumbnails/marza-ui-lanjut-events.svg',
     background:
       'Proyek praktikum UI Lanjut ini membagi aplikasi menjadi area publik (beranda, jelajah acara, kategori, acara saya) dan area penyelenggara di dashboard.',
     objectives: [
@@ -998,7 +1040,7 @@ export const LOCAL_PROJECTS = [
     featured: false,
     year: 2025,
     technologies: ['HTML', 'CSS'],
-    cover_url: '/projects/marza-web-dasar.png',
+    cover_url: '/projects/thumbnails/marza-web-dasar.svg',
     background:
       'Repositori ini mendokumentasikan latihan dasar pengembangan web dan satu halaman profil yang disusun dengan HTML serta CSS.',
     objectives: [
@@ -1044,7 +1086,7 @@ export const LOCAL_PROJECTS = [
     featured: false,
     year: 2026,
     technologies: ['Vue 3', 'Vite', 'Vue Router', 'JavaScript', 'CSS'],
-    cover_url: '/projects/panji-praktikum-ui-lanjut.png',
+    cover_url: '/projects/thumbnails/panji-praktikum-ui-lanjut.svg',
     background:
       'Proyek praktikum UI Lanjut ini menyediakan alur publik untuk menemukan dan mengikuti acara, serta dashboard bagi penyelenggara untuk membuat dan mengelola acara.',
     objectives: [
@@ -1092,7 +1134,7 @@ export const LOCAL_PROJECTS = [
     featured: false,
     year: 2025,
     technologies: ['HTML', 'CSS'],
-    cover_url: '/projects/panji-cv-website.png',
+    cover_url: '/projects/thumbnails/panji-cv-website.svg',
     background:
       'Halaman CV statis disusun dengan struktur dua kolom: sidebar untuk profil dan kontak, serta konten utama untuk profil, pendidikan, dan pengalaman.',
     objectives: [
@@ -1135,7 +1177,7 @@ export const LOCAL_PROJECTS = [
     featured: false,
     year: 2026,
     technologies: ['Laravel 12', 'PHP', 'Blade', 'Tailwind CSS', 'MySQL', 'JWT'],
-    cover_url: '/projects/hirify.png',
+    cover_url: '/projects/thumbnails/hirify.svg',
     background:
       'Hirify adalah platform pengembangan karier berbasis web yang dikembangkan sebagai proyek tugas besar perangkat lunak dengan arsitektur monolitik SSR Laravel 12 dan Blade.',
     objectives: [
@@ -1183,7 +1225,7 @@ export const LOCAL_PROJECTS = [
     featured: false,
     year: 2026,
     technologies: ['Laravel 12', 'PHP', 'Blade', 'Tailwind CSS', 'MySQL', 'Cosine Similarity'],
-    cover_url: '/projects/temukerja.webp',
+    cover_url: '/projects/thumbnails/temukerja.svg',
     background:
       'Temukerja adalah proyek capstone Program Studi S1 Sistem Informasi untuk sebuah penyalur ART, baby sitter, dan perawat lansia. Sistem mengelola tiga peran: admin, klien, dan pekerja.',
     objectives: [
@@ -1231,7 +1273,7 @@ export const LOCAL_PROJECTS = [
     featured: false,
     year: 2026,
     technologies: ['Vue 3', 'Vite', 'Vue Router', 'JavaScript', 'CSS'],
-    cover_url: '/projects/sindi-ui-lanjut-events.png',
+    cover_url: '/projects/thumbnails/sindi-ui-lanjut-events.svg',
     background:
       'Proyek praktikum UI Lanjut ini memiliki dua area utama: layout publik untuk peserta dan layout dashboard untuk penyelenggara acara.',
     objectives: [

@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import SocialIcon from './SocialIcon.vue'
 
 const props = defineProps({
   member: { type: Object, required: true },
@@ -79,16 +80,20 @@ const hasPersonalContent = computed(() =>
       </p>
 
       <div class="cg-member-card__links">
-        <a
-          v-for="link in member.public_links"
-          :key="link.url"
-          class="cg-link cg-link--plain"
-          :href="link.url"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {{ link.label }}
-        </a>
+        <div class="cg-member-card__socials" :aria-label="`Kontak ${displayName}`">
+          <a
+            v-for="link in member.public_links"
+            :key="link.url"
+            class="cg-social-btn"
+            :href="link.url"
+            :target="link.url.startsWith('mailto:') ? undefined : '_blank'"
+            :rel="link.url.startsWith('mailto:') ? undefined : 'noopener noreferrer'"
+            :aria-label="`${link.label} ${displayName}`"
+            :title="link.label"
+          >
+            <SocialIcon :label="link.label" :url="link.url" :size="17" />
+          </a>
+        </div>
         <RouterLink class="cg-link" :to="`/team/${member.slug}`">{{ linkLabel }}</RouterLink>
       </div>
     </div>

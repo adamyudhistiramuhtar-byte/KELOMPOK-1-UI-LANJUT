@@ -7,21 +7,16 @@ import ErrorState from '../components/ErrorState.vue'
 import EmptyState from '../components/EmptyState.vue'
 import { formatProjectStatus } from '../data/mockPortfolio'
 
-const { status, data, error, retry } = usePortfolioData()
+const memberState = usePortfolioData({ resource: 'members' })
+const projectState = usePortfolioData({ resource: 'projects' })
 
-const members = computed(() => data.value.members)
+const members = computed(() => memberState.data.value.members)
 const projects = computed(() =>
-  [...data.value.projects].sort((a, b) => Number(b.featured) - Number(a.featured))
+  [...projectState.data.value.projects].sort((a, b) => Number(b.featured) - Number(a.featured))
 )
 const highlightProjects = computed(() => projects.value.slice(0, 3))
 const featuredProject = computed(() => highlightProjects.value[0])
 const otherProjects = computed(() => highlightProjects.value.slice(1))
-
-const errorMessage = computed(() =>
-  status.value === 'error' && error.value
-    ? String(error.value.message || error.value)
-    : 'Something went wrong while loading data.'
-)
 
 function firstLetter(value) {
   return (
@@ -79,10 +74,6 @@ const values = [
     <!-- HERO -->
     <section class="hm-hero" aria-labelledby="hero-title">
       <div class="hm-wrap">
-        <p class="hm-kicker">
-          <span class="hm-dot" aria-hidden="true"></span>
-          Creative Tech Collective · Kelompok 1
-        </p>
 
         <h1 id="hero-title" class="hm-hero__title">WE MAKE <em>“what if?”</em> HAPPEN.</h1>
 
@@ -150,11 +141,15 @@ const values = [
         </header>
 
         <LoadingState
-          v-if="status === 'loading'"
+          v-if="memberState.status.value === 'loading'"
           title="GETTING THE CREW READY..."
           message="Fetching members from the data source."
         />
-        <ErrorState v-else-if="status === 'error'" :message="errorMessage" @retry="retry" />
+        <ErrorState
+          v-else-if="memberState.status.value === 'error'"
+          :message="memberState.error.value?.message"
+          @retry="memberState.retry"
+        />
         <EmptyState
           v-else-if="!members.length"
           title="NOTHING HERE. YET."
@@ -191,11 +186,15 @@ const values = [
         </header>
 
         <LoadingState
-          v-if="status === 'loading'"
+          v-if="projectState.status.value === 'loading'"
           title="LOADING THE GOOD STUFF..."
           message="Fetching projects from the data source."
         />
-        <ErrorState v-else-if="status === 'error'" :message="errorMessage" @retry="retry" />
+        <ErrorState
+          v-else-if="projectState.status.value === 'error'"
+          :message="projectState.error.value?.message"
+          @retry="projectState.retry"
+        />
         <EmptyState
           v-else-if="!featuredProject"
           title="NOTHING HERE. YET."
@@ -208,7 +207,7 @@ const values = [
               <img
                 v-if="featuredProject.cover_url"
                 :src="featuredProject.cover_url"
-                :alt="`Preview of ${featuredProject.title}`"
+                :alt="`Cover for ${featuredProject.title}`"
                 loading="lazy"
               />
               <div v-else class="hm-ph" role="img" :aria-label="`${featuredProject.title} preview`">
@@ -256,7 +255,7 @@ const values = [
                 <img
                   v-if="project.cover_url"
                   :src="project.cover_url"
-                  :alt="`Preview of ${project.title}`"
+                  :alt="`Cover for ${project.title}`"
                   loading="lazy"
                 />
                 <div v-else class="hm-ph" role="img" :aria-label="`${project.title} preview`">
@@ -797,7 +796,7 @@ const values = [
   gap: 20px;
 }
 .hm-card__media {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--tint);

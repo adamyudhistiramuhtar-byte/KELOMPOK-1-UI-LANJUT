@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <title>Shopping and event tickets</title>
+  <desc>Cover illustration using the Lucide shopping-basket and ticket vectors.</desc>
+  <!-- Lucide icons from https://lucide.dev/icons/ . See LICENSE.txt for their license. -->
+  <defs>
+    <linearGradient id="background" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f6edf0"/>
+      <stop offset="1" stop-color="#ead6df"/>
+    </linearGradient>
+    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#8b5476" opacity=".35"/>
+    </pattern>
+  </defs>
+  <path d="M0 0h640v400H0z" fill="url(#background)"/>
+  <path d="M0 0h640v400H0z" fill="url(#grid)"/>
+  <g fill="none" stroke="#8b5476" opacity=".23">
+    <circle cx="320" cy="200" r="144"/>
+    <circle cx="320" cy="200" r="165"/>
+    <path d="M0 200h160m320 0h160M320 0v35m0 330v35"/>
+  </g>
+  <g fill="#8b5476" opacity=".66">
+    <circle cx="155" cy="200" r="4"/>
+    <circle cx="485" cy="200" r="4"/>
+    <circle cx="320" cy="35" r="3"/>
+    <circle cx="320" cy="365" r="3"/>
+  </g>
+  <rect x="221" y="118" width="192" height="188" rx="36" fill="#492b45" opacity=".13"/>
+  <rect x="215" y="108" width="192" height="188" rx="36" fill="#492b45"/>
+  <rect x="224" y="117" width="174" height="170" rx="28" fill="none" stroke="#694460"/>
+  <g transform="translate(250 141) scale(5.0833)" fill="none" stroke="#f6edf0" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.28">
+    <path d="m15 11-1 9" />
+    <path d="m19 11-4-7" />
+    <path d="M2 11h20" />
+    <path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4" />
+    <path d="M4.5 15.5h15" />
+    <path d="m5 11 4-7" />
+    <path d="m9 11 1 9" />
+  </g>
+  <rect x="374" y="237" width="82" height="76" rx="21" fill="#492b45" opacity=".17"/>
+  <rect x="370" y="232" width="82" height="76" rx="21" fill="#f6edf0" stroke="#8b5476" stroke-opacity=".3"/>
+  <g transform="translate(391 250) scale(1.6667)" fill="none" stroke="#492b45" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+    <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+    <path d="M13 5v2" />
+    <path d="M13 17v2" />
+    <path d="M13 11v2" />
+  </g>
+</svg>

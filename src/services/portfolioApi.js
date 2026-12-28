@@ -18,6 +18,14 @@ function asArray(value) {
   return Array.isArray(value) ? value : []
 }
 
+function asRecords(value) {
+  return asArray(value).filter(isRecord)
+}
+
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
 function parseMaybeJson(value, fallback) {
   if (value === null || value === undefined) return fallback
   if (typeof value === 'string') {
@@ -46,10 +54,10 @@ function asNullableString(value) {
 
 function normalizeMember(member) {
   const skills = asArray(parseMaybeJson(member?.skills, []))
-  const public_links = asArray(parseMaybeJson(member?.public_links, []))
+  const public_links = asRecords(parseMaybeJson(member?.public_links, []))
   const hobbies = asArray(parseMaybeJson(member?.hobbies, []))
   const rawItems = parseMaybeJson(member?.portfolio_items, [])
-  const portfolio_items = asArray(rawItems)
+  const portfolio_items = asRecords(rawItems)
     .map((item) => ({
       ...item,
       technologies: asArray(parseMaybeJson(item?.technologies, [])),
@@ -57,6 +65,8 @@ function normalizeMember(member) {
     .sort((a, b) => Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0))
   return {
     ...member,
+    slug: member.slug.trim(),
+    name: asNullableString(member.name) ?? member.slug.trim(),
     photo_url: asNullableString(member?.photo_url),
     preferred_name: asNullableString(member?.preferred_name),
     personality: asNullableString(member?.personality),
@@ -74,7 +84,11 @@ function normalizeMember(member) {
 function normalizeProject(project) {
   return {
     ...project,
-    featured: asBoolean(parseMaybeJson(project?.featured, false)),
+    slug: project.slug.trim(),
+    title: asNullableString(project.title) ?? project.slug.trim(),
+    category: asNullableString(project.category),
+    cover_url: asNullableString(project.cover_url),
+    featured: asBoolean(parseMaybeJson(project.featured, project.featured)),
     year: project?.year ?? null,
     audience: asNullableString(project?.audience),
     scope: asNullableString(project?.scope),
@@ -87,105 +101,121 @@ function normalizeProject(project) {
     process: asArray(parseMaybeJson(project?.process, [])),
     results: asArray(parseMaybeJson(project?.results, [])),
     learnings: asArray(parseMaybeJson(project?.learnings, [])),
-    gallery: asArray(parseMaybeJson(project?.gallery, [])),
-    project_contributors: asArray(parseMaybeJson(project?.project_contributors, [])),
+    gallery: asRecords(parseMaybeJson(project?.gallery, [])),
+    project_contributors: asRecords(parseMaybeJson(project?.project_contributors, [])).map(
+      (entry) => {
+        const members = parseMaybeJson(entry.members, null)
+        return { ...entry, members: isRecord(members) ? members : null }
+      }
+    ),
   }
+}
+
+async function request(url, { fetchImpl, timeoutMs, headers, body, method, readJson }) {
+  if (typeof fetchImpl !== 'function') {
+    throw new ApiError('Fetch tidak tersedia pada environment ini.', { code: 'fetch_unavailable' })
+  }
+
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
+
+  try {
+    const response = await fetchImpl(url, { headers, body, method, signal: controller.signal })
+    if (!response?.ok) {
+      throw new ApiError(`Request gagal (${response?.status ?? 'unknown'}).`, {
+        status: response?.status ?? 0,
+        code: 'http_error',
+      })
+    }
+
+    if (!readJson) return
+    return response.status === 204 ? [] : await response.json()
+  } catch (error) {
+    if (error instanceof ApiError) throw error
+    if (controller.signal.aborted) {
+      throw new ApiError(`Request melebihi batas ${timeoutMs} ms.`, { code: 'timeout', cause: error })
+    }
+    if (error instanceof SyntaxError) {
+      throw new ApiError('Respons API bukan JSON yang valid.', {
+        code: 'invalid_response',
+        cause: error,
+      })
+    }
+    throw new ApiError('Gagal menghubungi API.', { code: 'network', cause: error })
+  } finally {
+    clearTimeout(timeoutId)
+  }
+}
+
+export function submitContactMessage(endpoint, payload) {
+  return request(endpoint, {
+    fetchImpl: globalThis.fetch,
+    timeoutMs: DEFAULT_TIMEOUT_MS,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(payload),
+  })
 }
 
 /**
  * MockAPI client for the approved provider (Sprint 2, #4/#21).
  * The base URL is supplied through VITE_API_BASE_URL. No request is made
- * until the providers' URL is configured, so local fixtures keep working.
+ * until the provider's URL is configured, so local fixtures keep working.
  */
 export function createPortfolioApi({
   baseUrl = import.meta.env?.VITE_API_BASE_URL,
   fetchImpl = globalThis.fetch,
   timeoutMs = DEFAULT_TIMEOUT_MS,
 } = {}) {
-  const configuredBaseUrl = typeof baseUrl === 'string' ? baseUrl.trim() : ''
+  const configuredBaseUrl = typeof baseUrl === 'string' ? normalizeBaseUrl(baseUrl.trim()) : ''
 
-  async function request(path, { signal } = {}) {
+  async function list(path, normalize) {
     if (!configuredBaseUrl) {
       throw new ApiError('API base URL belum dikonfigurasi (VITE_API_BASE_URL).', {
-        status: 0,
         code: 'not_configured',
       })
     }
-    if (typeof fetchImpl !== 'function') {
-      throw new ApiError('Fetch tidak tersedia pada environment ini.', {
-        status: 0,
-        code: 'fetch_unavailable',
-      })
+    const data = await request(`${configuredBaseUrl}${path}`, {
+      fetchImpl,
+      timeoutMs,
+      headers: { Accept: 'application/json' },
+      readJson: true,
+    })
+    if (
+      !Array.isArray(data) ||
+      data.some((item) => !isRecord(item) || typeof item.slug !== 'string' || !item.slug.trim())
+    ) {
+      throw new ApiError('Format daftar dari API tidak valid.', { code: 'invalid_response' })
     }
+    return data.map(normalize)
+  }
 
-    const controller = new AbortController()
-    const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
-    const onAbort = () => controller.abort()
-    if (signal) signal.addEventListener('abort', onAbort)
-
+  async function get(path, slug, normalize) {
+    const normalized = typeof slug === 'string' ? slug.trim() : ''
+    if (!normalized) return null
     try {
-      const response = await fetchImpl(`${normalizeBaseUrl(configuredBaseUrl)}${path}`, {
-        headers: { Accept: 'application/json' },
-        signal: controller.signal,
-      })
-
-      if (!response || !response.ok) {
-        throw new ApiError(`Request gagal (${response?.status ?? 'unknown'}).`, {
-          status: response?.status ?? 0,
-          code: 'http_error',
-        })
-      }
-
-      return await response.json()
+      const records = await list(`${path}?slug=${encodeURIComponent(normalized)}`, normalize)
+      return records.find((item) => item.slug === normalized) ?? null
     } catch (error) {
-      if (error instanceof ApiError) throw error
-      if (error?.name === 'AbortError') {
-        throw new ApiError(`Request melebihi batas ${timeoutMs} ms.`, {
-          status: 0,
-          code: 'timeout',
-        })
-      }
-      throw new ApiError('Gagal menghubungi API.', {
-        status: 0,
-        code: 'network',
-        cause: error,
-      })
-    } finally {
-      clearTimeout(timeoutId)
-      if (signal) signal.removeEventListener('abort', onAbort)
+      if (error instanceof ApiError && error.status === 404) return null
+      throw error
     }
   }
+
+  const listMembers = () => list('/members', normalizeMember)
 
   return {
     isConfigured: () => Boolean(configuredBaseUrl),
-    async listMembers() {
-      const data = await request('/members')
-      return asArray(data).map(normalizeMember)
-    },
-    async getMember(slug) {
-      const normalized = typeof slug === 'string' ? slug.trim() : ''
-      if (!normalized) return null
-      const data = await request(`/members?slug=${encodeURIComponent(normalized)}`)
-      const found = asArray(data)[0]
-      return found ? normalizeMember(found) : null
-    },
-    async listProjects() {
-      const data = await request('/projects')
-      return asArray(data).map(normalizeProject)
-    },
-    async getProject(slug) {
-      const normalized = typeof slug === 'string' ? slug.trim() : ''
-      if (!normalized) return null
-      const data = await request(`/projects?slug=${encodeURIComponent(normalized)}`)
-      const found = asArray(data)[0]
-      return found ? normalizeProject(found) : null
-    },
+    listMembers,
+    getMember: (slug) => get('/members', slug, normalizeMember),
+    listProjects: () => list('/projects', normalizeProject),
+    getProject: (slug) => get('/projects', slug, normalizeProject),
     async listContacts() {
-      const data = await request('/contacts')
-      return asArray(data).map((contact) => ({
-        ...contact,
-        public_links: asArray(contact?.public_links),
-      }))
+      return (await listMembers()).map(toMemberContact)
     },
   }
+}
+
+export function toMemberContact({ slug, name, role, public_links }) {
+  return { slug, name, role, public_links: asRecords(public_links) }
 }

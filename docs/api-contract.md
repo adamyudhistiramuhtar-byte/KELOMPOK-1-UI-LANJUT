@@ -17,7 +17,9 @@ data kontak diturunkan dari `members[].public_links` di layer data.
   - `GET /projects` — daftar project.
   - `GET /projects?slug=:slug` — filter slug (respons berupa array).
 - Endpoint tulis yang diverifikasi: `POST`, `PUT /:id`, `DELETE /:id`.
-- `GET /contacts` → **404** (tidak dipakai). `contacts` dibangun di frontend.
+- `listContacts()` memakai `GET /members` dan membentuk direktori dari `public_links`.
+- Beranda dan Our Team memuat anggota dan proyek secara independen. Profil dan direktori kontak
+  memakai `/members`. Katalog dan detail proyek memakai `/projects`.
 
 ## Model `members`
 ```json
@@ -110,7 +112,8 @@ Tidak ada resource API. Dibentuk di `src/services/portfolioData.js`:
 ```
 
 ## Contact form (tanpa endpoint palsu)
-- Jika `VITE_CONTACT_ENDPOINT` diset → `POST` JSON; sukses hanya bila HTTP `ok`.
+- Jika `VITE_CONTACT_ENDPOINT` diset → `POST` JSON dengan timeout 8000 ms. UI menampilkan sukses
+  setelah respons HTTP sukses diterima.
 - Jika endpoint kosong dan `VITE_CONTACT_EMAIL` diset → fallback `mailto:`.
 - Jika keduanya kosong → tampilkan pesan konfigurasi; **tidak ada success palsu**.
 
@@ -121,6 +124,7 @@ Tidak ada resource API. Dibentuk di `src/services/portfolioData.js`:
 | HTTP 4xx/5xx | `ApiError` dengan `status` | Error + retry |
 | Timeout > 8000 ms | `ApiError` code `timeout` | Error + retry |
 | Jaringan gagal | `ApiError` code `network` | Error + retry |
+| Respons bukan JSON yang valid atau format daftar salah | `ApiError` code `invalid_response` | Error + retry |
 | Array kosong | Mengembalikan `[]` / `null` untuk detail | Empty |
 | Slug tidak ada | `getMember`/`getProject` mengembalikan `null` | Not found |
 
@@ -128,7 +132,7 @@ Tidak ada resource API. Dibentuk di `src/services/portfolioData.js`:
 - `src/services/portfolioApi.js` — fetch, timeout, normalisasi (native/string JSON), error terstruktur.
 - `src/services/portfolioData.js` — data layer gabungan (API atau fixture lokal) dan pemetaan.
 - `src/composables/usePortfolioData.js` — state `loading`/`ready`/`error` plus retry untuk semua view.
-- `scripts/seed-mockapi.mjs` — seed idempoten (hapus record seed lama, POST ulang, verifikasi).
+- `scripts/seed-mockapi.mjs` — seed idempoten yang menambahkan slug yang belum ada.
 - `tests/portfolioApi.test.js` — unit test client (mock fetch, bukan request nyata).
 - `tests/portfolioData.test.js` — data layer, mapping, empty, error, retry.
 - `tests/viewDataStates.test.js` — state UI (loading/empty/error/retry) di view.

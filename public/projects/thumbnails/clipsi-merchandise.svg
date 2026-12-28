@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <title>Lanyard and carabiner pre-orders</title>
+  <desc>Cover illustration using the Material Design Icons carabiner and Lucide tag vectors.</desc>
+  <!-- The icons were recolored and placed in a new composition. See LICENSE.txt and LICENSE-Pictogrammers.txt. -->
+  <defs>
+    <linearGradient id="background" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f6edf0"/>
+      <stop offset="1" stop-color="#ead6df"/>
+    </linearGradient>
+    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#8b5476" opacity=".35"/>
+    </pattern>
+  </defs>
+  <path d="M0 0h640v400H0z" fill="url(#background)"/>
+  <path d="M0 0h640v400H0z" fill="url(#grid)"/>
+  <g fill="none" stroke="#8b5476" opacity=".23">
+    <circle cx="320" cy="200" r="144"/>
+    <circle cx="320" cy="200" r="165"/>
+    <path d="M0 200h160m320 0h160M320 0v35m0 330v35"/>
+  </g>
+  <g fill="#8b5476" opacity=".66">
+    <circle cx="155" cy="200" r="4"/>
+    <circle cx="485" cy="200" r="4"/>
+    <circle cx="320" cy="35" r="3"/>
+    <circle cx="320" cy="365" r="3"/>
+  </g>
+  <rect x="221" y="118" width="192" height="188" rx="36" fill="#492b45" opacity=".13"/>
+  <rect x="215" y="108" width="192" height="188" rx="36" fill="#492b45"/>
+  <rect x="224" y="117" width="174" height="170" rx="28" fill="none" stroke="#694460"/>
+  <g transform="translate(250 141) scale(5.0833)" fill="#f6edf0">
+    <path d="M8 17.5C8 18.33 7.33 19 6.5 19S5 18.33 5 17.5 5.67 16 6.5 16 8 16.67 8 17.5M18 5.59C17.79 3.54 16.18 2 14.24 2H8.88C6.95 2 5.36 3.5 5.15 5.53L5 6.59C4.92 7.34 5.5 8 6.24 8C6.87 8 7.39 7.53 7.47 6.91L7.61 5.82C7.68 5.07 8.23 4.5 8.88 4.5H14.24C14.89 4.5 15.44 5.07 15.5 5.82L16.5 16.88C16.59 17.74 16 18.5 15.25 18.5L10.04 17.82C9.95 18.77 9.5 19.6 8.8 20.18L14.93 21L15.09 21H15.25C16.27 21 17.26 20.56 17.96 19.78C18.71 18.94 19.09 17.8 19 16.65L18 5.59M11.66 7.94C11.08 7.57 10.31 7.75 9.94 8.34L6.39 14C6.43 14 6.46 14 6.5 14C7.38 14 8.18 14.34 8.8 14.88L12.06 9.66C12.43 9.08 12.25 8.31 11.66 7.94Z" />
+  </g>
+  <rect x="374" y="237" width="82" height="76" rx="21" fill="#492b45" opacity=".17"/>
+  <rect x="370" y="232" width="82" height="76" rx="21" fill="#f6edf0" stroke="#8b5476" stroke-opacity=".3"/>
+  <g transform="translate(391 250) scale(1.6667)" fill="none" stroke="#492b45" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+    <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+    <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
+  </g>
+</svg>

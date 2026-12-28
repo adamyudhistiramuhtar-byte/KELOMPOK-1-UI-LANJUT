@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <title>Creative portfolio</title>
+  <desc>Cover illustration using the Lucide palette and panels-top-left vectors.</desc>
+  <!-- Lucide icons from https://lucide.dev/icons/ . See LICENSE.txt for their license. -->
+  <defs>
+    <linearGradient id="background" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f6edf0"/>
+      <stop offset="1" stop-color="#ead6df"/>
+    </linearGradient>
+    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#8b5476" opacity=".35"/>
+    </pattern>
+  </defs>
+  <path d="M0 0h640v400H0z" fill="url(#background)"/>
+  <path d="M0 0h640v400H0z" fill="url(#grid)"/>
+  <g fill="none" stroke="#8b5476" opacity=".23">
+    <circle cx="320" cy="200" r="144"/>
+    <circle cx="320" cy="200" r="165"/>
+    <path d="M0 200h160m320 0h160M320 0v35m0 330v35"/>
+  </g>
+  <g fill="#8b5476" opacity=".66">
+    <circle cx="155" cy="200" r="4"/>
+    <circle cx="485" cy="200" r="4"/>
+    <circle cx="320" cy="35" r="3"/>
+    <circle cx="320" cy="365" r="3"/>
+  </g>
+  <rect x="221" y="118" width="192" height="188" rx="36" fill="#492b45" opacity=".13"/>
+  <rect x="215" y="108" width="192" height="188" rx="36" fill="#492b45"/>
+  <rect x="224" y="117" width="174" height="170" rx="28" fill="none" stroke="#694460"/>
+  <g transform="translate(250 141) scale(5.0833)" fill="none" stroke="#f6edf0" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.28">
+    <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+    <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+    <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+    <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+    <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+  </g>
+  <rect x="374" y="237" width="82" height="76" rx="21" fill="#492b45" opacity=".17"/>
+  <rect x="370" y="232" width="82" height="76" rx="21" fill="#f6edf0" stroke="#8b5476" stroke-opacity=".3"/>
+  <g transform="translate(391 250) scale(1.6667)" fill="none" stroke="#492b45" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+    <rect width="18" height="18" x="3" y="3" rx="2" />
+    <path d="M3 9h18" />
+    <path d="M9 21V9" />
+  </g>
+</svg>

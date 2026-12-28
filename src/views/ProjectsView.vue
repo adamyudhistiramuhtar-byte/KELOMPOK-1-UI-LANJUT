@@ -9,7 +9,7 @@ import ErrorState from '../components/ErrorState.vue'
 import EmptyState from '../components/EmptyState.vue'
 import { formatProjectStatus } from '../data/mockPortfolio'
 
-const { status, data, error, retry } = usePortfolioData()
+const { status, data, error, retry } = usePortfolioData({ resource: 'projects' })
 const projects = computed(() => data.value.projects)
 
 const searchQuery = ref('')
@@ -253,7 +253,7 @@ function firstLetter(value) {
                 <img
                   v-if="featuredProject.cover_url"
                   :src="featuredProject.cover_url"
-                  :alt="`Preview of ${featuredProject.title}`"
+                  :alt="`Cover for ${featuredProject.title}`"
                   loading="lazy"
                 />
                 <div
