@@ -5,6 +5,7 @@ import {
   fetchAllData,
   fetchMemberData,
   fetchProjectData,
+  getMemberPortfolioItems,
   loadLocalData,
   removeContentEntry,
   saveContentEntry,
@@ -162,7 +163,7 @@ describe('Data layer: local fixtures and API mode (#21/#22)', () => {
     await saveContentEntry(client, 'members', { id: '7' }, profile)
     expect(fetchImpl).toHaveBeenCalledWith(
       `${API_BASE}/members/7`,
-      expect.objectContaining({ method: 'PATCH' })
+      expect.objectContaining({ method: 'PUT' })
     )
     await removeContentEntry(client, 'members', { ...profile, id: '7' })
     expect(fetchImpl).toHaveBeenCalledWith(
@@ -181,6 +182,89 @@ describe('Data layer: local fixtures and API mode (#21/#22)', () => {
     await expect(
       saveContentEntry(client, 'projects', null, { slug: 'siris-capstone-42' })
     ).rejects.toMatchObject({ code: 'duplicate_slug' })
+  })
+
+  it('memvalidasi pemilik berdasarkan ID dan hanya mengizinkan proyek tim memiliki beberapa pemilik', async () => {
+    const client = {
+      listMembers: async () => [
+        { id: '5', name: 'Panji' },
+        { id: '6', name: 'Sindi' },
+      ],
+      listProjects: async () => [],
+      createEntry: vi.fn(),
+      updateEntry: vi.fn(),
+    }
+    await saveContentEntry(client, 'projects', null, { slug: 'demo-app', projectLeadIds: [5] })
+    expect(client.createEntry).toHaveBeenCalledWith('projects', {
+      slug: 'demo-app',
+      content_edited: true,
+      projectsLead: [{ id: '5', name: 'Panji' }],
+    })
+
+    const existing = { id: '2' }
+    for (const projectLeadIds of [[], ['5', '6'], ['999']]) {
+      await expect(
+        saveContentEntry(client, 'projects', existing, { slug: 'demo-app', projectLeadIds })
+      ).rejects.toMatchObject({ code: 'invalid_project_lead' })
+    }
+    expect(client.updateEntry).not.toHaveBeenCalled()
+    await saveContentEntry(client, 'projects', existing, {
+      slug: 'commonground-portal',
+      projectLeadIds: ['5', '6', '5'],
+    })
+    expect(client.updateEntry).toHaveBeenCalledWith('projects', '2', {
+      slug: 'commonground-portal',
+      content_edited: true,
+      projectsLead: [
+        { id: '5', name: 'Panji' },
+        { id: '6', name: 'Sindi' },
+      ],
+    })
+  })
+
+  it('memindahkan proyek ke profil pemilik baru berdasarkan ID tanpa menggandakan kartu lama', async () => {
+    const client = createPortfolioApi({
+      baseUrl: API_BASE,
+      fetchImpl: async () =>
+        jsonResponse([
+          {
+            slug: 'panji-praktikum-ui-lanjut',
+            title: 'Proyek baru Sindi',
+            content_edited: true,
+            source_url: 'https://github.com/team/renamed-project',
+            projectsLead: '[{"id":6,"name":"Nama lama"},{"id":"5","name":"Panji"}]',
+          },
+          { slug: 'panji-cv-website', title: 'Archived', status: 'archived' },
+        ]),
+    })
+    const { projects } = await fetchProjectData(client)
+    const legacyPanji = getLocalMemberBySlug('panji')
+    const panji = getMemberPortfolioItems({ ...legacyPanji, id: '5' }, projects)
+    const sindi = getMemberPortfolioItems({ ...getLocalMemberBySlug('sindi'), id: '6' }, projects)
+    expect(panji.some(({ external_url }) => external_url?.includes('panjilaryan'))).toBe(false)
+    expect(panji.some(({ external_url }) => external_url?.endsWith('/KELOMPOK-1-UI-LANJUT'))).toBe(
+      true
+    )
+    expect(sindi.filter(({ projectSlug }) => projectSlug === 'panji-praktikum-ui-lanjut')).toEqual([
+      expect.objectContaining({ title: 'Proyek baru Sindi' }),
+    ])
+  })
+
+  it('meminta proyek aktif dipindah sebelum pemiliknya dihapus', async () => {
+    const client = {
+      listProjects: vi
+        .fn()
+        .mockResolvedValue([
+          { slug: 'demo-app', status: 'completed', projectsLead: [{ id: '5', name: 'Panji' }] },
+        ]),
+      deleteEntry: vi.fn(),
+    }
+    await expect(removeContentEntry(client, 'members', { id: '5' })).rejects.toMatchObject({
+      code: 'member_has_projects',
+    })
+    expect(client.deleteEntry).not.toHaveBeenCalled()
+    await removeContentEntry(client, 'members', { id: '6' })
+    expect(client.deleteEntry).toHaveBeenCalledWith('members', '6')
   })
 
   it('usePortfolioData tanpa API memakai fixture lokal', () => {

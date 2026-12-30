@@ -113,6 +113,7 @@ describe('Contact form — validation & no fake success', () => {
       subject: 'Kolaborasi',
       inquiry: 'Project Collaboration',
       message: 'Kami punya ide seru untuk dikerjakan.',
+      your_message: 'Kami punya ide seru untuk dikerjakan.',
     })
 
     await wrapper.find('form').trigger('submit')

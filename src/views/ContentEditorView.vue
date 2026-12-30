@@ -9,6 +9,7 @@ import {
   isContentUrl,
   toContentSlug,
 } from '../data/contentEditor'
+import { TEAM_PROJECT_SLUG } from '../data/projectLeads'
 import {
   fetchMemberData,
   fetchProjectData,
@@ -22,6 +23,7 @@ const client = enabled ? getApiClient() : null
 const configured = client?.isConfigured()
 const resource = ref('members')
 const records = ref([])
+const memberOptions = ref([])
 const search = ref('')
 const listStatus = ref('loading')
 const listError = ref('')
@@ -37,6 +39,7 @@ const manualSlug = ref(false)
 let loadVersion = 0
 
 const content = computed(() => CONTENT_TYPES[resource.value])
+const isTeamProject = computed(() => draft.value.slug?.trim() === TEAM_PROJECT_SLUG)
 const filtered = computed(() => {
   const query = search.value.trim().toLowerCase()
   return records.value.filter((record) =>
@@ -52,13 +55,19 @@ async function loadRecords() {
   if (!configured) return
   const version = ++loadVersion
   const key = resource.value
-  const loader = key === 'members' ? fetchMemberData : fetchProjectData
   listStatus.value = 'loading'
   listError.value = ''
   try {
-    const result = await loader(client)
+    const [result, members] = await Promise.all([
+      key === 'members' ? fetchMemberData(client) : fetchProjectData(client),
+      key === 'projects' ? client.listMembers() : [],
+    ])
     if (version !== loadVersion) return
     records.value = result[key]
+    memberOptions.value = members
+      .filter(({ id }) => id != null)
+      .map(({ id, name }) => ({ id: String(id), name }))
+      .sort((a, b) => a.name.localeCompare(b.name))
     listStatus.value = 'ready'
   } catch (error) {
     if (version !== loadVersion) return
@@ -83,6 +92,14 @@ async function openEditor(action, entry = null) {
   manualSlug.value = false
   formError.value = ''
   draft.value = { slug: entry?.slug ?? '' }
+  if (resource.value === 'projects') {
+    const availableIds = new Set(memberOptions.value.map(({ id }) => id))
+    const leadIds = (entry?.projectsLead ?? [])
+      .map(({ id }) => id)
+      .filter((id) => availableIds.has(id))
+    draft.value.leadId = leadIds[0] ?? ''
+    draft.value.teamLeadIds = leadIds
+  }
   for (const field of content.value.fields) {
     const current = entry?.[field.key]
     if (field.options) {
@@ -133,6 +150,11 @@ function buildPayload() {
         ),
       ]
     else values[key] = text || null
+  }
+  if (resource.value === 'projects') {
+    values.projectLeadIds = isTeamProject.value
+      ? draft.value.teamLeadIds
+      : [draft.value.leadId].filter(Boolean)
   }
   return values
 }
@@ -256,6 +278,9 @@ async function submit() {
                     {{ entry[content.name] }}
                   </RouterLink>
                   <p class="cg-muted">{{ entry.role || entry.category || entry.slug }}</p>
+                  <p v-if="entry.projectsLead?.length" class="cg-muted">
+                    Pemilik: {{ entry.projectsLead.map(({ name }) => name).join(', ') }}
+                  </p>
                 </div>
                 <div class="cg-editor__actions">
                   <button
@@ -334,6 +359,27 @@ async function submit() {
                 />
               </template>
             </label>
+            <template v-if="resource === 'projects'">
+              <fieldset v-if="isTeamProject" class="cg-field cg-editor__wide cg-editor__owners">
+                <legend class="cg-field__label">Pemilik proyek tim *</legend>
+                <label v-for="option in memberOptions" :key="option.id" class="cg-editor__check">
+                  <input v-model="draft.teamLeadIds" type="checkbox" :value="option.id" />
+                  {{ option.name }}
+                </label>
+              </fieldset>
+              <label v-else class="cg-field cg-editor__wide">
+                <span class="cg-field__label">Pemilik proyek *</span>
+                <select v-model="draft.leadId" class="cg-select" required>
+                  <option disabled value="">Pilih anggota</option>
+                  <option v-for="option in memberOptions" :key="option.id" :value="option.id">
+                    {{ option.name }}
+                  </option>
+                </select>
+              </label>
+              <p v-if="!memberOptions.length" class="cg-field__hint cg-editor__wide">
+                Tambahkan anggota sebelum memilih pemilik proyek.
+              </p>
+            </template>
             <label class="cg-field cg-editor__wide">
               <span class="cg-field__label">Slug URL *</span>
               <input
@@ -493,6 +539,13 @@ async function submit() {
 
 .cg-editor__wide {
   grid-column: 1 / -1;
+}
+
+.cg-editor__owners {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
 }
 
 .cg-editor__check {

@@ -5,7 +5,7 @@
  * Langkah aman:
  *   1. GET seluruh record.
  *   2. Cocokkan berdasarkan `slug`.
- *   3. POST hanya record yang belum ada (tidak menimpa / menghapus data).
+ *   3. POST record baru dan isi projectsLead yang belum ada pada proyek katalog.
  *   4. GET ulang untuk verifikasi.
  *
  * Pemakaian:
@@ -16,6 +16,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 import { LOCAL_MEMBERS, LOCAL_PROJECTS } from '../src/data/mockPortfolio.js'
+import { TEAM_PROJECT_SLUG, normalizeProjectLeads } from '../src/data/projectLeads.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const projectRoot = resolve(__dirname, '..')
@@ -47,6 +48,27 @@ function summarize(records, label) {
   )
 }
 
+function catalogLeads(project, membersBySlug) {
+  const owners = LOCAL_MEMBERS.filter(({ portfolio_items }) =>
+    portfolio_items.some(({ external_url }) => external_url === project.source_url)
+  )
+  if (project.slug !== TEAM_PROJECT_SLUG && owners.length !== 1) return []
+  return owners.flatMap(({ slug }) => {
+    const member = membersBySlug.get(slug)
+    return member?.id == null ? [] : [{ id: String(member.id), name: member.name }]
+  })
+}
+
+async function writeRecord(url, method, payload) {
+  const res = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`${method} ${url} gagal: HTTP ${res.status}`)
+  return res.json()
+}
+
 async function main() {
   const baseUrl = resolveBaseUrl()
   if (!baseUrl) {
@@ -62,6 +84,9 @@ async function main() {
   ]
 
   let created = 0
+  let backfilled = 0
+  const membersBySlug = new Map()
+  const expectedLeads = new Map()
   for (const resource of resources) {
     const existingRes = await fetch(`${baseUrl}/${resource.path}`)
     if (!existingRes.ok) {
@@ -69,33 +94,53 @@ async function main() {
       process.exit(1)
     }
     const existing = await existingRes.json()
-    const existingSlugs = new Set((Array.isArray(existing) ? existing : []).map((r) => r.slug))
-    summarize(Array.isArray(existing) ? existing : [], `${resource.path} (sebelum)`)
+    if (!Array.isArray(existing)) throw new Error(`Respons /${resource.path} bukan daftar.`)
+    const recordsBySlug = new Map(existing.map((record) => [record.slug, record]))
+    summarize(existing, `${resource.path} (sebelum)`)
 
     for (const record of resource.records) {
-      if (existingSlugs.has(record.slug)) {
-        console.log(`  skip ${resource.path}/${record.slug} (sudah ada)`)
+      const current = recordsBySlug.get(record.slug)
+      if (resource.path === 'members') {
+        const member = current ?? (await writeRecord(`${baseUrl}/members`, 'POST', record))
+        membersBySlug.set(record.slug, member)
+        if (!current) created += 1
         continue
       }
-      const res = await fetch(`${baseUrl}/${resource.path}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(record),
-      })
-      if (!res.ok) {
-        console.error(`POST /${resource.path} (${record.slug}) gagal: HTTP ${res.status}`)
-        process.exit(1)
+      if (current?.status === 'archived' || current?.projectsLead != null) continue
+      const projectsLead = catalogLeads(record, membersBySlug)
+      if (current) {
+        if (!projectsLead.length) continue
+        await writeRecord(`${baseUrl}/projects/${encodeURIComponent(current.id)}`, 'PUT', {
+          projectsLead,
+        })
+        backfilled += 1
+      } else {
+        await writeRecord(`${baseUrl}/projects`, 'POST', { ...record, projectsLead })
+        created += 1
       }
-      created += 1
-      console.log(`  created ${resource.path}/${record.slug}`)
+      expectedLeads.set(record.slug, projectsLead)
     }
   }
 
-  console.log(`\nSelesai. ${created} record baru dibuat. Verifikasi ulang:`)
+  console.log(`\n${created} record baru dibuat, ${backfilled} pemilik proyek diperbarui.`)
   for (const resource of resources) {
     const res = await fetch(`${baseUrl}/${resource.path}`)
+    if (!res.ok) throw new Error(`Verifikasi /${resource.path} gagal: HTTP ${res.status}`)
     const data = await res.json()
-    summarize(Array.isArray(data) ? data : [], `${resource.path} (sesudah)`)
+    if (!Array.isArray(data)) throw new Error(`Respons /${resource.path} bukan daftar.`)
+    summarize(data, `${resource.path} (sesudah)`)
+    if (resource.path === 'projects') {
+      const projectsBySlug = new Map(data.map((project) => [project.slug, project]))
+      for (const [slug, leads] of expectedLeads) {
+        const saved = normalizeProjectLeads(projectsBySlug.get(slug)?.projectsLead)
+        if (
+          saved?.length !== leads.length ||
+          leads.some(({ id, name }) => !saved.some((lead) => lead.id === id && lead.name === name))
+        ) {
+          throw new Error(`Verifikasi projectsLead gagal untuk ${slug}.`)
+        }
+      }
+    }
   }
 }
 

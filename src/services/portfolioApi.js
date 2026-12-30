@@ -1,3 +1,5 @@
+import { normalizeProjectLeads, TEAM_PROJECT_SLUG } from '../data/projectLeads'
+
 const DEFAULT_TIMEOUT_MS = 8000
 const CONTACT_MOCK_API = 'https://6b34fae349844334f9c2ed85.mockapi.io'
 const CONTACT_MESSAGE_RESOURCE = 'message'
@@ -84,9 +86,11 @@ function normalizeMember(member) {
 }
 
 function normalizeProject(project) {
+  const slug = project.slug.trim()
+  const leads = normalizeProjectLeads(parseMaybeJson(project.projectsLead, undefined))
   return {
     ...project,
-    slug: project.slug.trim(),
+    slug,
     title: asNullableString(project.title) ?? project.slug.trim(),
     category: asNullableString(project.category),
     cover_url: asNullableString(project.cover_url),
@@ -104,6 +108,7 @@ function normalizeProject(project) {
     results: asArray(parseMaybeJson(project?.results, [])),
     learnings: asArray(parseMaybeJson(project?.learnings, [])),
     gallery: asRecords(parseMaybeJson(project?.gallery, [])),
+    projectsLead: slug === TEAM_PROJECT_SLUG ? leads : leads?.slice(0, 1),
     project_contributors: asRecords(parseMaybeJson(project?.project_contributors, [])).map(
       (entry) => {
         const members = parseMaybeJson(entry.members, null)
@@ -173,12 +178,16 @@ export function getContactEndpoint(env = import.meta.env) {
 }
 
 export function submitContactMessage(endpoint, payload) {
+  const body =
+    normalizeBaseUrl(endpoint) === `${CONTACT_MOCK_API}/${CONTACT_MESSAGE_RESOURCE}`
+      ? { ...payload, your_message: payload.message }
+      : payload
   return request(endpoint, {
     fetchImpl: globalThis.fetch,
     timeoutMs: DEFAULT_TIMEOUT_MS,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify(payload),
+    body: JSON.stringify(body),
   })
 }
 
@@ -258,7 +267,7 @@ export function createPortfolioApi({
     listProjects,
     getProject: (slug) => get('/projects', slug, normalizeProject),
     createEntry: (resource, payload) => write(resource, 'POST', null, payload),
-    updateEntry: (resource, id, payload) => write(resource, 'PATCH', id, payload),
+    updateEntry: (resource, id, payload) => write(resource, 'PUT', id, payload),
     deleteEntry: (resource, id) => write(resource, 'DELETE', id),
     async listContacts() {
       return (await listMembers()).map(toMemberContact)
