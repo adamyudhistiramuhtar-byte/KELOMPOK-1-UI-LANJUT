@@ -133,7 +133,10 @@ async function request(url, { fetchImpl, timeoutMs, headers, body, method, readJ
   } catch (error) {
     if (error instanceof ApiError) throw error
     if (controller.signal.aborted) {
-      throw new ApiError(`Request melebihi batas ${timeoutMs} ms.`, { code: 'timeout', cause: error })
+      throw new ApiError(`Request melebihi batas ${timeoutMs} ms.`, {
+        code: 'timeout',
+        cause: error,
+      })
     }
     if (error instanceof SyntaxError) {
       throw new ApiError('Respons API bukan JSON yang valid.', {
