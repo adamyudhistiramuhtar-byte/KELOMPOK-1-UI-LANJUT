@@ -5,8 +5,11 @@ import ErrorState from '../components/ErrorState.vue'
 import LoadingState from '../components/LoadingState.vue'
 import {
   CONTENT_TYPES,
+  MEMBER_PHOTO_TYPES,
   isContentEditorEnabled,
-  isContentUrl,
+  isContentFieldUrl,
+  isUploadedMemberPhoto,
+  prepareMemberPhoto,
   toContentSlug,
 } from '../data/contentEditor'
 import { TEAM_PROJECT_SLUG } from '../data/projectLeads'
@@ -34,11 +37,15 @@ const selected = ref(null)
 const draft = ref({})
 const formError = ref('')
 const pending = ref(false)
+const preparingPhoto = ref(false)
+const photoError = ref('')
 const addButton = ref(null)
 const manualSlug = ref(false)
 let loadVersion = 0
 
 const content = computed(() => CONTENT_TYPES[resource.value])
+const busy = computed(() => pending.value || preparingPhoto.value)
+const hasUploadedPhoto = computed(() => isUploadedMemberPhoto(draft.value.photo_url))
 const isTeamProject = computed(() => draft.value.slug?.trim() === TEAM_PROJECT_SLUG)
 const filtered = computed(() => {
   const query = search.value.trim().toLowerCase()
@@ -91,6 +98,7 @@ async function openEditor(action, entry = null) {
   selected.value = entry
   manualSlug.value = false
   formError.value = ''
+  photoError.value = ''
   draft.value = { slug: entry?.slug ?? '' }
   if (resource.value === 'projects') {
     const availableIds = new Set(memberOptions.value.map(({ id }) => id))
@@ -124,6 +132,28 @@ function editName(event, field) {
   }
 }
 
+async function selectPhoto(event) {
+  const input = event.target
+  const file = input.files[0]
+  if (!file || busy.value) return
+  input.value = ''
+  photoError.value = ''
+  preparingPhoto.value = true
+  try {
+    draft.value.photo_url = await prepareMemberPhoto(file)
+    formError.value = ''
+  } catch (error) {
+    photoError.value = error.message
+  } finally {
+    preparingPhoto.value = false
+  }
+}
+
+function setPhotoUrl(value) {
+  draft.value.photo_url = value
+  photoError.value = ''
+}
+
 function buildPayload() {
   const slug = draft.value.slug.trim()
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
@@ -134,7 +164,7 @@ function buildPayload() {
     const raw = draft.value[key]
     const text = String(raw ?? '').trim()
     if (required && !text) throw new Error(`${label} wajib diisi.`)
-    if ((kind === 'asset' || kind === 'url') && text && !isContentUrl(text, kind === 'asset')) {
+    if ((kind === 'asset' || kind === 'url') && text && !isContentFieldUrl(key, kind, text)) {
       throw new Error(
         `${label} harus berupa URL HTTP atau HTTPS${kind === 'asset' ? ', atau path aset situs' : ''}.`
       )
@@ -160,7 +190,7 @@ function buildPayload() {
 }
 
 async function submit() {
-  if (pending.value) return
+  if (busy.value) return
   formError.value = ''
   pending.value = true
   const entry = selected.value
@@ -311,7 +341,7 @@ async function submit() {
       ref="dialog"
       class="cg-editor__dialog"
       aria-labelledby="content-dialog-title"
-      @cancel="pending && $event.preventDefault()"
+      @cancel="busy && $event.preventDefault()"
     >
       <form class="cg-form" @submit.prevent="submit">
         <h2 id="content-dialog-title">
@@ -322,43 +352,95 @@ async function submit() {
             Hapus <strong>{{ selected?.[content.name] }}</strong> dari portofolio?
           </p>
           <div v-else class="cg-form__grid cg-form__grid--2">
-            <label
-              v-for="field in content.fields"
-              :key="field.key"
-              class="cg-field"
-              :class="{ 'cg-editor__wide': field.kind === 'textarea' || field.kind === 'checkbox' }"
-            >
-              <template v-if="field.kind === 'checkbox'">
-                <span class="cg-editor__check"
-                  ><input v-model="draft[field.key]" type="checkbox" /> {{ field.label }}</span
-                >
-              </template>
-              <template v-else>
-                <span class="cg-field__label"
-                  >{{ field.label }}{{ field.required ? ' *' : '' }}</span
-                >
-                <textarea
-                  v-if="field.kind === 'textarea'"
-                  v-model="draft[field.key]"
-                  class="cg-field__control cg-textarea"
-                  rows="3"
-                  :required="field.required"
-                />
-                <select v-else-if="field.options" v-model="draft[field.key]" class="cg-select">
-                  <option v-for="option in field.options" :key="option.value" :value="option.value">
-                    {{ option.label }}
-                  </option>
-                </select>
-                <input
-                  v-else
-                  class="cg-field__control"
-                  :value="draft[field.key]"
-                  :required="field.required"
-                  :placeholder="field.kind === 'list' ? 'Pisahkan dengan koma' : undefined"
-                  @input="editName($event, field.key)"
-                />
-              </template>
-            </label>
+            <template v-for="field in content.fields" :key="field.key">
+              <div v-if="field.key === 'photo_url'" class="cg-field cg-editor__wide">
+                <label class="cg-field">
+                  <span class="cg-field__label">{{ field.label }}</span>
+                  <input
+                    class="cg-field__control"
+                    :value="hasUploadedPhoto ? '' : draft.photo_url"
+                    :placeholder="hasUploadedPhoto ? 'Foto lokal dipilih' : undefined"
+                    :disabled="busy"
+                    @input="setPhotoUrl($event.target.value)"
+                  />
+                </label>
+                <label class="cg-field">
+                  <span class="cg-field__label">Unggah foto dari perangkat</span>
+                  <input
+                    type="file"
+                    class="cg-field__control"
+                    :accept="MEMBER_PHOTO_TYPES"
+                    :disabled="busy"
+                    aria-describedby="member-photo-hint"
+                    @change="selectPhoto"
+                  />
+                  <span id="member-photo-hint" class="cg-field__hint"
+                    >JPG, PNG, atau WebP hingga 10 MB.</span
+                  >
+                </label>
+                <p v-if="preparingPhoto" class="cg-field__hint" role="status">Memproses foto…</p>
+                <p v-if="photoError" class="cg-form-status cg-form-status--error" role="alert">
+                  {{ photoError }}
+                </p>
+                <div v-if="hasUploadedPhoto" class="cg-editor__actions">
+                  <img
+                    class="cg-editor__photo"
+                    :src="draft.photo_url"
+                    alt="Pratinjau foto anggota"
+                  />
+                  <button
+                    class="cg-btn cg-btn--secondary"
+                    type="button"
+                    :disabled="busy"
+                    @click="setPhotoUrl('')"
+                  >
+                    Hapus foto
+                  </button>
+                </div>
+              </div>
+              <label
+                v-else
+                class="cg-field"
+                :class="{
+                  'cg-editor__wide': field.kind === 'textarea' || field.kind === 'checkbox',
+                }"
+              >
+                <template v-if="field.kind === 'checkbox'">
+                  <span class="cg-editor__check"
+                    ><input v-model="draft[field.key]" type="checkbox" /> {{ field.label }}</span
+                  >
+                </template>
+                <template v-else>
+                  <span class="cg-field__label"
+                    >{{ field.label }}{{ field.required ? ' *' : '' }}</span
+                  >
+                  <textarea
+                    v-if="field.kind === 'textarea'"
+                    v-model="draft[field.key]"
+                    class="cg-field__control cg-textarea"
+                    rows="3"
+                    :required="field.required"
+                  />
+                  <select v-else-if="field.options" v-model="draft[field.key]" class="cg-select">
+                    <option
+                      v-for="option in field.options"
+                      :key="option.value"
+                      :value="option.value"
+                    >
+                      {{ option.label }}
+                    </option>
+                  </select>
+                  <input
+                    v-else
+                    class="cg-field__control"
+                    :value="draft[field.key]"
+                    :required="field.required"
+                    :placeholder="field.kind === 'list' ? 'Pisahkan dengan koma' : undefined"
+                    @input="editName($event, field.key)"
+                  />
+                </template>
+              </label>
+            </template>
             <template v-if="resource === 'projects'">
               <fieldset v-if="isTeamProject" class="cg-field cg-editor__wide cg-editor__owners">
                 <legend class="cg-field__label">Pemilik proyek tim *</legend>
@@ -403,7 +485,7 @@ async function submit() {
             <button
               class="cg-btn cg-btn--secondary"
               type="button"
-              :disabled="pending"
+              :disabled="busy"
               @click="dialog.close()"
             >
               Batal
@@ -412,7 +494,7 @@ async function submit() {
               class="cg-btn"
               :class="mode === 'delete' ? 'cg-btn--secondary cg-editor__danger' : 'cg-btn--primary'"
               type="submit"
-              :disabled="pending"
+              :disabled="busy"
             >
               {{ pending ? 'Memproses…' : mode === 'delete' ? 'Hapus' : 'Simpan' }}
             </button>
@@ -539,6 +621,13 @@ async function submit() {
 
 .cg-editor__wide {
   grid-column: 1 / -1;
+}
+
+.cg-editor__photo {
+  width: 5rem;
+  height: 5rem;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
 }
 
 .cg-editor__owners {

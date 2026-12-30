@@ -147,6 +147,19 @@ describe('Data layer: local fixtures and API mode (#21/#22)', () => {
     expect(project.gallery.length).toBeGreaterThan(0)
   })
 
+  it.each([
+    ['data:image/jpeg;base64,/9j/2Q==', 'data:image/jpeg;base64,/9j/2Q=='],
+    ['https://example.com/photo.jpg', 'https://example.com/photo.jpg'],
+    ['data:image/svg+xml;base64,PHN2Zy8+', null],
+  ])('memvalidasi URL foto editor ketika membaca ulang profil', async (photoUrl, expected) => {
+    const client = {
+      listMembers: async () => [{ slug: 'adam', photo_url: photoUrl, content_edited: true }],
+    }
+
+    const { members } = await fetchMemberData(client)
+    expect(members[0].photo_url).toBe(expected)
+  })
+
   it('menggunakan ID untuk mutasi dan menyembunyikan proyek fixture yang dihapus', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(jsonResponse([]))
     const client = createPortfolioApi({ baseUrl: API_BASE, fetchImpl })
