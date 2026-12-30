@@ -143,3 +143,6 @@ mcp.json
 # Local private notes and credentials
 PAT-GITHUB.md
 Reference-UI.md
+
+# Local academic draft
+/docs/SRS-draft-akademik.docx
