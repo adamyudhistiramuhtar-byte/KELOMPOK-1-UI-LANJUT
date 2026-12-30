@@ -56,7 +56,9 @@ Project Detail, tetapi **tidak ditampilkan** di halaman Our Team (personality-fo
 lokal `src/data/portfolioSeed.js` menyertakan foto, `personality`, `experience`, dan
 `portfolio_items`; saat mode API aktif, field ini dan katalog 18 proyek lokal digabungkan oleh
 `src/services/portfolioData.js`. Field opsional `hobbies`/`favorites`/`fun_fact`/`quote` yang
-kosong ditangani UI dengan fallback sopan.
+kosong ditangani UI dengan fallback sopan. Untuk UI profil dan direktori, tautan kontak
+dibaca dari inventaris lokal yang sudah diperiksa. Tautan yang hanya ada pada respons API
+tidak dipublikasikan secara otomatis.
 
 ## Model `projects`
 ```json
@@ -120,12 +122,12 @@ Tidak ada resource API. Dibentuk di `src/services/portfolioData.js`:
 ## Failure contract
 | Kondisi | Perilaku klien | State UI |
 | --- | --- | --- |
-| `VITE_API_BASE_URL` kosong | `ApiError` code `not_configured` | Error/unconfigured |
+| `VITE_API_BASE_URL` kosong | `ApiError` code `not_configured` jika klien dipanggil langsung | Fixture pada pengembangan lokal; build Netlify Production ditolak |
 | HTTP 4xx/5xx | `ApiError` dengan `status` | Error + retry |
 | Timeout > 8000 ms | `ApiError` code `timeout` | Error + retry |
 | Jaringan gagal | `ApiError` code `network` | Error + retry |
 | Respons bukan JSON yang valid atau format daftar salah | `ApiError` code `invalid_response` | Error + retry |
-| Array kosong | Mengembalikan `[]` / `null` untuk detail | Empty |
+| Array kosong | Mengembalikan `[]` / `null` untuk detail | Daftar anggota kosong; katalog proyek lokal tetap digabung |
 | Slug tidak ada | `getMember`/`getProject` mengembalikan `null` | Not found |
 
 ## Modul implementasi

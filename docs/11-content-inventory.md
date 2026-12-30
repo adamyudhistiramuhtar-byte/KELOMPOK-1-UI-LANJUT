@@ -88,8 +88,13 @@ tersedia, sumbernya, dan kekurangan yang belum boleh diisi dengan data karangan.
 
 ## Kekurangan konten yang masih terbuka
 
-- Email personal, LinkedIn, Instagram, dan tautan profesional lain belum tersedia di data; hanya
-  GitHub yang ditampilkan sebagai tautan publik.
+- Audit rilis #29 memeriksa inventaris profil, foto, galeri, dan kontak keenam anggota. Email
+  personal dan tautan LinkedIn dari kandidat sebelumnya belum tercakup dalam inventaris izin.
+  Keduanya dikeluarkan dari data publik. UI hanya menampilkan tautan GitHub yang tercatat
+  dalam inventaris lokal, termasuk saat MockAPI mengirim tautan tambahan.
+- Perubahan rilis memakai kembali foto dan screenshot yang sudah tersedia pada baseline
+  aplikasi. Thumbnail SVG baru adalah ilustrasi proyek dengan atribusi pada
+  `public/projects/thumbnails/`.
 - Hobi, favorit, fun fact, dan quote anggota masih kosong; UI memakai fallback sopan dan tidak
   mengarang isi.
 - Sebagian metadata proyek lanjutan (problem, solution, process, results, learnings, audience,

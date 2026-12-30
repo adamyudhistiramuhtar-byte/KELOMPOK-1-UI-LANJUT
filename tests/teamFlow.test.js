@@ -33,7 +33,7 @@ describe('Our Team (personality-focused) & project flow', () => {
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
-  it('menampilkan ikon kontak GitHub, LinkedIn, dan Email pada profile card anggota', async () => {
+  it('menampilkan hanya tautan kontak yang tercatat di inventaris publik', async () => {
     const wrapper = await mountAt('/team')
 
     const adamCard = wrapper
@@ -43,11 +43,9 @@ describe('Our Team (personality-focused) & project flow', () => {
     expect(adamCard.find('a[href="https://github.com/adamyudhistiramuhtar-byte"]').exists()).toBe(
       true
     )
-    expect(adamCard.find('a[href="https://www.linkedin.com/in/adamyudhistira"]').exists()).toBe(
-      true
-    )
-    expect(adamCard.find('a[href="mailto:adamyudhistiramuhtar@gmail.com"]').exists()).toBe(true)
-    expect(adamCard.findAll('.cg-social-icon')).toHaveLength(3)
+    expect(wrapper.find('.cg-team-grid a[href*="linkedin.com"]').exists()).toBe(false)
+    expect(wrapper.find('.cg-team-grid a[href^="mailto:"]').exists()).toBe(false)
+    expect(adamCard.findAll('.cg-social-icon')).toHaveLength(1)
   })
 
   it('mendukung pencarian dan filter All, Members, dan Projects di halaman Our Team', async () => {

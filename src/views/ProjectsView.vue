@@ -31,9 +31,10 @@ const categories = computed(() =>
 const hasActiveFilters = computed(() => Boolean(searchQuery.value.trim() || selectedCategory.value))
 
 function dateValue(project) {
-  if (project?.year) return Number(project.year)
-  const parsed = Date.parse(project?.createdAt ?? '')
-  return Number.isNaN(parsed) ? 0 : parsed
+  const year = String(project.year ?? '').trim()
+  const date = /^\d{4}$/.test(year) ? `${year}-01-01` : project.createdAt
+  const timestamp = Date.parse(date ?? '')
+  return Number.isNaN(timestamp) ? null : timestamp
 }
 
 const filteredProjects = computed(() => {
@@ -60,11 +61,15 @@ const filteredProjects = computed(() => {
 
 const sortedProjects = computed(() => {
   const list = [...filteredProjects.value]
-  if (sortMode.value === 'latest') {
-    return list.sort((a, b) => dateValue(b) - dateValue(a))
-  }
-  if (sortMode.value === 'oldest') {
-    return list.sort((a, b) => dateValue(a) - dateValue(b))
+  if (sortMode.value !== 'featured') {
+    return list.sort((a, b) => {
+      const first = dateValue(a)
+      const second = dateValue(b)
+      if (first === second) return a.title.localeCompare(b.title)
+      if (first === null) return 1
+      if (second === null) return -1
+      return sortMode.value === 'latest' ? second - first : first - second
+    })
   }
   return list.sort(
     (a, b) => Number(b.featured) - Number(a.featured) || a.title.localeCompare(b.title)
@@ -197,7 +202,7 @@ function firstLetter(value) {
               <button
                 type="button"
                 class="cg-clear-btn"
-                :disabled="!hasActiveFilters"
+                :disabled="!hasActiveFilters && sortMode === 'featured'"
                 @click="clearFilters"
               >
                 <span>Clear filter</span>

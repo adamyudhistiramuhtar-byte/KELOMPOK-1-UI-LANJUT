@@ -312,10 +312,7 @@ async function submitForm() {
               aria-live="polite"
             >
               <p>{{ submitMessage }}</p>
-              <div
-                v-if="canRetrySubmission"
-                class="cg-actions"
-              >
+              <div v-if="canRetrySubmission" class="cg-actions">
                 <button type="button" class="cg-btn cg-btn--secondary" @click="submitForm">
                   GIVE IT ANOTHER SHOT ↗
                 </button>

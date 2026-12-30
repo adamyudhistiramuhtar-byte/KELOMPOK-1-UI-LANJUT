@@ -34,7 +34,9 @@ const failedStates = computed(() =>
   selectedStates.value.filter((state) => state.status.value === 'error')
 )
 const errorMessage = computed(() =>
-  [...new Set(failedStates.value.map((state) => state.error.value?.message).filter(Boolean))].join(' ')
+  [...new Set(failedStates.value.map((state) => state.error.value?.message).filter(Boolean))].join(
+    ' '
+  )
 )
 const resultsReady = computed(() => !loadingResults.value && failedStates.value.length === 0)
 

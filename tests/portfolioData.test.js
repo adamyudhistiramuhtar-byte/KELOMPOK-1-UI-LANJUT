@@ -81,9 +81,27 @@ describe('Data layer: local fixtures and API mode (#21/#22)', () => {
 
     expect(data.members[0].portfolio_items.map((item) => item.title)).toEqual(['A', 'B'])
     expect(data.projects[0].technologies).toEqual(['Vue'])
-    expect(data.contacts[0].public_links).toEqual([
-      { label: 'GitHub', url: 'https://github.com/a' },
-    ])
+    expect(data.contacts[0]).toMatchObject({ slug: 'api-guest', role: 'Project Manager' })
+    expect(data.contacts[0].public_links).toEqual([])
+  })
+
+  it('menggunakan tautan publik yang diinventarisasi walaupun API mengirim kontak lain', async () => {
+    const client = {
+      listMembers: async () => [
+        {
+          slug: 'adam',
+          name: 'Nama dari API',
+          public_links: [{ label: 'Email', url: 'mailto:unverified@example.com' }],
+        },
+      ],
+      listProjects: async () => [],
+    }
+
+    const data = await fetchAllData(client)
+    expect(data.members[0].name).toBe('Nama dari API')
+    const approvedLinks = [{ label: 'GitHub', url: 'https://github.com/adamyudhistiramuhtar-byte' }]
+    expect(data.members[0].public_links).toEqual(approvedLinks)
+    expect(data.contacts[0].public_links).toEqual(approvedLinks)
   })
 
   it('usePortfolioData tanpa API memakai fixture lokal', () => {

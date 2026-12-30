@@ -74,7 +74,6 @@ const values = [
     <!-- HERO -->
     <section class="hm-hero" aria-labelledby="hero-title">
       <div class="hm-wrap">
-
         <h1 id="hero-title" class="hm-hero__title">WE MAKE <em>“what if?”</em> HAPPEN.</h1>
 
         <div class="hm-hero__foot">

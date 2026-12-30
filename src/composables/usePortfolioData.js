@@ -32,7 +32,10 @@ export function usePortfolioData({ apiClient, resource } = {}) {
     const load = resourceLoaders.get(resource) ?? fetchAllData
     if (injected || !resource) return load(client)
     if (!pendingRequests.has(resource)) {
-      pendingRequests.set(resource, load(client).finally(() => pendingRequests.delete(resource)))
+      pendingRequests.set(
+        resource,
+        load(client).finally(() => pendingRequests.delete(resource))
+      )
     }
     return pendingRequests.get(resource)
   }
