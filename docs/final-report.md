@@ -96,11 +96,11 @@ viewport, ditambah pemeriksaan keyboard/focus mobile yang lulus.
   secara lokal; hobi, favorit, fun fact, dan quote masih kosong → fallback sopan.
 - `year`, problem/solution/process/results/learnings, audience/scope/timeline proyek sebagian
   belum terdokumentasi → section relevan disembunyikan atau memakai data yang ada.
-- Hanya GitHub tersedia sebagai direct link; LinkedIn/Instagram/email belum tersedia.
+- Direktori menampilkan tautan GitHub yang tercatat dalam inventaris publik.
 - Contact form belum punya endpoint/email nyata → perilaku jujur tanpa sukses palsu. Form tetap
   ada sebagai composer opsional (bukan inbox kolektif); review board internal 17 Desember 2026
   menerima deviasi dari kalimat awal acceptance #16.
-- Deployment publik belum diverifikasi dalam sesi ini; `vercel.json` menyediakan SPA fallback.
+- Netlify membaca SPA rewrite dari `public/_redirects`; Vercel menggunakan `vercel.json`.
 - Review board internal 17 Desember 2026 menyelesaikan verifikasi acceptance dan mencatat tindak
   lanjut merge/deploy pada `docs/sprints/sprint-02-review.md`; review eksternal/dosen tetap perlu.
   Bukti Sprint 2 tambahan: `docs/11-content-inventory.md`, `docs/20-project-content-evidence.md`,
@@ -116,8 +116,17 @@ viewport, ditambah pemeriksaan keyboard/focus mobile yang lulus.
 | Panji Laryan | Model, kontrak API, state, retry, pengujian teknis | `portfolioApi.js`, `portfolioData.js`, `mockPortfolio.js`, seed, unit test |
 | Indra | Showcase, detail proyek, konten dan dokumentasi | `ProjectsView`, `ProjectView`, `portfolioSeed.js`, aset proyek |
 
+## J. Verifikasi rilis Netlify (#30, #32, #33)
+
+- Versi sebelum rilis masih mengembalikan HTTP 404 pada akses langsung dan refresh detail serta
+  belum memanggil MockAPI dari browser produksi. Kandidat di PR #57 menambahkan rewrite SPA
+  dan konfigurasi Netlify untuk URL API publik.
+- Tiga regresi tambahan mencakup urutan campuran tahun/tanggal, reset sortir, dan fragmen URL.
+  Audit kontak #29 membatasi tautan yang ditampilkan ke inventaris GitHub yang terdokumentasi.
+- Bukti Deploy Preview dan verifikasi produksi dicatat terpisah. Pengujian terhadap data
+  sementara memakai simulasi respons atau resource yang disetujui pemilik API.
+
 ## Kesimpulan
 Fitur wajib, integrasi API nyata, desain system, responsivitas, dan aksesibilitas telah
 diimplementasikan dan diverifikasi otomatis. Keterbatasan konten dilaporkan terbuka dan tidak
-ditutupi dengan data palsu. Langkah berikutnya adalah review manusia, verifikasi deployment,
-dan pelengkapan konten resmi dari anggota.
+ditutupi dengan data palsu. Hasil penerimaan produksi ditetapkan setelah verifikasi langsung pada domain utama.
