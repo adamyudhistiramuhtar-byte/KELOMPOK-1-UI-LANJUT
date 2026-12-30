@@ -118,11 +118,14 @@ Tidak ada resource API. Dibentuk di `src/services/portfolioData.js`:
 ```
 
 ## Contact form (tanpa endpoint palsu)
-- Jika `VITE_CONTACT_ENDPOINT` diset → `POST` JSON dengan timeout 8000 ms. UI menampilkan sukses
-  setelah respons HTTP sukses diterima. Gunakan URL resource lengkap, bukan base URL proyek
-  MockAPI. Payload berisi `name`, `email`, `subject`, `inquiry`, dan `message`.
-- Jika `VITE_CONTACT_ENDPOINT` kosong, `VITE_CONTACT_RESOURCE` memilih path resource pada
-  `https://6b34fae349844334f9c2ed85.mockapi.io`.
+- Form di `/contact#drop-the-details` mengirim `POST` JSON ke
+  `https://6b34fae349844334f9c2ed85.mockapi.io/message` dengan timeout 8000 ms. Payload berisi
+  `name`, `email`, `subject`, `inquiry`, dan `message`. UI menampilkan sukses setelah respons
+  HTTP sukses diterima.
+- `VITE_CONTACT_ENDPOINT` dapat mengganti URL. Base URL proyek MockAPI kontak dipetakan ke
+  `/message`. `VITE_CONTACT_RESOURCE` dapat menentukan path lain pada proyek yang sama.
+- Set `VITE_CONTACT_ENDPOINT` dan `VITE_CONTACT_RESOURCE` ke string kosong untuk menonaktifkan
+  pengiriman API.
 - Jika tidak ada resource API dan `VITE_CONTACT_EMAIL` diset → fallback `mailto:`.
 - Jika tidak ada keduanya → tampilkan pesan konfigurasi; **tidak ada success palsu**.
 

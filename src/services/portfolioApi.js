@@ -1,5 +1,6 @@
 const DEFAULT_TIMEOUT_MS = 8000
 const CONTACT_MOCK_API = 'https://6b34fae349844334f9c2ed85.mockapi.io'
+const CONTACT_MESSAGE_RESOURCE = 'message'
 
 export class ApiError extends Error {
   constructor(message, { status = 0, code = 'request_failed', cause } = {}) {
@@ -160,11 +161,13 @@ async function request(url, { fetchImpl, timeoutMs, headers, body, method, readJ
 
 export function getContactEndpoint(env = import.meta.env) {
   const endpoint = String(env.VITE_CONTACT_ENDPOINT ?? '').trim()
-  if (endpoint) return endpoint
+  const useMockApiRoot = normalizeBaseUrl(endpoint) === CONTACT_MOCK_API
+  if (endpoint && !useMockApiRoot) return endpoint
 
-  const resource = String(env.VITE_CONTACT_RESOURCE ?? '')
+  const resource = String(env.VITE_CONTACT_RESOURCE ?? CONTACT_MESSAGE_RESOURCE)
     .trim()
     .replace(/^\/+|\/+$/g, '')
+  if (!resource && useMockApiRoot) return `${CONTACT_MOCK_API}/${CONTACT_MESSAGE_RESOURCE}`
   if (!/^[\w-]+(?:\/[\w-]+)*$/.test(resource)) return ''
   return `${CONTACT_MOCK_API}/${resource}`
 }

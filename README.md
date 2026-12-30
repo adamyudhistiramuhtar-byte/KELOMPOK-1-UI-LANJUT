@@ -47,10 +47,11 @@ status arsip agar proyek tersebut juga hilang dari katalog publik.
 Pada build demo, set `VITE_ENABLE_CONTENT_EDITOR=true` untuk menampilkan editor. Pengaturan
 tersebut mengaktifkan UI, sedangkan akses tulis ditentukan oleh penyedia API.
 
-Form **Drop the Details** mengirim JSON berisi `name`, `email`, `subject`, `inquiry`, dan
-`message`. Set `VITE_CONTACT_RESOURCE` dengan path resource pada proyek MockAPI kontak di
-`.env.example`, atau gunakan URL resource lengkap di `VITE_CONTACT_ENDPOINT`. Gunakan data
-contoh jika resource pesan berada di MockAPI publik.
+Form **Drop the Details** di `/contact#drop-the-details` mengirim `name`, `email`, `subject`,
+`inquiry`, dan `message` ke resource `/message` di MockAPI.
+Gunakan `VITE_CONTACT_ENDPOINT` untuk mengganti URL resource. Pesan demo dapat dibaca publik
+di MockAPI. Gunakan data contoh.
+
 ## Deployment
 
 Production is served at [kelompok-1-ui-lanjut.netlify.app](https://kelompok-1-ui-lanjut.netlify.app/).

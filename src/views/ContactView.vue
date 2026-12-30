@@ -13,7 +13,6 @@ const contactEmail = String(import.meta.env?.VITE_CONTACT_EMAIL ?? '').trim()
 const contactEndpoint = getContactEndpoint()
 const demoContactEndpoint = /^https:\/\/[^/]+\.mockapi\.io(?:\/|$)/i.test(contactEndpoint)
 
-const formRef = ref(null)
 const nameInputRef = ref(null)
 
 const form = reactive({
@@ -91,8 +90,7 @@ function validate() {
   return Object.values(errors).every((value) => !value)
 }
 
-function scrollToForm() {
-  formRef.value?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+function focusForm() {
   nameInputRef.value?.focus?.({ preventScroll: true })
 }
 
@@ -175,9 +173,13 @@ async function submitForm() {
             >
           </div>
           <div class="cg-actions">
-            <button type="button" class="cg-btn cg-btn--inverted" @click="scrollToForm">
+            <RouterLink
+              class="cg-btn cg-btn--inverted"
+              :to="{ name: 'contact', hash: '#drop-the-details' }"
+              @click="focusForm"
+            >
               START A CONVERSATION <span aria-hidden="true">↗</span>
-            </button>
+            </RouterLink>
           </div>
         </header>
       </div>
@@ -186,7 +188,7 @@ async function submitForm() {
     <section class="cg-band cg-band--subtle">
       <div class="cg-container cg-contact-layout">
         <section
-          ref="formRef"
+          id="drop-the-details"
           class="cg-section cg-contact-panel"
           aria-labelledby="contact-form-title"
         >
@@ -198,6 +200,9 @@ async function submitForm() {
           />
 
           <form class="cg-form" novalidate @submit.prevent="submitForm">
+            <p v-if="demoContactEndpoint" class="cg-field__hint">
+              Pesan demo dapat dibaca publik di MockAPI. Gunakan data contoh.
+            </p>
             <div class="cg-form__grid cg-form__grid--2">
               <div class="cg-field" :class="{ 'cg-field--invalid': errors.name }">
                 <label class="cg-field__label" for="contact-name">Your Name</label>
@@ -293,10 +298,7 @@ async function submitForm() {
               </button>
             </div>
 
-            <p v-if="demoContactEndpoint" class="cg-field__hint">
-              Form ini memakai MockAPI untuk demo. Gunakan data contoh.
-            </p>
-            <p v-else class="cg-field__hint">
+            <p v-if="!demoContactEndpoint" class="cg-field__hint">
               Informasi yang kamu kirim hanya digunakan untuk menanggapi pesan atau pertanyaan yang
               disampaikan.
             </p>

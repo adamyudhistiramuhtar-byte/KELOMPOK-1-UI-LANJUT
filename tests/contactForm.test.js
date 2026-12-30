@@ -46,6 +46,9 @@ describe('Contact form — validation & no fake success', () => {
   })
 
   it('tidak menampilkan success palsu saat endpoint/email belum dikonfigurasi', async () => {
+    vi.stubEnv('VITE_CONTACT_ENDPOINT', '')
+    vi.stubEnv('VITE_CONTACT_RESOURCE', '')
+    vi.stubEnv('VITE_CONTACT_EMAIL', '')
     const wrapper = await mountContact()
 
     await fillValidForm(wrapper)
@@ -53,6 +56,14 @@ describe('Contact form — validation & no fake success', () => {
 
     expect(wrapper.text()).toContain('Online sending is not configured')
     expect(wrapper.text()).not.toContain("IT'S SENT!")
+  })
+
+  it('menautkan CTA ke formulir yang dapat dibuka langsung', async () => {
+    const wrapper = await mountContact()
+    expect(wrapper.get('a[href="/contact#drop-the-details"]').text()).toContain(
+      'START A CONVERSATION'
+    )
+    expect(wrapper.get('#drop-the-details form').exists()).toBe(true)
   })
 
   it('menampilkan GitHub, LinkedIn, dan email di direktori keenam anggota', async () => {
@@ -74,9 +85,10 @@ describe('Contact form — validation & no fake success', () => {
   })
 
   it('mengirim payload ke endpoint pesan dan mempertahankan draf sampai API berhasil', async () => {
-    const endpoint = 'https://6b34fae349844334f9c2ed85.mockapi.io/api/v1/messages'
-    vi.stubEnv('VITE_CONTACT_ENDPOINT', '')
-    vi.stubEnv('VITE_CONTACT_RESOURCE', '/api/v1/messages/')
+    const baseUrl = 'https://6b34fae349844334f9c2ed85.mockapi.io/'
+    const endpoint = `${baseUrl}message`
+    vi.stubEnv('VITE_CONTACT_ENDPOINT', baseUrl)
+    vi.stubEnv('VITE_CONTACT_RESOURCE', '')
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
