@@ -63,7 +63,7 @@ export async function fetchMemberData(client = getApiClient()) {
       skills: local?.skills?.length ? local.skills : (member?.skills ?? []),
       personality: local?.personality || member?.personality || null,
       experience: local?.experience || member?.experience || null,
-      public_links: local?.public_links?.length ? local.public_links : (member?.public_links ?? []),
+      public_links: local?.public_links ?? [],
       portfolio_items: local?.portfolio_items?.length
         ? local.portfolio_items
         : (member?.portfolio_items ?? []),

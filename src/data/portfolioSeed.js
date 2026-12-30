@@ -40,11 +40,7 @@ export const LOCAL_MEMBERS = [
     quote: null,
     experience: 'Ex Quality Engineer at Perum Peruri',
     skills: ['Project Management', 'Scrum', 'Roadmap', 'Coordination'],
-    public_links: [
-      { label: 'GitHub', url: 'https://github.com/adamyudhistiramuhtar-byte' },
-      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/adamyudhistira' },
-      { label: 'Email', url: 'mailto:adamyudhistiramuhtar@gmail.com' },
-    ],
+    public_links: [{ label: 'GitHub', url: 'https://github.com/adamyudhistiramuhtar-byte' }],
     portfolio_items: [
       {
         title: 'SIRIS — Sistem Informasi Rekonsiliasi & Inventaris Stok',
@@ -121,11 +117,7 @@ export const LOCAL_MEMBERS = [
     quote: null,
     experience: 'Ex Full-Stack Web Developer at Telkom University Jakarta',
     skills: ['Vue 3', 'Vite', 'Vue Router', 'JavaScript', 'Vitest'],
-    public_links: [
-      { label: 'GitHub', url: 'https://github.com/alexiusprst-tech' },
-      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/alexiusprastanugraha' },
-      { label: 'Email', url: 'mailto:alexiusprst@gmail.com' },
-    ],
+    public_links: [{ label: 'GitHub', url: 'https://github.com/alexiusprst-tech' }],
     portfolio_items: [
       {
         title: 'InfraTrack — Platform Manajemen Infrastruktur',
@@ -185,11 +177,7 @@ export const LOCAL_MEMBERS = [
     quote: null,
     experience: 'Ex QA Engineer at Perum Peruri',
     skills: ['QA Testing', 'Test Planning', 'Cross-Browser', 'Bug Tracking'],
-    public_links: [
-      { label: 'GitHub', url: 'https://github.com/dinta19' },
-      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/muhammad-indra-fata-109920285/' },
-      { label: 'Email', url: 'mailto:indrafataa19@gmail.com' },
-    ],
+    public_links: [{ label: 'GitHub', url: 'https://github.com/dinta19' }],
     portfolio_items: [
       {
         title: 'Portofolio Muhammad Indra Fata',
@@ -238,11 +226,7 @@ export const LOCAL_MEMBERS = [
     quote: null,
     experience: 'Ex System Analyst at Perum Peruri',
     skills: ['System Analysis', 'SRS', 'User Flow', 'Requirements'],
-    public_links: [
-      { label: 'GitHub', url: 'https://github.com/zhahere' },
-      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/marzaa/' },
-      { label: 'Email', url: 'mailto:Marza1824@gmail.com' },
-    ],
+    public_links: [{ label: 'GitHub', url: 'https://github.com/zhahere' }],
     portfolio_items: [
       {
         title: 'Marza — Portofolio Canva',
@@ -291,11 +275,7 @@ export const LOCAL_MEMBERS = [
     quote: null,
     experience: 'Ex Designer & Editor at DPR RI',
     skills: ['PostgreSQL', 'Supabase', 'REST API', 'RLS', 'API Testing'],
-    public_links: [
-      { label: 'GitHub', url: 'https://github.com/panjilaryan' },
-      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/m-panji-laryan' },
-      { label: 'Email', url: 'mailto:laryanpanji31@gmail.com' },
-    ],
+    public_links: [{ label: 'GitHub', url: 'https://github.com/panjilaryan' }],
     portfolio_items: [
       {
         title: 'Aplikasi Manajemen Acara — Praktikum UI Lanjut',
@@ -334,11 +314,7 @@ export const LOCAL_MEMBERS = [
     quote: null,
     experience: 'Ex UI/UX Designer at Kemdiktisaintek',
     skills: ['Figma', 'Design System', 'Typography', 'CSS', 'Accessibility'],
-    public_links: [
-      { label: 'GitHub', url: 'https://github.com/sindirhmwti' },
-      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/sindi-rahmawati-a32b66290/' },
-      { label: 'Email', url: 'mailto:rhmwtisindi@gmail.com' },
-    ],
+    public_links: [{ label: 'GitHub', url: 'https://github.com/sindirhmwti' }],
     portfolio_items: [
       {
         title: 'Hirify — Platform Pengembangan Karier',
