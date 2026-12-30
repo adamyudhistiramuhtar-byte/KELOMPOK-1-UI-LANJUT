@@ -17,6 +17,10 @@ data kontak diturunkan dari `members[].public_links` di layer data.
   - `GET /projects` — daftar project.
   - `GET /projects?slug=:slug` — filter slug (respons berupa array).
 - Endpoint tulis yang diverifikasi: `POST`, `PUT /:id`, `DELETE /:id`.
+- Editor `/admin` menggunakan `POST` untuk entri baru dan `PATCH /:id` untuk perubahan parsial.
+  `content_edited: true` membuat field editor yang tersimpan di API menggantikan nilai fixture.
+  Proyek bawaan yang dihapus disimpan dengan `status: "archived"` agar tidak tampil lagi melalui
+  fallback katalog. Entri yang tidak berasal dari fixture memakai `DELETE /:id`.
 - `listContacts()` memakai `GET /members` dan membentuk direktori dari `public_links`.
 - Beranda dan Our Team memuat anggota dan proyek secara independen. Profil dan direktori kontak
   memakai `/members`. Katalog dan detail proyek memakai `/projects`.
@@ -115,9 +119,12 @@ Tidak ada resource API. Dibentuk di `src/services/portfolioData.js`:
 
 ## Contact form (tanpa endpoint palsu)
 - Jika `VITE_CONTACT_ENDPOINT` diset → `POST` JSON dengan timeout 8000 ms. UI menampilkan sukses
-  setelah respons HTTP sukses diterima.
-- Jika endpoint kosong dan `VITE_CONTACT_EMAIL` diset → fallback `mailto:`.
-- Jika keduanya kosong → tampilkan pesan konfigurasi; **tidak ada success palsu**.
+  setelah respons HTTP sukses diterima. Gunakan URL resource lengkap, bukan base URL proyek
+  MockAPI. Payload berisi `name`, `email`, `subject`, `inquiry`, dan `message`.
+- Jika `VITE_CONTACT_ENDPOINT` kosong, `VITE_CONTACT_RESOURCE` memilih path resource pada
+  `https://6b34fae349844334f9c2ed85.mockapi.io`.
+- Jika tidak ada resource API dan `VITE_CONTACT_EMAIL` diset → fallback `mailto:`.
+- Jika tidak ada keduanya → tampilkan pesan konfigurasi; **tidak ada success palsu**.
 
 ## Failure contract
 | Kondisi | Perilaku klien | State UI |

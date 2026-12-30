@@ -1,7 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { createPortfolioApi } from '../src/services/portfolioApi'
-import { fetchAllData, loadLocalData } from '../src/services/portfolioData'
+import {
+  fetchAllData,
+  fetchMemberData,
+  fetchProjectData,
+  loadLocalData,
+  removeContentEntry,
+  saveContentEntry,
+} from '../src/services/portfolioData'
+import { getLocalMemberBySlug } from '../src/data/mockPortfolio'
 import { usePortfolioData } from '../src/composables/usePortfolioData'
 
 function jsonResponse(body, init = {}) {
@@ -99,9 +107,80 @@ describe('Data layer: local fixtures and API mode (#21/#22)', () => {
 
     const data = await fetchAllData(client)
     expect(data.members[0].name).toBe('Nama dari API')
-    const approvedLinks = [{ label: 'GitHub', url: 'https://github.com/adamyudhistiramuhtar-byte' }]
+    const approvedLinks = getLocalMemberBySlug('adam').public_links
+    expect(approvedLinks.map(({ label }) => label)).toEqual(['GitHub', 'LinkedIn', 'Email'])
     expect(data.members[0].public_links).toEqual(approvedLinks)
     expect(data.contacts[0].public_links).toEqual(approvedLinks)
+  })
+
+  it('mempertahankan detail lama saat katalog memuat perubahan editor', async () => {
+    const client = {
+      listMembers: async () => [
+        { slug: 'adam', id: '1', name: 'Nama baru', role: 'Peran baru', content_edited: true },
+      ],
+      listProjects: async () => [
+        {
+          slug: 'commonground-portal',
+          id: '2',
+          title: 'Judul baru',
+          summary: 'Ringkasan baru',
+          content_edited: true,
+          source_url: 'javascript:alert(1)',
+        },
+        { slug: 'siris-capstone-42', title: 'SIRIS', status: 'archived' },
+      ],
+    }
+    const { members } = await fetchMemberData(client)
+    expect(members[0]).toMatchObject({ name: 'Nama baru', role: 'Peran baru' })
+    expect(members[0].portfolio_items.length).toBeGreaterThan(0)
+    expect(members[0].public_links).toEqual(getLocalMemberBySlug('adam').public_links)
+
+    const { projects } = await fetchProjectData(client)
+    expect(projects.find(({ slug }) => slug === 'siris-capstone-42')).toBeUndefined()
+    const project = projects.find(({ slug }) => slug === 'commonground-portal')
+    expect(project).toMatchObject({
+      title: 'Judul baru',
+      summary: 'Ringkasan baru',
+      source_url: null,
+    })
+    expect(project.gallery.length).toBeGreaterThan(0)
+  })
+
+  it('menggunakan ID untuk mutasi dan menyembunyikan proyek fixture yang dihapus', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse([]))
+    const client = createPortfolioApi({ baseUrl: API_BASE, fetchImpl })
+    const profile = { slug: 'anggota-baru', name: 'Anggota baru' }
+    await saveContentEntry(client, 'members', null, profile)
+    expect(fetchImpl).toHaveBeenCalledWith(
+      `${API_BASE}/members`,
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ ...profile, content_edited: true }),
+      })
+    )
+
+    await saveContentEntry(client, 'members', { id: '7' }, profile)
+    expect(fetchImpl).toHaveBeenCalledWith(
+      `${API_BASE}/members/7`,
+      expect.objectContaining({ method: 'PATCH' })
+    )
+    await removeContentEntry(client, 'members', { ...profile, id: '7' })
+    expect(fetchImpl).toHaveBeenCalledWith(
+      `${API_BASE}/members/7`,
+      expect.objectContaining({ method: 'DELETE' })
+    )
+
+    await removeContentEntry(client, 'projects', { slug: 'siris-capstone-42', title: 'SIRIS' })
+    expect(fetchImpl).toHaveBeenCalledWith(
+      `${API_BASE}/projects`,
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ slug: 'siris-capstone-42', title: 'SIRIS', status: 'archived' }),
+      })
+    )
+    await expect(
+      saveContentEntry(client, 'projects', null, { slug: 'siris-capstone-42' })
+    ).rejects.toMatchObject({ code: 'duplicate_slug' })
   })
 
   it('usePortfolioData tanpa API memakai fixture lokal', () => {

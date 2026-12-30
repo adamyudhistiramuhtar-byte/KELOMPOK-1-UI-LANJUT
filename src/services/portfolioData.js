@@ -7,9 +7,11 @@ import {
   getLocalProjects,
   getLocalProjectBySlug,
 } from '../data/mockPortfolio'
+import { contentOverrides } from '../data/contentEditor'
 
 let apiClient = null
 const RETIRED_PROJECT_SLUGS = new Set(['campus-notes', 'design-token-checker'])
+const ARCHIVED_PROJECT_STATUS = 'archived'
 
 export function getApiClient() {
   if (!apiClient) {
@@ -67,6 +69,7 @@ export async function fetchMemberData(client = getApiClient()) {
       portfolio_items: local?.portfolio_items?.length
         ? local.portfolio_items
         : (member?.portfolio_items ?? []),
+      ...contentOverrides('members', member),
     }
   })
   return { members, contacts: members.map(toMemberContact) }
@@ -80,14 +83,52 @@ export async function fetchProjectData(client = getApiClient()) {
   const apiSlugs = new Set(rawProjects.map((project) => project.slug))
   const projects = [
     ...rawProjects
-      .filter((project) => !RETIRED_PROJECT_SLUGS.has(project.slug))
+      .filter(
+        (project) =>
+          project.status !== ARCHIVED_PROJECT_STATUS && !RETIRED_PROJECT_SLUGS.has(project.slug)
+      )
       .map((project) => {
         const local = localProjectsBySlug.get(project.slug)
-        return local ? { ...project, ...local } : project
+        return { ...project, ...local, ...contentOverrides('projects', project) }
       }),
     ...localProjects.filter((project) => !apiSlugs.has(project.slug)),
   ]
   return { projects }
+}
+
+export async function saveContentEntry(client, resource, existing, values) {
+  const payload = { ...values, content_edited: true }
+  if (existing?.id != null) return client.updateEntry(resource, existing.id, payload)
+
+  const records = resource === 'members' ? await client.listMembers() : await client.listProjects()
+  const current = records.find((record) => record.slug === values.slug)
+  const reservedProjectSlug =
+    resource === 'projects' &&
+    (RETIRED_PROJECT_SLUGS.has(values.slug) || (!existing && getLocalProjectBySlug(values.slug)))
+  if (current || reservedProjectSlug) {
+    throw new ApiError('Slug sudah dipakai. Pilih slug lain atau muat ulang daftar.', {
+      code: 'duplicate_slug',
+    })
+  }
+  return client.createEntry(resource, payload)
+}
+
+export async function removeContentEntry(client, resource, entry) {
+  // Keep a marker for fixture projects so a deleted project cannot reappear from the fallback.
+  if (resource === 'projects' && getLocalProjectBySlug(entry.slug)) {
+    const marker = { slug: entry.slug, title: entry.title, status: ARCHIVED_PROJECT_STATUS }
+    if (entry.id != null) return client.updateEntry(resource, entry.id, marker)
+    const projects = await client.listProjects()
+    const current = projects.find((project) => project.slug === entry.slug)
+    if (current?.id != null) return client.updateEntry(resource, current.id, marker)
+    return client.createEntry(resource, marker)
+  }
+  if (entry.id == null) {
+    throw new ApiError('ID entri tidak tersedia. Muat ulang daftar dan coba lagi.', {
+      code: 'invalid_response',
+    })
+  }
+  return client.deleteEntry(resource, entry.id)
 }
 
 export async function fetchAllData(client = getApiClient()) {

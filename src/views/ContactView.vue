@@ -2,7 +2,7 @@
 import { computed, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { usePortfolioData } from '../composables/usePortfolioData'
-import { submitContactMessage } from '../services/portfolioApi'
+import { getContactEndpoint, submitContactMessage } from '../services/portfolioApi'
 import SectionHeading from '../components/SectionHeading.vue'
 import ErrorState from '../components/ErrorState.vue'
 import LoadingState from '../components/LoadingState.vue'
@@ -10,7 +10,8 @@ import LoadingState from '../components/LoadingState.vue'
 const { status, data, error, retry } = usePortfolioData({ resource: 'members' })
 
 const contactEmail = String(import.meta.env?.VITE_CONTACT_EMAIL ?? '').trim()
-const contactEndpoint = String(import.meta.env?.VITE_CONTACT_ENDPOINT ?? '').trim()
+const contactEndpoint = getContactEndpoint()
+const demoContactEndpoint = /^https:\/\/[^/]+\.mockapi\.io(?:\/|$)/i.test(contactEndpoint)
 
 const formRef = ref(null)
 const nameInputRef = ref(null)
@@ -292,7 +293,10 @@ async function submitForm() {
               </button>
             </div>
 
-            <p class="cg-field__hint">
+            <p v-if="demoContactEndpoint" class="cg-field__hint">
+              Form ini memakai MockAPI untuk demo. Gunakan data contoh.
+            </p>
+            <p v-else class="cg-field__hint">
               Informasi yang kamu kirim hanya digunakan untuk menanggapi pesan atau pertanyaan yang
               disampaikan.
             </p>
@@ -378,10 +382,12 @@ async function submitForm() {
                       :key="link.url"
                       class="cg-contact-card__link"
                       :href="link.url"
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      :target="link.url.startsWith('mailto:') ? undefined : '_blank'"
+                      :rel="link.url.startsWith('mailto:') ? undefined : 'noopener noreferrer'"
+                      :aria-label="`${link.label} ${member.displayName}`"
                     >
-                      {{ link.label }} ↗
+                      {{ link.label }}
+                      <span v-if="!link.url.startsWith('mailto:')" aria-hidden="true">↗</span>
                     </a>
                   </div>
                 </div>

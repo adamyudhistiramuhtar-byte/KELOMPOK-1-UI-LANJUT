@@ -35,6 +35,22 @@ npm test         # Vitest unit/component/router tests
 npm run seed     # seed MockAPI (uses VITE_API_BASE_URL or --base-url)
 npm run test:e2e # Playwright + axe against a running preview server
 ```
+
+### Editor konten
+
+Buka `/admin` atau pilih **Kelola Konten** di footer saat menjalankan `npm run dev` dengan
+`VITE_API_BASE_URL` terisi. Editor memakai resource `members` dan `projects` yang sama dengan
+portofolio. Gunakan tab, pencarian, dan tombol **Tambah**, **Ubah**, atau **Hapus**. URL entri
+tetap memakai slug yang ditetapkan saat dibuat. Jika proyek bawaan dihapus, editor menyimpan
+status arsip agar proyek tersebut juga hilang dari katalog publik.
+
+Pada build demo, set `VITE_ENABLE_CONTENT_EDITOR=true` untuk menampilkan editor. Pengaturan
+tersebut mengaktifkan UI, sedangkan akses tulis ditentukan oleh penyedia API.
+
+Form **Drop the Details** mengirim JSON berisi `name`, `email`, `subject`, `inquiry`, dan
+`message`. Set `VITE_CONTACT_RESOURCE` dengan path resource pada proyek MockAPI kontak di
+`.env.example`, atau gunakan URL resource lengkap di `VITE_CONTACT_ENDPOINT`. Gunakan data
+contoh jika resource pesan berada di MockAPI publik.
 ## Deployment
 
 Production is served at [kelompok-1-ui-lanjut.netlify.app](https://kelompok-1-ui-lanjut.netlify.app/).

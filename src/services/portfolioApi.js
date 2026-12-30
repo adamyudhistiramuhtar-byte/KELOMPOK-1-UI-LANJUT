@@ -1,4 +1,5 @@
 const DEFAULT_TIMEOUT_MS = 8000
+const CONTACT_MOCK_API = 'https://6b34fae349844334f9c2ed85.mockapi.io'
 
 export class ApiError extends Error {
   constructor(message, { status = 0, code = 'request_failed', cause } = {}) {
@@ -128,6 +129,13 @@ async function request(url, { fetchImpl, timeoutMs, headers, body, method, readJ
       })
     }
 
+    if (
+      headers?.Accept === 'application/json' &&
+      response.headers?.get('content-type')?.includes('text/html')
+    ) {
+      throw new ApiError('Endpoint API mengembalikan halaman HTML.', { code: 'invalid_response' })
+    }
+
     if (!readJson) return
     return response.status === 204 ? [] : await response.json()
   } catch (error) {
@@ -148,6 +156,17 @@ async function request(url, { fetchImpl, timeoutMs, headers, body, method, readJ
   } finally {
     clearTimeout(timeoutId)
   }
+}
+
+export function getContactEndpoint(env = import.meta.env) {
+  const endpoint = String(env.VITE_CONTACT_ENDPOINT ?? '').trim()
+  if (endpoint) return endpoint
+
+  const resource = String(env.VITE_CONTACT_RESOURCE ?? '')
+    .trim()
+    .replace(/^\/+|\/+$/g, '')
+  if (!/^[\w-]+(?:\/[\w-]+)*$/.test(resource)) return ''
+  return `${CONTACT_MOCK_API}/${resource}`
 }
 
 export function submitContactMessage(endpoint, payload) {
@@ -172,13 +191,17 @@ export function createPortfolioApi({
 } = {}) {
   const configuredBaseUrl = typeof baseUrl === 'string' ? normalizeBaseUrl(baseUrl.trim()) : ''
 
-  async function list(path, normalize) {
+  function resourceUrl(path) {
     if (!configuredBaseUrl) {
       throw new ApiError('API base URL belum dikonfigurasi (VITE_API_BASE_URL).', {
         code: 'not_configured',
       })
     }
-    const data = await request(`${configuredBaseUrl}${path}`, {
+    return `${configuredBaseUrl}${path}`
+  }
+
+  async function list(path, normalize) {
+    const data = await request(resourceUrl(path), {
       fetchImpl,
       timeoutMs,
       headers: { Accept: 'application/json' },
@@ -206,13 +229,34 @@ export function createPortfolioApi({
   }
 
   const listMembers = () => list('/members', normalizeMember)
+  const listProjects = () => list('/projects', normalizeProject)
+
+  function write(resource, method, id, payload) {
+    if (resource !== 'members' && resource !== 'projects') {
+      throw new ApiError('Resource portofolio tidak dikenal.', { code: 'invalid_resource' })
+    }
+    const recordPath = id == null ? '' : `/${encodeURIComponent(id)}`
+    return request(resourceUrl(`/${resource}${recordPath}`), {
+      fetchImpl,
+      timeoutMs,
+      method,
+      headers: {
+        Accept: 'application/json',
+        ...(payload ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: payload ? JSON.stringify(payload) : undefined,
+    })
+  }
 
   return {
     isConfigured: () => Boolean(configuredBaseUrl),
     listMembers,
     getMember: (slug) => get('/members', slug, normalizeMember),
-    listProjects: () => list('/projects', normalizeProject),
+    listProjects,
     getProject: (slug) => get('/projects', slug, normalizeProject),
+    createEntry: (resource, payload) => write(resource, 'POST', null, payload),
+    updateEntry: (resource, id, payload) => write(resource, 'PATCH', id, payload),
+    deleteEntry: (resource, id) => write(resource, 'DELETE', id),
     async listContacts() {
       return (await listMembers()).map(toMemberContact)
     },
