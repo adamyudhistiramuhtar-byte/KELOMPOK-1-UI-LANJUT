@@ -19,9 +19,9 @@ data kontak diturunkan dari `members[].public_links` di layer data.
 - Endpoint tulis yang diverifikasi: `POST`, `PUT /:id`, `DELETE /:id`.
 - Editor `/admin` menggunakan `POST` untuk entri baru dan `PUT /:id` untuk perubahan parsial.
   `content_edited: true` membuat field editor yang tersimpan di API menggantikan nilai fixture.
-  Field `members.photo_url` menerima URL HTTP/HTTPS, path aset situs, atau data URL JPEG
-  dari foto JPG, PNG, atau WebP yang dipilih di perangkat. Browser mengecilkan foto sebelum
-  menyimpannya di JSON, dengan batas 64 KiB untuk data URL.
+  Field `members.photo_url` dan `projects.cover_url` menerima URL HTTP/HTTPS, path aset situs,
+  atau data URL JPEG dari gambar JPG, PNG, atau WebP yang dipilih di perangkat. Browser
+  mengecilkan gambar sebelum menyimpannya di JSON, dengan batas 64 KiB per data URL di klien.
   Proyek bawaan yang dihapus disimpan dengan `status: "archived"` agar tidak tampil lagi melalui
   fallback katalog. Entri yang tidak berasal dari fixture memakai `DELETE /:id`.
 - `listContacts()` memakai `GET /members` dan membentuk direktori dari `public_links`.

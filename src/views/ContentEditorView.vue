@@ -5,11 +5,11 @@ import ErrorState from '../components/ErrorState.vue'
 import LoadingState from '../components/LoadingState.vue'
 import {
   CONTENT_TYPES,
-  MEMBER_PHOTO_TYPES,
+  EDITOR_IMAGE_TYPES,
   isContentEditorEnabled,
   isContentFieldUrl,
-  isUploadedMemberPhoto,
-  prepareMemberPhoto,
+  isUploadedImage,
+  prepareEditorImage,
   toContentSlug,
 } from '../data/contentEditor'
 import { TEAM_PROJECT_SLUG } from '../data/projectLeads'
@@ -37,15 +37,14 @@ const selected = ref(null)
 const draft = ref({})
 const formError = ref('')
 const pending = ref(false)
-const preparingPhoto = ref(false)
-const photoError = ref('')
+const preparingImage = ref(false)
+const imageError = ref('')
 const addButton = ref(null)
 const manualSlug = ref(false)
 let loadVersion = 0
 
 const content = computed(() => CONTENT_TYPES[resource.value])
-const busy = computed(() => pending.value || preparingPhoto.value)
-const hasUploadedPhoto = computed(() => isUploadedMemberPhoto(draft.value.photo_url))
+const busy = computed(() => pending.value || preparingImage.value)
 const isTeamProject = computed(() => draft.value.slug?.trim() === TEAM_PROJECT_SLUG)
 const filtered = computed(() => {
   const query = search.value.trim().toLowerCase()
@@ -98,7 +97,7 @@ async function openEditor(action, entry = null) {
   selected.value = entry
   manualSlug.value = false
   formError.value = ''
-  photoError.value = ''
+  imageError.value = ''
   draft.value = { slug: entry?.slug ?? '' }
   if (resource.value === 'projects') {
     const availableIds = new Set(memberOptions.value.map(({ id }) => id))
@@ -132,26 +131,26 @@ function editName(event, field) {
   }
 }
 
-async function selectPhoto(event) {
+async function selectImage(event, field) {
   const input = event.target
   const file = input.files[0]
   if (!file || busy.value) return
   input.value = ''
-  photoError.value = ''
-  preparingPhoto.value = true
+  imageError.value = ''
+  preparingImage.value = true
   try {
-    draft.value.photo_url = await prepareMemberPhoto(file)
+    draft.value[field.key] = await prepareEditorImage(file, field.maxEdge)
     formError.value = ''
   } catch (error) {
-    photoError.value = error.message
+    imageError.value = error.message
   } finally {
-    preparingPhoto.value = false
+    preparingImage.value = false
   }
 }
 
-function setPhotoUrl(value) {
-  draft.value.photo_url = value
-  photoError.value = ''
+function setImageUrl(key, value) {
+  draft.value[key] = value
+  imageError.value = ''
 }
 
 function buildPayload() {
@@ -164,9 +163,9 @@ function buildPayload() {
     const raw = draft.value[key]
     const text = String(raw ?? '').trim()
     if (required && !text) throw new Error(`${label} wajib diisi.`)
-    if ((kind === 'asset' || kind === 'url') && text && !isContentFieldUrl(key, kind, text)) {
+    if ((kind === 'image' || kind === 'url') && text && !isContentFieldUrl(kind, text)) {
       throw new Error(
-        `${label} harus berupa URL HTTP atau HTTPS${kind === 'asset' ? ', atau path aset situs' : ''}.`
+        `${label} harus berupa URL HTTP atau HTTPS${kind === 'image' ? ', atau path aset situs' : ''}.`
       )
     }
     if (kind === 'checkbox') values[key] = raw
@@ -353,48 +352,60 @@ async function submit() {
           </p>
           <div v-else class="cg-form__grid cg-form__grid--2">
             <template v-for="field in content.fields" :key="field.key">
-              <div v-if="field.key === 'photo_url'" class="cg-field cg-editor__wide">
+              <div v-if="field.kind === 'image'" class="cg-field cg-editor__wide">
                 <label class="cg-field">
                   <span class="cg-field__label">{{ field.label }}</span>
                   <input
                     class="cg-field__control"
-                    :value="hasUploadedPhoto ? '' : draft.photo_url"
-                    :placeholder="hasUploadedPhoto ? 'Foto lokal dipilih' : undefined"
+                    :value="isUploadedImage(draft[field.key]) ? '' : draft[field.key]"
+                    :placeholder="
+                      isUploadedImage(draft[field.key]) ? 'Gambar lokal dipilih' : undefined
+                    "
                     :disabled="busy"
-                    @input="setPhotoUrl($event.target.value)"
+                    @input="setImageUrl(field.key, $event.target.value)"
                   />
                 </label>
                 <label class="cg-field">
-                  <span class="cg-field__label">Unggah foto dari perangkat</span>
+                  <span class="cg-field__label">Unggah {{ field.imageName }} dari perangkat</span>
                   <input
                     type="file"
                     class="cg-field__control"
-                    :accept="MEMBER_PHOTO_TYPES"
+                    :accept="EDITOR_IMAGE_TYPES"
                     :disabled="busy"
-                    aria-describedby="member-photo-hint"
-                    @change="selectPhoto"
+                    :aria-describedby="
+                      imageError ? 'editor-image-hint editor-image-error' : 'editor-image-hint'
+                    "
+                    :aria-invalid="imageError ? 'true' : undefined"
+                    @change="selectImage($event, field)"
                   />
-                  <span id="member-photo-hint" class="cg-field__hint"
+                  <span id="editor-image-hint" class="cg-field__hint"
                     >JPG, PNG, atau WebP hingga 10 MB.</span
                   >
                 </label>
-                <p v-if="preparingPhoto" class="cg-field__hint" role="status">Memproses foto…</p>
-                <p v-if="photoError" class="cg-form-status cg-form-status--error" role="alert">
-                  {{ photoError }}
+                <p v-if="preparingImage" class="cg-field__hint" role="status">Memproses gambar…</p>
+                <p
+                  v-if="imageError"
+                  id="editor-image-error"
+                  class="cg-form-status cg-form-status--error"
+                  role="alert"
+                >
+                  {{ imageError }}
                 </p>
-                <div v-if="hasUploadedPhoto" class="cg-editor__actions">
+                <div v-if="draft[field.key]" class="cg-editor__actions">
                   <img
-                    class="cg-editor__photo"
-                    :src="draft.photo_url"
-                    alt="Pratinjau foto anggota"
+                    v-if="isUploadedImage(draft[field.key])"
+                    class="cg-editor__preview"
+                    :class="{ 'cg-editor__preview--cover': resource === 'projects' }"
+                    :src="draft[field.key]"
+                    :alt="`Pratinjau ${field.imageName} ${content.singular}`"
                   />
                   <button
                     class="cg-btn cg-btn--secondary"
                     type="button"
                     :disabled="busy"
-                    @click="setPhotoUrl('')"
+                    @click="setImageUrl(field.key, '')"
                   >
-                    Hapus foto
+                    Hapus {{ field.imageName }}
                   </button>
                 </div>
               </div>
@@ -623,11 +634,17 @@ async function submit() {
   grid-column: 1 / -1;
 }
 
-.cg-editor__photo {
+.cg-editor__preview {
   width: 5rem;
   height: 5rem;
   object-fit: cover;
   border-radius: var(--radius-sm);
+}
+
+.cg-editor__preview--cover {
+  width: min(12rem, 100%);
+  height: auto;
+  aspect-ratio: 16 / 9;
 }
 
 .cg-editor__owners {

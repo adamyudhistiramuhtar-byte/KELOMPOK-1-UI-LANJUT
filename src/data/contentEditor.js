@@ -8,7 +8,7 @@ export const CONTENT_TYPES = {
       { key: 'name', label: 'Nama lengkap', required: true },
       { key: 'preferred_name', label: 'Nama panggilan' },
       { key: 'role', label: 'Peran' },
-      { key: 'photo_url', label: 'URL foto', kind: 'asset' },
+      { key: 'photo_url', label: 'URL foto', kind: 'image', imageName: 'foto', maxEdge: 384 },
       { key: 'bio', label: 'Bio', kind: 'textarea' },
       { key: 'personality', label: 'Deskripsi singkat' },
       { key: 'experience', label: 'Pengalaman' },
@@ -24,7 +24,7 @@ export const CONTENT_TYPES = {
       { key: 'title', label: 'Judul proyek', required: true },
       { key: 'category', label: 'Kategori' },
       { key: 'summary', label: 'Ringkasan', kind: 'textarea', required: true },
-      { key: 'cover_url', label: 'URL sampul', kind: 'asset' },
+      { key: 'cover_url', label: 'URL sampul', kind: 'image', imageName: 'sampul', maxEdge: 768 },
       { key: 'source_url', label: 'URL repositori atau demo', kind: 'url' },
       { key: 'technologies', label: 'Teknologi', kind: 'list' },
       { key: 'year', label: 'Tahun atau tanggal' },
@@ -41,46 +41,60 @@ export const CONTENT_TYPES = {
   },
 }
 
-export const MEMBER_PHOTO_TYPES = 'image/jpeg,image/png,image/webp'
-const MAX_MEMBER_PHOTO_BYTES = 10 * 1024 * 1024
-const MAX_MEMBER_PHOTO_URL_LENGTH = 64 * 1024
-const MEMBER_PHOTO_EDGE = 384
+const IMAGE_SIGNATURES = {
+  'image/jpeg': /^ffd8ff/,
+  'image/png': /^89504e470d0a1a0a/,
+  'image/webp': /^52494646[0-9a-f]{8}57454250/,
+}
+export const EDITOR_IMAGE_TYPES = Object.keys(IMAGE_SIGNATURES).join(',')
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024
+const MAX_IMAGE_URL_LENGTH = 64 * 1024
 
-export function isUploadedMemberPhoto(value) {
+export function isUploadedImage(value) {
   return (
     typeof value === 'string' &&
-    value.length <= MAX_MEMBER_PHOTO_URL_LENGTH &&
+    value.length <= MAX_IMAGE_URL_LENGTH &&
     /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)
   )
 }
 
-export async function prepareMemberPhoto(file) {
-  if (!MEMBER_PHOTO_TYPES.split(',').includes(file.type) || file.size > MAX_MEMBER_PHOTO_BYTES) {
-    throw new Error('Pilih foto JPG, PNG, atau WebP dengan ukuran maksimal 10 MB.')
+export async function prepareEditorImage(file, maxEdge) {
+  if (!Object.hasOwn(IMAGE_SIGNATURES, file.type) || file.size > MAX_IMAGE_BYTES) {
+    throw new Error('Pilih gambar JPG, PNG, atau WebP dengan ukuran maksimal 10 MB.')
   }
 
   let bitmap
   try {
+    const header = new Uint8Array(await file.slice(0, 12).arrayBuffer())
+    const signature = Array.from(header, (byte) => byte.toString(16).padStart(2, '0')).join('')
+    if (!IMAGE_SIGNATURES[file.type].test(signature)) {
+      throw new Error('Format file tidak sesuai dengan jenis gambar.')
+    }
     bitmap = await createImageBitmap(file)
   } catch {
-    throw new Error('Foto tidak dapat dibuka. Pilih file gambar lain.')
+    throw new Error('Gambar tidak dapat dibuka. Pilih file JPG, PNG, atau WebP yang valid.')
   }
 
   try {
-    const scale = Math.min(1, MEMBER_PHOTO_EDGE / Math.max(bitmap.width, bitmap.height))
     const canvas = document.createElement('canvas')
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale))
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale))
     const context = canvas.getContext('2d')
-    if (!context) throw new Error('Browser tidak dapat memproses foto ini.')
-    context.fillStyle = '#fff'
-    context.fillRect(0, 0, canvas.width, canvas.height)
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-    for (const quality of [0.85, 0.7, 0.55]) {
-      const url = canvas.toDataURL('image/jpeg', quality)
-      if (isUploadedMemberPhoto(url)) return url
+    if (!context) throw new Error('Browser tidak dapat memproses gambar ini.')
+
+    const edge = Math.min(maxEdge, Math.max(bitmap.width, bitmap.height))
+    for (const targetEdge of [edge, edge * 0.75, edge * 0.5]) {
+      const scale = targetEdge / Math.max(bitmap.width, bitmap.height)
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+      context.fillStyle = '#fff'
+      context.fillRect(0, 0, canvas.width, canvas.height)
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+
+      for (const quality of [0.85, 0.7, 0.55]) {
+        const url = canvas.toDataURL('image/jpeg', quality)
+        if (isUploadedImage(url)) return url
+      }
     }
-    throw new Error('Hasil kompresi foto masih terlalu besar. Pilih foto yang lebih kecil.')
+    throw new Error('Hasil kompresi masih terlalu besar. Pilih gambar yang lebih kecil.')
   } finally {
     bitmap.close()
   }
@@ -109,10 +123,8 @@ export function isContentUrl(value, allowLocalPath = false) {
   }
 }
 
-export function isContentFieldUrl(key, kind, value) {
-  return (
-    isContentUrl(value, kind === 'asset') || (key === 'photo_url' && isUploadedMemberPhoto(value))
-  )
+export function isContentFieldUrl(kind, value) {
+  return isContentUrl(value, kind === 'image') || (kind === 'image' && isUploadedImage(value))
 }
 
 export function contentOverrides(type, record) {
@@ -122,7 +134,7 @@ export function contentOverrides(type, record) {
       .filter(({ key }) => record[key] !== undefined)
       .map(({ key, kind }) => {
         const value = record[key]
-        if ((kind === 'asset' || kind === 'url') && !isContentFieldUrl(key, kind, value)) {
+        if ((kind === 'image' || kind === 'url') && !isContentFieldUrl(kind, value)) {
           return [key, null]
         }
         return [key, value]

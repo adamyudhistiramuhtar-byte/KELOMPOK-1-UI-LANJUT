@@ -160,6 +160,26 @@ describe('Data layer: local fixtures and API mode (#21/#22)', () => {
     expect(members[0].photo_url).toBe(expected)
   })
 
+  it('menggunakan data URL editor untuk sampul tanpa mengizinkannya sebagai tautan proyek', async () => {
+    const imageUrl = 'data:image/jpeg;base64,/9j/2Q=='
+    const client = {
+      listProjects: async () => [
+        {
+          slug: 'commonground-portal',
+          content_edited: true,
+          cover_url: imageUrl,
+          source_url: imageUrl,
+        },
+      ],
+    }
+
+    const { projects } = await fetchProjectData(client)
+    expect(projects.find(({ slug }) => slug === 'commonground-portal')).toMatchObject({
+      cover_url: imageUrl,
+      source_url: null,
+    })
+  })
+
   it('menggunakan ID untuk mutasi dan menyembunyikan proyek fixture yang dihapus', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(jsonResponse([]))
     const client = createPortfolioApi({ baseUrl: API_BASE, fetchImpl })

@@ -7,6 +7,7 @@
 
 [context.production.environment]
   VITE_API_BASE_URL = "https://6b1fcf2d1cafc5cf6f042acb.mockapi.io"
+  VITE_ENABLE_CONTENT_EDITOR = "true"
 
 [context.deploy-preview.environment]
   VITE_API_BASE_URL = "https://6b1fcf2d1cafc5cf6f042acb.mockapi.io"

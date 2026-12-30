@@ -44,8 +44,9 @@ portofolio. Gunakan tab, pencarian, dan tombol **Tambah**, **Ubah**, atau **Hapu
 tetap memakai slug yang ditetapkan saat dibuat. Jika proyek bawaan dihapus, editor menyimpan
 status arsip agar proyek tersebut juga hilang dari katalog publik.
 
-Pada build demo, set `VITE_ENABLE_CONTENT_EDITOR=true` untuk menampilkan editor. Pengaturan
-tersebut mengaktifkan UI, sedangkan akses tulis ditentukan oleh penyedia API.
+Editor menerima foto anggota dan sampul proyek dari perangkat atau URL. Build production
+Netlify mengaktifkan editor melalui `VITE_ENABLE_CONTENT_EDITOR=true`. Akses tulis ditentukan
+oleh penyedia API. Gunakan base URL MockAPI khusus testing ketika menguji operasi tulis.
 
 Form **Drop the Details** di `/contact#drop-the-details` mengirim `name`, `email`, `subject`,
 `inquiry`, dan `message` ke resource `/message` di MockAPI.
