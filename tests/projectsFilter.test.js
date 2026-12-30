@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { createMemoryHistory } from 'vue-router'
 import ProjectsView from '../src/views/ProjectsView.vue'
 import { createAppRouter } from '../src/router'
+import * as portfolioData from '../src/composables/usePortfolioData'
 
 async function mountProjects() {
   const router = createAppRouter(createMemoryHistory())
@@ -71,5 +73,43 @@ describe('ProjectsView — search, category, sort, result count, empty', () => {
 
     await wrapper.find('#project-sort').setValue('oldest')
     expect(wrapper.find('#project-sort').element.value).toBe('oldest')
+  })
+
+  it('mereset pilihan sort meskipun pencarian dan kategori tidak aktif', async () => {
+    const wrapper = await mountProjects()
+
+    await wrapper.find('#project-sort').setValue('latest')
+    const clearButton = wrapper.find('button.cg-clear-btn')
+    expect(clearButton.attributes('disabled')).toBeUndefined()
+
+    await clearButton.trigger('click')
+    expect(wrapper.find('#project-sort').element.value).toBe('featured')
+  })
+
+  it('membandingkan tahun dan tanggal API secara kronologis, dengan tanggal kosong di akhir', async () => {
+    const projects = [
+      { slug: 'undated', title: 'Undated' },
+      { slug: 'year', title: 'Year', year: '2026' },
+      { slug: 'created', title: 'Created', createdAt: '2025-09-01T00:00:00Z' },
+    ]
+    const spy = vi.spyOn(portfolioData, 'usePortfolioData').mockReturnValue({
+      status: ref('ready'),
+      data: ref({ projects }),
+      error: ref(null),
+      retry: vi.fn(),
+    })
+
+    try {
+      const wrapper = await mountProjects()
+      const cardTitles = () => wrapper.findAll('.cg-project-card__title').map((card) => card.text())
+
+      await wrapper.find('#project-sort').setValue('latest')
+      expect(cardTitles()).toEqual(['Year', 'Created', 'Undated'])
+
+      await wrapper.find('#project-sort').setValue('oldest')
+      expect(cardTitles()).toEqual(['Created', 'Year', 'Undated'])
+    } finally {
+      spy.mockRestore()
+    }
   })
 })

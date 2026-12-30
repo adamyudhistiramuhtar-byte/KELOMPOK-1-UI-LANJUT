@@ -11,8 +11,12 @@ Status: **17 Desember 2026**. Sumber data: `src/data/portfolioSeed.js`; data lok
   publik sumbernya. Tautan ditampilkan sebagai **VIEW THE SOURCE** pada halaman detail proyek.
 - Kontributor ditampilkan dengan nama, role, kontribusi, dan tautan ke profil anggota; proyek tim
   `KELOMPOK 1 Team Portfolio` memiliki enam kontributor.
-- Aset visual berada di `public/projects/` dan direferensikan sebagai `cover_url`/`gallery`.
-  Visual adalah preview lokal dari sumber publik yang ditautkan, bukan data privat.
+- Thumbnail SVG untuk 18 proyek disimpan di `public/projects/thumbnails/` dan digunakan pada
+  `cover_url` serta `portfolio_items[].thumbnail_url`. Ilustrasi memakai [Lucide](https://lucide.dev/icons/)
+  dan ikon [carabiner Pictogrammers](https://pictogrammers.com/library/mdi/icon/carabiner/) pada
+  thumbnail Clipsi. Ketentuan lisensi disertakan bersama aset.
+- Screenshot sumber di `public/projects/` tersedia pada galeri detail dan melalui tautan
+  `View screenshot` di kartu karya pada profil anggota.
 
 ## Inventaris proyek
 

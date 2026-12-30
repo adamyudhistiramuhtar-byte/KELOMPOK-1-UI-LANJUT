@@ -1,4 +1,4 @@
-import { ApiError, createPortfolioApi } from './portfolioApi'
+import { ApiError, createPortfolioApi, toMemberContact } from './portfolioApi'
 import {
   LOCAL_MEMBER_PHOTOS,
   getLocalMemberBySlug,
@@ -9,6 +9,7 @@ import {
 } from '../data/mockPortfolio'
 
 let apiClient = null
+const RETIRED_PROJECT_SLUGS = new Set(['campus-notes', 'design-token-checker'])
 
 export function getApiClient() {
   if (!apiClient) {
@@ -35,17 +36,21 @@ export function loadLocalData() {
   }
 }
 
-export async function fetchAllData(client = getApiClient()) {
+function requireResource(client, method) {
   if (typeof client?.isConfigured === 'function' && !client.isConfigured()) {
     throw new ApiError('API base URL belum dikonfigurasi (VITE_API_BASE_URL).', {
       status: 0,
       code: 'not_configured',
     })
   }
-  if (typeof client?.listMembers !== 'function') {
+  if (typeof client?.[method] !== 'function') {
     throw new ApiError('Client API tidak tersedia.', { status: 0, code: 'client_unavailable' })
   }
-  const [rawMembers, rawProjects] = await Promise.all([client.listMembers(), client.listProjects()])
+}
+
+export async function fetchMemberData(client = getApiClient()) {
+  requireResource(client, 'listMembers')
+  const rawMembers = await client.listMembers()
   const localProfiles = new Map(getLocalMembers().map((member) => [member.slug, member]))
   const members = rawMembers.map((member) => {
     const local = localProfiles.get(member?.slug)
@@ -58,28 +63,37 @@ export async function fetchAllData(client = getApiClient()) {
       skills: local?.skills?.length ? local.skills : (member?.skills ?? []),
       personality: local?.personality || member?.personality || null,
       experience: local?.experience || member?.experience || null,
+      public_links: local?.public_links ?? [],
       portfolio_items: local?.portfolio_items?.length
         ? local.portfolio_items
         : (member?.portfolio_items ?? []),
     }
   })
+  return { members, contacts: members.map(toMemberContact) }
+}
+
+export async function fetchProjectData(client = getApiClient()) {
+  requireResource(client, 'listProjects')
+  const rawProjects = await client.listProjects()
   const localProjects = getLocalProjects().map((project) => getLocalProjectBySlug(project.slug))
   const localProjectsBySlug = new Map(localProjects.map((project) => [project.slug, project]))
-  const retiredProjectSlugs = new Set(['campus-notes', 'design-token-checker'])
+  const apiSlugs = new Set(rawProjects.map((project) => project.slug))
   const projects = [
     ...rawProjects
-      .filter((project) => !retiredProjectSlugs.has(project.slug))
+      .filter((project) => !RETIRED_PROJECT_SLUGS.has(project.slug))
       .map((project) => {
         const local = localProjectsBySlug.get(project.slug)
         return local ? { ...project, ...local } : project
       }),
-    ...localProjects.filter((project) => !rawProjects.some((item) => item.slug === project.slug)),
+    ...localProjects.filter((project) => !apiSlugs.has(project.slug)),
   ]
-  const contacts = members.map((member) => ({
-    slug: member.slug,
-    name: member.name,
-    role: member.role,
-    public_links: Array.isArray(member?.public_links) ? member.public_links : [],
-  }))
-  return { members, projects, contacts }
+  return { projects }
+}
+
+export async function fetchAllData(client = getApiClient()) {
+  const [memberData, projectData] = await Promise.all([
+    fetchMemberData(client),
+    fetchProjectData(client),
+  ])
+  return { ...memberData, ...projectData }
 }

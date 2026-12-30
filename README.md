@@ -21,7 +21,7 @@ Responsif desktop/tablet/mobile, aksesibilitas, komponen reusable, state loading
 ## Technology Stack
 Vue 3 + Vite 6 + Vue Router 4, with Vitest, ESLint, Prettier, and Playwright + axe-core for
 browser/a11y checks. Node.js >= 20.19.0 is required. The data layer reads MockAPI when
-`VITE_API_BASE_URL` is configured and otherwise uses local fixtures; tests always use fixtures.
+`VITE_API_BASE_URL` is configured. Local development without the URL uses fixtures.
 See [architecture](docs/component-architecture.md), [API contract](docs/api-contract.md), and the
 [final report](docs/final-report.md).
 
@@ -35,7 +35,16 @@ npm test         # Vitest unit/component/router tests
 npm run seed     # seed MockAPI (uses VITE_API_BASE_URL or --base-url)
 npm run test:e2e # Playwright + axe against a running preview server
 ```
-Direct URL access and refresh are supported by the history-mode router; `vercel.json` provides the SPA fallback for deployment.
+## Deployment
+
+Production is served at [kelompok-1-ui-lanjut.netlify.app](https://kelompok-1-ui-lanjut.netlify.app/).
+Netlify runs `npm run build` and publishes `dist`. The production and pull-request preview contexts
+get the public MockAPI base URL from `netlify.toml`. The build copies `public/_redirects` into
+`dist` so direct URLs and refreshes reach Vue Router. Local builds can set `VITE_API_BASE_URL`
+explicitly to exercise the real API.
+
+Check `GET /members` and `GET /projects` in the browser Network tab on the deployed URL. Use
+the seed command only on a resource the API owner has explicitly authorized for writes.
 
 ## Project Roadmap dan Sprint Goals
 | Sprint | Tanggal (Asia/Jakarta) | Goal | Increment |

@@ -1,6 +1,6 @@
-import { LOCAL_MEMBERS, LOCAL_PROJECTS } from './portfolioSeed'
+import { LOCAL_MEMBERS, LOCAL_PROJECTS } from './portfolioSeed.js'
 
-export { LOCAL_MEMBER_PHOTOS, LOCAL_MEMBERS, LOCAL_PROJECTS } from './portfolioSeed'
+export { LOCAL_MEMBER_PHOTOS, LOCAL_MEMBERS, LOCAL_PROJECTS } from './portfolioSeed.js'
 
 export function getLocalMembers() {
   return [...LOCAL_MEMBERS]

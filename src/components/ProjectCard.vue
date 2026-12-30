@@ -29,7 +29,7 @@ const initial = computed(
       <img
         v-if="project.cover_url"
         :src="project.cover_url"
-        :alt="`Preview of ${project.title}`"
+        :alt="`Cover for ${project.title}`"
         loading="lazy"
       />
       <div

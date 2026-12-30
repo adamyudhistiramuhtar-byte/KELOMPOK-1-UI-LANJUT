@@ -1,9 +1,20 @@
 import { computed, ref } from 'vue'
-import { fetchAllData, getApiClient, loadLocalData } from '../services/portfolioData'
+import {
+  fetchAllData,
+  fetchMemberData,
+  fetchProjectData,
+  getApiClient,
+  loadLocalData,
+} from '../services/portfolioData'
 
 const EMPTY_DATA = () => ({ members: [], projects: [], contacts: [] })
+const resourceLoaders = new Map([
+  ['members', fetchMemberData],
+  ['projects', fetchProjectData],
+])
+const pendingRequests = new Map()
 
-export function usePortfolioData({ apiClient } = {}) {
+export function usePortfolioData({ apiClient, resource } = {}) {
   const client = apiClient || getApiClient()
   const env = import.meta.env || {}
   const forced = env.VITE_FORCE_API === 'true'
@@ -16,37 +27,35 @@ export function usePortfolioData({ apiClient } = {}) {
   const status = ref(useApi ? 'loading' : 'ready')
   const data = ref(useApi ? EMPTY_DATA() : loadLocalData())
   const error = ref(null)
-  let initialized = false
 
-  async function ensureData() {
-    if (initialized) return status.value !== 'error'
-    initialized = true
-    if (!useApi) {
-      data.value = loadLocalData()
-      status.value = 'ready'
-      return true
+  function requestData() {
+    const load = resourceLoaders.get(resource) ?? fetchAllData
+    if (injected || !resource) return load(client)
+    if (!pendingRequests.has(resource)) {
+      pendingRequests.set(
+        resource,
+        load(client).finally(() => pendingRequests.delete(resource))
+      )
     }
+    return pendingRequests.get(resource)
+  }
+
+  async function load() {
     status.value = 'loading'
+    error.value = null
     try {
-      data.value = await fetchAllData(client)
+      data.value = { ...EMPTY_DATA(), ...(await requestData()) }
       status.value = 'ready'
     } catch (e) {
       status.value = 'error'
       error.value = e
     }
-    return status.value === 'ready'
   }
 
-  if (useApi) {
-    ensureData()
-  }
+  if (useApi) load()
 
   function retry() {
-    status.value = 'loading'
-    data.value = EMPTY_DATA()
-    error.value = null
-    initialized = false
-    ensureData()
+    if (useApi && status.value !== 'loading') return load()
   }
 
   return {

@@ -2,11 +2,12 @@
 import { computed, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { usePortfolioData } from '../composables/usePortfolioData'
+import { submitContactMessage } from '../services/portfolioApi'
 import SectionHeading from '../components/SectionHeading.vue'
 import ErrorState from '../components/ErrorState.vue'
 import LoadingState from '../components/LoadingState.vue'
 
-const { status, data, error, retry } = usePortfolioData()
+const { status, data, error, retry } = usePortfolioData({ resource: 'members' })
 
 const contactEmail = String(import.meta.env?.VITE_CONTACT_EMAIL ?? '').trim()
 const contactEndpoint = String(import.meta.env?.VITE_CONTACT_ENDPOINT ?? '').trim()
@@ -40,6 +41,12 @@ const inquiryOptions = [
 
 const submitStatus = ref('idle') // idle | validating | loading | success | error | mailto | unconfigured
 const submitMessage = ref('')
+const canRetrySubmission = computed(
+  () =>
+    submitStatus.value === 'error' &&
+    Boolean(contactEndpoint) &&
+    !Object.values(errors).some(Boolean)
+)
 
 const loadingMembers = computed(() => status.value === 'loading')
 
@@ -94,6 +101,7 @@ function resetStatus() {
 }
 
 async function submitForm() {
+  if (submitStatus.value === 'loading') return
   resetStatus()
   if (!validate()) {
     submitStatus.value = 'error'
@@ -113,12 +121,7 @@ async function submitForm() {
     submitStatus.value = 'loading'
     submitMessage.value = 'SENDING GOOD VIBES... AND YOUR MESSAGE.'
     try {
-      const response = await fetch(contactEndpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      await submitContactMessage(contactEndpoint, payload)
       submitStatus.value = 'success'
       submitMessage.value = "IT'S SENT!"
       form.name = ''
@@ -309,11 +312,8 @@ async function submitForm() {
               aria-live="polite"
             >
               <p>{{ submitMessage }}</p>
-              <div
-                v-if="submitStatus === 'error' || submitStatus === 'unconfigured'"
-                class="cg-actions"
-              >
-                <button type="button" class="cg-btn cg-btn--secondary" @click="resetStatus">
+              <div v-if="canRetrySubmission" class="cg-actions">
+                <button type="button" class="cg-btn cg-btn--secondary" @click="submitForm">
                   GIVE IT ANOTHER SHOT ↗
                 </button>
               </div>

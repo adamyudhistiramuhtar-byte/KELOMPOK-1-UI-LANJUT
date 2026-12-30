@@ -101,4 +101,15 @@ describe('KELOMPOK 1 Router & Data Lokal', () => {
       'SIRIS — Sistem Informasi Rekonsiliasi & Inventaris Stok'
     )
   })
+
+  it('memulihkan scroll ketika fragmen yang tidak dikenal memuat karakter selector CSS', async () => {
+    const router = createAppRouter(createMemoryHistory())
+    const unknownAnchor = router.resolve('/#%5B')
+    const from = router.resolve('/projects')
+
+    await expect(router.options.scrollBehavior(unknownAnchor, from, null)).resolves.toEqual({
+      top: 0,
+      behavior: 'auto',
+    })
+  })
 })

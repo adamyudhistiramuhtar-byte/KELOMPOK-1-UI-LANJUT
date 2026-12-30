@@ -16,7 +16,7 @@ describe('Our Team (personality-focused) & project flow', () => {
     vi.unstubAllGlobals()
   })
 
-  it('tidak menampilkan professional role, skills, atau teknologi di halaman Our Team', async () => {
+  it('tidak menampilkan professional role, skills, atau teknologi di kartu anggota halaman Our Team', async () => {
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
 
@@ -25,12 +25,56 @@ describe('Our Team (personality-focused) & project flow', () => {
     expect(wrapper.find('h1').text()).toContain('A BUNCH OF DIFFERENT MINDS')
     expect(wrapper.find('a[href="/team/alexius"]').exists()).toBe(true)
 
-    const text = wrapper.text()
-    expect(text).not.toContain('Project Manager')
-    expect(text).not.toContain('Frontend')
-    expect(text).not.toContain('Skills')
-    expect(text).not.toContain('Vue 3')
+    const memberGridText = wrapper.find('.cg-team-grid').text()
+    expect(memberGridText).not.toContain('Project Manager')
+    expect(memberGridText).not.toContain('Frontend')
+    expect(memberGridText).not.toContain('Skills')
+    expect(memberGridText).not.toContain('Vue 3')
     expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  it('menampilkan hanya tautan kontak yang tercatat di inventaris publik', async () => {
+    const wrapper = await mountAt('/team')
+
+    const adamCard = wrapper
+      .findAll('.cg-member-card')
+      .find((card) => card.find('.cg-member-card__name').text() === 'Adam')
+    expect(adamCard).toBeTruthy()
+    expect(adamCard.find('a[href="https://github.com/adamyudhistiramuhtar-byte"]').exists()).toBe(
+      true
+    )
+    expect(wrapper.find('.cg-team-grid a[href*="linkedin.com"]').exists()).toBe(false)
+    expect(wrapper.find('.cg-team-grid a[href^="mailto:"]').exists()).toBe(false)
+    expect(adamCard.findAll('.cg-social-icon')).toHaveLength(1)
+  })
+
+  it('mendukung pencarian dan filter All, Members, dan Projects di halaman Our Team', async () => {
+    const wrapper = await mountAt('/team')
+
+    expect(wrapper.findAll('.cg-member-card')).toHaveLength(6)
+    expect(wrapper.findAll('.cg-project-card').length).toBeGreaterThan(0)
+
+    const filterButtons = wrapper.findAll('.cg-filter-pill')
+    expect(filterButtons.map((btn) => btn.text())).toEqual(['All', 'Members', 'Projects'])
+
+    await filterButtons[1].trigger('click')
+    expect(wrapper.findAll('.cg-member-card')).toHaveLength(6)
+    expect(wrapper.findAll('.cg-project-card')).toHaveLength(0)
+
+    await filterButtons[2].trigger('click')
+    expect(wrapper.findAll('.cg-member-card')).toHaveLength(0)
+    expect(wrapper.findAll('.cg-project-card').length).toBeGreaterThan(0)
+
+    const searchInput = wrapper.find('#team-search')
+    await searchInput.setValue('SIRIS')
+    expect(wrapper.findAll('.cg-project-card')).toHaveLength(1)
+    expect(wrapper.find('.cg-project-card__title').text()).toContain('SIRIS')
+
+    await filterButtons[0].trigger('click')
+    await searchInput.setValue('Panji')
+    expect(wrapper.findAll('.cg-member-card')).toHaveLength(1)
+    expect(wrapper.find('.cg-member-card__name').text()).toBe('Panji')
+    expect(wrapper.findAll('.cg-project-card').length).toBeGreaterThan(0)
   })
 
   it('membuka profil anggota dengan bio, keahlian, tautan GitHub, dan galeri karya', async () => {

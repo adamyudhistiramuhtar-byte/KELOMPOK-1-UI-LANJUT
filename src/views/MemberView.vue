@@ -3,12 +3,13 @@ import { computed, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { usePortfolioData } from '../composables/usePortfolioData'
 import { applyPageMeta } from '../router'
+import SocialIcon from '../components/SocialIcon.vue'
 import LoadingState from '../components/LoadingState.vue'
 import ErrorState from '../components/ErrorState.vue'
 import StatePanel from '../components/StatePanel.vue'
 
 const route = useRoute()
-const { status, data, error, retry } = usePortfolioData()
+const { status, data, error, retry } = usePortfolioData({ resource: 'members' })
 
 const memberSlug = computed(() => String(route.params.id ?? ''))
 const allMembers = computed(() => data.value.members)
@@ -193,9 +194,10 @@ watch(
                 :key="link.url"
                 class="mp-btn mp-btn--line"
                 :href="link.url"
-                target="_blank"
-                rel="noopener noreferrer"
+                :target="link.url.startsWith('mailto:') ? undefined : '_blank'"
+                :rel="link.url.startsWith('mailto:') ? undefined : 'noopener noreferrer'"
               >
+                <SocialIcon :label="link.label" :url="link.url" :size="18" />
                 {{ link.label }}
                 <span class="mp-btn__arrow" aria-hidden="true">↗</span>
               </a>
@@ -227,9 +229,9 @@ watch(
           >
             <div class="mp-card__media">
               <img
-                v-if="item.image_url"
-                :src="item.image_url"
-                :alt="`Preview of ${item.title}`"
+                v-if="item.thumbnail_url || item.image_url"
+                :src="item.thumbnail_url || item.image_url"
+                :alt="`Cover for ${item.title}`"
                 loading="lazy"
               />
               <div v-else class="mp-card__ph" role="img" :aria-label="`${item.title} preview`">
@@ -252,14 +254,27 @@ watch(
               >
                 <li v-for="tech in item.technologies" :key="tech">{{ tech }}</li>
               </ul>
-              <div v-if="item.external_url" class="mp-card__foot">
+              <div
+                v-if="item.external_url || (item.thumbnail_url && item.image_url)"
+                class="mp-card__foot"
+              >
                 <a
+                  v-if="item.external_url"
                   class="mp-link"
                   :href="item.external_url"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   View the source ↗
+                </a>
+                <a
+                  v-if="item.thumbnail_url && item.image_url"
+                  class="mp-link"
+                  :href="item.image_url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View screenshot ↗
                 </a>
               </div>
             </div>
@@ -792,6 +807,9 @@ watch(
   color: var(--muted);
 }
 .mp-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
   margin-top: auto;
   padding-top: 0.85rem;
   border-top: 1px solid var(--line);
