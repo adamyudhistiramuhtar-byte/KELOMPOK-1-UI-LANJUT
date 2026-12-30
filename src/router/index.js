@@ -117,7 +117,8 @@ export function createAppRouter(history = createWebHistory(import.meta.env.BASE_
 
       if (to.hash) {
         await nextTick()
-        const targetEl = typeof document !== 'undefined' ? document.querySelector(to.hash) : null
+        const targetEl =
+          typeof document !== 'undefined' ? document.getElementById(to.hash.slice(1)) : null
         if (targetEl) {
           return {
             el: to.hash,
