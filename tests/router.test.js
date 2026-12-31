@@ -82,6 +82,19 @@ describe('KELOMPOK 1 Router & Data Lokal', () => {
     expect(wrapper.text()).toContain('/rute-tidak-dikenal/uji')
   })
 
+  it('membuka /admin tanpa form unggah atau panggilan API jika URL menunjuk ke produksi', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'https://6b1fcf2d1cafc5cf6f042acb.mockapi.io')
+    const fetchSpy = vi.fn()
+    vi.stubGlobal('fetch', fetchSpy)
+
+    const { wrapper, router } = await mountAt('/admin')
+
+    expect(router.currentRoute.value.name).toBe('content-editor')
+    expect(wrapper.text()).toContain('Editor belum aktif')
+    expect(wrapper.find('dialog').exists()).toBe(false)
+    expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
   it('memperbarui konten saat berpindah slug pada instance yang sama', async () => {
     const memberSession = await mountAt('/team/alexius')
     expect(memberSession.wrapper.find('h1').text()).toBe('Alexius')

@@ -191,7 +191,7 @@ function buildPayload() {
 }
 
 async function submit() {
-  if (busy.value) return
+  if (!configured || busy.value) return
   formError.value = ''
   pending.value = true
   const entry = selected.value
@@ -339,6 +339,7 @@ async function submit() {
     </section>
 
     <dialog
+      v-if="configured"
       ref="dialog"
       class="cg-editor__dialog"
       aria-labelledby="content-dialog-title"
