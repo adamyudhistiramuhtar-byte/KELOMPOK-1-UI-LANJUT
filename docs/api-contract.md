@@ -28,6 +28,32 @@ data kontak diturunkan dari `members[].public_links` di layer data.
 - Beranda, Our Team, dan profil anggota memuat anggota dan proyek secara independen. Direktori
   kontak memakai `/members`, sedangkan katalog dan detail proyek memakai `/projects`.
 
+## Rilis editor produksi
+
+- Aktifkan Netlify Identity dengan registrasi **Invite only**. Beri role `admin` hanya kepada
+  pengelola yang disetujui. Perubahan role berlaku saat login berikutnya atau saat token diperbarui.
+  Uji undangan, login, logout, dan reload di Deploy Preview. Pastikan akun biasa menerima `403`
+  dari Function, dan permintaan anonim menerima `401`.
+- Editor memanggil `/.netlify/functions/admin-content` pada origin yang sama. `GET` memeriksa sesi
+  serta kemampuan tulis. `POST` meminta perubahan katalog. Netlify Function memverifikasi pengguna,
+  role, origin, dan payload sebelum menghubungi penyimpanan. Halaman publik tetap membaca katalog
+  melalui `VITE_API_BASE_URL`.
+- Penyimpanan `mockapi.io` yang aktif menyediakan CRUD langsung. Probe repo sebelumnya mencatat
+  keberhasilan POST, PUT, dan DELETE ke `/projects`. Dokumentasi publik `mockapi.io` belum menunjukkan
+  kebijakan yang menolak seluruh mutasi langsung tanpa autentikasi pada resource yang sama. Konfigurasi
+  penyimpanan adalah syarat terpisah dari otorisasi Netlify Function. Jika penyedia tidak dapat
+  menerapkan kebijakan itu, rilis memerlukan storage produksi dengan autentikasi mutasi.
+- Tetapkan `MOCKAPI_WRITES_VERIFIED` dan `MOCKAPI_WRITE_TOKEN` di scope **Functions** hanya setelah
+  pemilik storage membuktikan bahwa endpoint yang sama menolak semua metode mutasi anonim maupun
+  dengan kredensial salah, menerima Bearer token yang sah, dan tetap melayani GET publik. Nilai gate
+  yang mengizinkan perubahan adalah `true`. Simpan token sebagai secret dan batasi ke konteks yang
+  disetujui. Kedua variabel dibiarkan kosong sampai proteksi terverifikasi. Editor menampilkan katalog
+  baca-saja kepada admin selama gate tertutup.
+- Sebelum merge, verifikasi CRUD dan persistensi kedua jenis gambar dengan data uji yang disetujui
+  pemilik katalog. Verifikasi setelah reload dan bersihkan entri uji. Jalankan tes terhadap Deploy
+  Preview dan minta review independen. Bukti lokal dengan request yang dicegat belum mencakup
+  Identity atau proteksi storage yang sebenarnya.
+
 ## Model `members`
 ```json
 {

@@ -144,6 +144,21 @@ export function createAppRouter(history = createWebHistory(import.meta.env.BASE_
     },
   })
 
+  router.beforeEach((to) => {
+    if (to.name !== 'home' || !to.hash) return
+    const params = new URLSearchParams(to.hash.slice(1))
+    const identityKeys = [
+      'invite_token',
+      'recovery_token',
+      'confirmation_token',
+      'email_change_token',
+      'access_token',
+    ]
+    if (identityKeys.some((key) => params.has(key))) {
+      return { name: 'content-editor', hash: to.hash, replace: true }
+    }
+  })
+
   router.afterEach((to) => {
     applyPageMeta({
       title: to.meta?.title || 'KELOMPOK 1',

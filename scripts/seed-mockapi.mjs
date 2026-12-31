@@ -76,6 +76,12 @@ async function main() {
     process.exit(1)
   }
 
+  if (new URL(baseUrl).hostname.replace(/\.$/, '') === '6b1fcf2d1cafc5cf6f042acb.mockapi.io') {
+    console.error('Gunakan editor pengelola untuk mengubah katalog produksi.')
+    process.exitCode = 1
+    return
+  }
+
   console.log(`MockAPI seed -> ${baseUrl}`)
 
   const resources = [

@@ -1,10 +1,8 @@
 <script setup>
 import { RouterLink, RouterView } from 'vue-router'
 import AppNavbar from './components/AppNavbar.vue'
-import { isContentEditorEnabled } from './data/contentEditor'
 
 const repoUrl = 'https://github.com/adamyudhistiramuhtar-byte/KELOMPOK-1-UI-LANJUT'
-const showContentEditor = isContentEditorEnabled()
 
 function backToTop() {
   if (typeof window === 'undefined') return
@@ -41,9 +39,6 @@ function backToTop() {
               <li><RouterLink class="cg-footer__link" to="/team">Our Team</RouterLink></li>
               <li><RouterLink class="cg-footer__link" to="/projects">Projects</RouterLink></li>
               <li><RouterLink class="cg-footer__link" to="/contact">Contact</RouterLink></li>
-              <li v-if="showContentEditor">
-                <RouterLink class="cg-footer__link" to="/admin">Kelola Konten</RouterLink>
-              </li>
             </ul>
           </nav>
 

@@ -1,5 +1,4 @@
-import { normalizeProjectLeads, TEAM_PROJECT_SLUG } from '../data/projectLeads'
-import { isContentEditorApiAllowed } from '../data/contentEditor'
+import { normalizeProjectLeads, TEAM_PROJECT_SLUG } from '../data/projectLeads.js'
 
 const DEFAULT_TIMEOUT_MS = 8000
 const CONTACT_MOCK_API = 'https://6b34fae349844334f9c2ed85.mockapi.io'
@@ -119,7 +118,7 @@ function normalizeProject(project) {
   }
 }
 
-async function request(url, { fetchImpl, timeoutMs, headers, body, method, readJson, redirect }) {
+async function request(url, { fetchImpl, timeoutMs, headers, body, method, readJson }) {
   if (typeof fetchImpl !== 'function') {
     throw new ApiError('Fetch tidak tersedia pada environment ini.', { code: 'fetch_unavailable' })
   }
@@ -132,7 +131,6 @@ async function request(url, { fetchImpl, timeoutMs, headers, body, method, readJ
       headers,
       body,
       method,
-      redirect,
       signal: controller.signal,
     })
     if (!response?.ok) {
@@ -250,38 +248,12 @@ export function createPortfolioApi({
   const listMembers = () => list('/members', normalizeMember)
   const listProjects = () => list('/projects', normalizeProject)
 
-  function write(resource, method, id, payload) {
-    if (resource !== 'members' && resource !== 'projects') {
-      throw new ApiError('Resource portofolio tidak dikenal.', { code: 'invalid_resource' })
-    }
-    if (!isContentEditorApiAllowed(configuredBaseUrl)) {
-      throw new ApiError('Perubahan katalog memerlukan API khusus testing.', {
-        code: 'write_not_allowed',
-      })
-    }
-    const recordPath = id == null ? '' : `/${encodeURIComponent(id)}`
-    return request(resourceUrl(`/${resource}${recordPath}`), {
-      fetchImpl,
-      timeoutMs,
-      method,
-      redirect: 'error',
-      headers: {
-        Accept: 'application/json',
-        ...(payload ? { 'Content-Type': 'application/json' } : {}),
-      },
-      body: payload ? JSON.stringify(payload) : undefined,
-    })
-  }
-
   return {
     isConfigured: () => Boolean(configuredBaseUrl),
     listMembers,
     getMember: (slug) => get('/members', slug, normalizeMember),
     listProjects,
     getProject: (slug) => get('/projects', slug, normalizeProject),
-    createEntry: (resource, payload) => write(resource, 'POST', null, payload),
-    updateEntry: (resource, id, payload) => write(resource, 'PUT', id, payload),
-    deleteEntry: (resource, id) => write(resource, 'DELETE', id),
     async listContacts() {
       return (await listMembers()).map(toMemberContact)
     },

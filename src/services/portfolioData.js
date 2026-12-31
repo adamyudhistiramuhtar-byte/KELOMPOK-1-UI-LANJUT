@@ -1,4 +1,4 @@
-import { ApiError, createPortfolioApi, toMemberContact } from './portfolioApi'
+import { ApiError, createPortfolioApi, toMemberContact } from './portfolioApi.js'
 import {
   LOCAL_MEMBER_PHOTOS,
   LOCAL_PROJECTS,
@@ -7,9 +7,9 @@ import {
   getLocalMembers,
   getLocalProjects,
   getLocalProjectBySlug,
-} from '../data/mockPortfolio'
-import { contentOverrides, isContentUrl } from '../data/contentEditor'
-import { TEAM_PROJECT_SLUG } from '../data/projectLeads'
+} from '../data/mockPortfolio.js'
+import { contentOverrides, isContentUrl } from '../data/contentEditor.js'
+import { TEAM_PROJECT_SLUG } from '../data/projectLeads.js'
 
 let apiClient = null
 const RETIRED_PROJECT_SLUGS = new Set(['campus-notes', 'design-token-checker'])
