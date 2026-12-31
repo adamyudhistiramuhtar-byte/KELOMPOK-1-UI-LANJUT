@@ -82,17 +82,26 @@ describe('KELOMPOK 1 Router & Data Lokal', () => {
     expect(wrapper.text()).toContain('/rute-tidak-dikenal/uji')
   })
 
-  it('membuka /admin tanpa form unggah atau panggilan API jika URL menunjuk ke produksi', async () => {
+  it('membuka login /admin tanpa form unggah atau panggilan katalog bagi pengunjung', async () => {
     vi.stubEnv('VITE_API_BASE_URL', 'https://6b1fcf2d1cafc5cf6f042acb.mockapi.io')
-    const fetchSpy = vi.fn()
+    const fetchSpy = vi.fn().mockResolvedValue(new Response(null, { status: 401 }))
     vi.stubGlobal('fetch', fetchSpy)
 
     const { wrapper, router } = await mountAt('/admin')
+    await flushPromises()
 
     expect(router.currentRoute.value.name).toBe('content-editor')
-    expect(wrapper.text()).toContain('Editor belum aktif')
+    expect(wrapper.text()).toContain('Masuk sebagai pengelola')
+    expect(wrapper.find('input[type="password"]').exists()).toBe(true)
     expect(wrapper.find('dialog').exists()).toBe(false)
-    expect(fetchSpy).not.toHaveBeenCalled()
+    expect(fetchSpy).toHaveBeenCalledExactlyOnceWith(
+      '/.netlify/functions/admin-content',
+      expect.objectContaining({
+        method: 'GET',
+        credentials: 'same-origin',
+      })
+    )
+    wrapper.unmount()
   })
 
   it('memperbarui konten saat berpindah slug pada instance yang sama', async () => {

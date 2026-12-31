@@ -181,37 +181,31 @@ describe('Data layer: local fixtures and API mode (#21/#22)', () => {
   })
 
   it('menggunakan ID untuk mutasi dan menyembunyikan proyek fixture yang dihapus', async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse([]))
-    const client = createPortfolioApi({ baseUrl: API_BASE, fetchImpl })
+    const client = {
+      listMembers: vi.fn().mockResolvedValue([]),
+      listProjects: vi.fn().mockResolvedValue([]),
+      createEntry: vi.fn(),
+      updateEntry: vi.fn(),
+      deleteEntry: vi.fn(),
+    }
     const profile = { slug: 'anggota-baru', name: 'Anggota baru' }
     await saveContentEntry(client, 'members', null, profile)
-    expect(fetchImpl).toHaveBeenCalledWith(
-      `${API_BASE}/members`,
-      expect.objectContaining({
-        method: 'POST',
-        body: JSON.stringify({ ...profile, content_edited: true }),
-      })
-    )
+    expect(client.createEntry).toHaveBeenCalledWith('members', { ...profile, content_edited: true })
 
     await saveContentEntry(client, 'members', { id: '7' }, profile)
-    expect(fetchImpl).toHaveBeenCalledWith(
-      `${API_BASE}/members/7`,
-      expect.objectContaining({ method: 'PUT' })
-    )
+    expect(client.updateEntry).toHaveBeenCalledWith('members', '7', {
+      ...profile,
+      content_edited: true,
+    })
     await removeContentEntry(client, 'members', { ...profile, id: '7' })
-    expect(fetchImpl).toHaveBeenCalledWith(
-      `${API_BASE}/members/7`,
-      expect.objectContaining({ method: 'DELETE' })
-    )
+    expect(client.deleteEntry).toHaveBeenCalledWith('members', '7')
 
     await removeContentEntry(client, 'projects', { slug: 'siris-capstone-42', title: 'SIRIS' })
-    expect(fetchImpl).toHaveBeenCalledWith(
-      `${API_BASE}/projects`,
-      expect.objectContaining({
-        method: 'POST',
-        body: JSON.stringify({ slug: 'siris-capstone-42', title: 'SIRIS', status: 'archived' }),
-      })
-    )
+    expect(client.createEntry).toHaveBeenCalledWith('projects', {
+      slug: 'siris-capstone-42',
+      title: 'SIRIS',
+      status: 'archived',
+    })
     await expect(
       saveContentEntry(client, 'projects', null, { slug: 'siris-capstone-42' })
     ).rejects.toMatchObject({ code: 'duplicate_slug' })

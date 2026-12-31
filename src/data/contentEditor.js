@@ -100,33 +100,6 @@ export async function prepareEditorImage(file, maxEdge) {
   }
 }
 
-const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]']
-const PRODUCTION_MOCKAPI_HOSTS = [
-  '6b1fcf2d1cafc5cf6f042acb.mockapi.io',
-  '6b34fae349844334f9c2ed85.mockapi.io',
-]
-
-export function isContentEditorEnabled(
-  env = import.meta.env,
-  hostname = globalThis.location?.hostname
-) {
-  return LOOPBACK_HOSTS.includes(hostname) && (env.DEV || env.VITE_ENABLE_CONTENT_EDITOR === 'true')
-}
-
-export function isContentEditorApiAllowed(baseUrl) {
-  if (!URL.canParse(baseUrl)) return false
-  const url = new URL(baseUrl)
-  return (
-    !url.username &&
-    !url.password &&
-    !url.search &&
-    !url.hash &&
-    !PRODUCTION_MOCKAPI_HOSTS.includes(url.hostname.replace(/\.$/, '')) &&
-    (url.protocol === 'https:' ||
-      (url.protocol === 'http:' && LOOPBACK_HOSTS.includes(url.hostname)))
-  )
-}
-
 export function toContentSlug(value) {
   return value
     .normalize('NFKD')

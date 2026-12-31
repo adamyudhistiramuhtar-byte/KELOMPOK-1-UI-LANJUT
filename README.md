@@ -34,19 +34,20 @@ npm run lint     # ESLint
 npm test         # Vitest unit/component/router tests
 npm run seed     # seed MockAPI (uses VITE_API_BASE_URL or --base-url)
 npm run test:e2e # Playwright + axe against a running preview server
+npm run test:admin # local Playwright editor flow with intercepted network requests
 ```
 
 ### Editor konten
 
-Buka `/admin` atau pilih **Kelola Konten** di footer saat menjalankan `npm run dev` di localhost dengan
-`VITE_API_BASE_URL` mengarah ke API khusus testing. Editor memakai resource `members` dan `projects` yang sama dengan
-portofolio. Gunakan tab, pencarian, dan tombol **Tambah**, **Ubah**, atau **Hapus**. URL entri
-tetap memakai slug yang ditetapkan saat dibuat. Jika proyek bawaan dihapus, editor menyimpan
-status arsip agar proyek tersebut juga hilang dari katalog publik.
+Buka `/admin` dan masuk dengan akun Netlify Identity berperan `admin`. Editor memakai resource
+`members` dan `projects` yang sama dengan portofolio. Foto anggota dan sampul proyek dapat
+diunggah dari perangkat atau ditentukan lewat URL. Gunakan slug yang sama saat memperbarui entri.
+Ketika proyek bawaan dihapus, editor menyimpan tanda arsip agar proyek hilang dari katalog publik.
 
-Editor menerima foto anggota dan sampul proyek dari perangkat atau URL. Gunakan
-`VITE_ENABLE_CONTENT_EDITOR=true` untuk mencoba editor dalam build demo di localhost. Akses
-tulis produksi memerlukan autentikasi dan otorisasi pengelola yang diterapkan di backend.
+Netlify Function `admin-content` memeriksa sesi dan peran untuk setiap permintaan editor. Lihat
+[prosedur verifikasi dan batasan penyimpanan](docs/api-contract.md#rilis-editor-produksi).
+`npm run test:admin` memakai build lokal dengan URL baca katalog yang sama dan mencegat request
+di Playwright sehingga pengujian tidak menulis data produksi.
 
 Form **Drop the Details** di `/contact#drop-the-details` mengirim `name`, `email`, `subject`,
 `inquiry`, dan `message` ke resource `/message` di MockAPI.
@@ -61,8 +62,8 @@ get the public MockAPI base URL from `netlify.toml`. The build copies `public/_r
 `dist` so direct URLs and refreshes reach Vue Router. Local builds can set `VITE_API_BASE_URL`
 explicitly to exercise the real API.
 
-Check `GET /members` and `GET /projects` in the browser Network tab on the deployed URL. Use
-the seed command only on a resource the API owner has explicitly authorized for writes.
+Check `GET /members` and `GET /projects` in the browser Network tab on the deployed URL. Make
+production catalog changes through the editor when the storage protection gate is enabled.
 
 ## Project Roadmap dan Sprint Goals
 | Sprint | Tanggal (Asia/Jakarta) | Goal | Increment |

@@ -1,31 +1,43 @@
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import {
+  acceptInvite,
+  getSettings,
+  getUser,
+  handleAuthCallback,
+  login,
+  logout,
+  onAuthChange,
+  recoverPassword,
+} from '@netlify/identity'
 import ErrorState from '../components/ErrorState.vue'
 import LoadingState from '../components/LoadingState.vue'
 import {
   CONTENT_TYPES,
   EDITOR_IMAGE_TYPES,
-  isContentEditorApiAllowed,
-  isContentEditorEnabled,
   isContentFieldUrl,
   isUploadedImage,
   prepareEditorImage,
   toContentSlug,
 } from '../data/contentEditor'
 import { TEAM_PROJECT_SLUG } from '../data/projectLeads'
-import {
-  fetchMemberData,
-  fetchProjectData,
-  getApiClient,
-  removeContentEntry,
-  saveContentEntry,
-} from '../services/portfolioData'
+import { createPortfolioApi } from '../services/portfolioApi'
+import { fetchMemberData, fetchProjectData } from '../services/portfolioData'
+import { getAdminSession, submitCatalogCommand } from '../services/adminContent'
 
-const enabled = isContentEditorEnabled()
-const client =
-  enabled && isContentEditorApiAllowed(import.meta.env.VITE_API_BASE_URL) ? getApiClient() : null
-const configured = client?.isConfigured()
+const route = useRoute()
+const router = useRouter()
+const client = createPortfolioApi()
+const session = ref({ status: 'loading', writesEnabled: false })
+const authError = ref('')
+const authPending = ref(false)
+const email = ref('')
+const password = ref('')
+const passwordAction = ref(null)
+let unsubscribe
+let sessionVersion = 0
+let mounted = false
 const resource = ref('members')
 const records = ref([])
 const memberOptions = ref([])
@@ -47,6 +59,8 @@ let loadVersion = 0
 
 const content = computed(() => CONTENT_TYPES[resource.value])
 const busy = computed(() => pending.value || preparingImage.value)
+const isAdmin = computed(() => session.value.status === 'admin')
+const writesEnabled = computed(() => isAdmin.value && session.value.writesEnabled)
 const isTeamProject = computed(() => draft.value.slug?.trim() === TEAM_PROJECT_SLUG)
 const filtered = computed(() => {
   const query = search.value.trim().toLowerCase()
@@ -60,7 +74,7 @@ const filtered = computed(() => {
 })
 
 async function loadRecords() {
-  if (!configured) return
+  if (!isAdmin.value) return
   const version = ++loadVersion
   const key = resource.value
   listStatus.value = 'loading'
@@ -84,17 +98,115 @@ async function loadRecords() {
   }
 }
 
-watch(
-  resource,
-  () => {
-    search.value = ''
-    notice.value = ''
-    loadRecords()
-  },
-  { immediate: true }
-)
+watch([resource, isAdmin], () => {
+  search.value = ''
+  notice.value = ''
+  if (isAdmin.value) loadRecords()
+  else {
+    loadVersion++
+    records.value = []
+    memberOptions.value = []
+  }
+})
+
+async function checkSession() {
+  const version = ++sessionVersion
+  try {
+    const next = await getAdminSession()
+    if (version === sessionVersion) session.value = next
+  } catch {
+    if (version === sessionVersion) {
+      session.value = { status: 'unavailable', writesEnabled: false }
+    }
+  }
+}
+
+onMounted(async () => {
+  mounted = true
+  try {
+    const recoveryToken = new URLSearchParams(route.hash.slice(1)).get('recovery_token')
+    if (recoveryToken) {
+      passwordAction.value = { type: 'recovery', token: recoveryToken }
+    } else {
+      const callback = await handleAuthCallback()
+      if (callback?.type === 'invite' && callback.token) passwordAction.value = callback
+    }
+  } catch {
+    authError.value = 'Tautan masuk tidak dapat digunakan. Coba masuk atau minta tautan baru.'
+  }
+  if (route.hash) await router.replace({ name: 'content-editor' })
+  if (!passwordAction.value) await getUser()
+  if (!mounted) return
+  unsubscribe = onAuthChange(() => {
+    if (!authPending.value && !passwordAction.value) checkSession()
+  })
+  await checkSession()
+})
+
+onUnmounted(() => {
+  mounted = false
+  unsubscribe?.()
+  sessionVersion++
+  loadVersion++
+})
+
+function cancelPasswordSetup() {
+  passwordAction.value = null
+  password.value = ''
+}
+
+async function signIn() {
+  if (authPending.value) return
+  authPending.value = true
+  authError.value = ''
+  try {
+    const action = passwordAction.value
+    if (action) {
+      const user =
+        action.type === 'invite'
+          ? await acceptInvite(action.token, password.value)
+          : await recoverPassword(action.token, password.value)
+      passwordAction.value = null
+      email.value = user.email ?? ''
+      // These SDK helpers complete the password flow without setting the function session cookie.
+      await login(email.value, password.value)
+    } else {
+      try {
+        await getSettings()
+      } catch {
+        authError.value = 'Layanan masuk pengelola belum tersedia. Hubungi pengelola situs.'
+        return
+      }
+      await login(email.value.trim(), password.value)
+    }
+    await checkSession()
+  } catch (error) {
+    authError.value =
+      error.status === 429
+        ? 'Terlalu banyak percobaan. Tunggu beberapa saat sebelum mencoba lagi.'
+        : 'Gagal masuk. Periksa email, kata sandi, atau masa berlaku tautan undangan.'
+  } finally {
+    password.value = ''
+    authPending.value = false
+  }
+}
+
+async function signOut() {
+  if (authPending.value) return
+  authPending.value = true
+  authError.value = ''
+  try {
+    await logout()
+  } catch {
+    authError.value = 'Layanan keluar mengalami gangguan. Periksa status sesi sebelum melanjutkan.'
+  } finally {
+    await checkSession()
+    authPending.value = false
+  }
+}
 
 async function openEditor(action, entry = null) {
+  if (!writesEnabled.value) return
   mode.value = action
   selected.value = entry
   manualSlug.value = false
@@ -191,25 +303,31 @@ function buildPayload() {
 }
 
 async function submit() {
-  if (!configured || busy.value) return
+  if (!writesEnabled.value || busy.value) return
   formError.value = ''
   pending.value = true
   const entry = selected.value
   const key = resource.value
   const type = content.value
+  const action = { create: 'create', edit: 'update', delete: 'delete' }[mode.value]
+  const id = entry?.id == null ? undefined : String(entry.id)
   try {
-    if (mode.value === 'delete') {
-      await removeContentEntry(client, key, entry)
+    if (action === 'delete') {
+      await submitCatalogCommand({ action, resource: key, slug: entry.slug, id })
       notice.value = `${entry[type.name]} dihapus dari situs.`
     } else {
-      const values = buildPayload()
-      await saveContentEntry(client, key, entry, values)
+      const { slug, ...values } = buildPayload()
+      await submitCatalogCommand({ action, resource: key, slug, id, values })
       notice.value = `${values[type.name]} berhasil disimpan.`
     }
     dialog.value?.close()
     search.value = ''
   } catch (error) {
     formError.value = error.message
+    if ([401, 403, 503].includes(error.status)) {
+      await checkSession()
+      if (!isAdmin.value) authError.value = 'Sesi pengelola berakhir atau akses berubah.'
+    }
     return
   } finally {
     pending.value = false
@@ -231,16 +349,76 @@ async function submit() {
 
     <section class="cg-band cg-band--subtle cg-editor__section" aria-labelledby="editor-list-title">
       <div class="cg-container">
-        <div v-if="!enabled || !configured" class="cg-editor__panel">
-          <h2 id="editor-list-title">Editor belum aktif</h2>
-          <p v-if="!enabled">
-            Editor pada situs ini memerlukan akses pengelola yang terverifikasi.
+        <div v-if="session.status === 'loading'" class="cg-editor__panel">
+          <h2 id="editor-list-title">Akses pengelola</h2>
+          <LoadingState title="Memeriksa sesi…" />
+        </div>
+
+        <div v-else-if="passwordAction || !isAdmin" class="cg-editor__panel">
+          <h2 id="editor-list-title">
+            {{
+              passwordAction
+                ? 'Atur kata sandi'
+                : session.status === 'forbidden'
+                  ? 'Akses dibatasi'
+                  : 'Masuk sebagai pengelola'
+            }}
+          </h2>
+          <p v-if="authError" class="cg-form-status cg-form-status--error" role="alert">
+            {{ authError }}
           </p>
-          <p v-else>
-            Isi VITE_API_BASE_URL dengan alamat API anggota dan proyek khusus testing, lalu jalankan
-            ulang aplikasi.
-          </p>
-          <RouterLink class="cg-link" to="/">Kembali ke beranda</RouterLink>
+          <template v-if="!passwordAction && session.status === 'forbidden'">
+            <p>Akun ini tidak memiliki akses pengelola.</p>
+            <button
+              type="button"
+              class="cg-btn cg-btn--secondary"
+              :disabled="authPending"
+              @click="signOut"
+            >
+              Keluar
+            </button>
+          </template>
+          <form v-else class="cg-form" @submit.prevent="signIn">
+            <p v-if="session.status === 'unavailable'" class="cg-muted" role="status">
+              Layanan verifikasi sesi sedang tidak tersedia.
+            </p>
+            <label v-if="!passwordAction" class="cg-field">
+              <span class="cg-field__label">Email</span>
+              <input
+                v-model="email"
+                class="cg-field__control"
+                name="email"
+                type="email"
+                autocomplete="username"
+                required
+              />
+            </label>
+            <label class="cg-field">
+              <span class="cg-field__label">Kata sandi</span>
+              <input
+                v-model="password"
+                class="cg-field__control"
+                name="password"
+                type="password"
+                :autocomplete="passwordAction ? 'new-password' : 'current-password'"
+                required
+              />
+            </label>
+            <div class="cg-editor__actions">
+              <button type="submit" class="cg-btn cg-btn--primary" :disabled="authPending">
+                {{ authPending ? 'Memproses…' : passwordAction ? 'Simpan kata sandi' : 'Masuk' }}
+              </button>
+              <button
+                v-if="passwordAction"
+                type="button"
+                class="cg-btn cg-btn--secondary"
+                :disabled="authPending"
+                @click="cancelPasswordSetup"
+              >
+                Batal
+              </button>
+            </div>
+          </form>
         </div>
 
         <div v-else class="cg-editor__panel">
@@ -258,17 +436,33 @@ async function submit() {
                 {{ type.plural }}
               </button>
             </div>
-            <button
-              v-if="listStatus === 'ready'"
-              ref="addButton"
-              type="button"
-              class="cg-btn cg-btn--primary"
-              @click="openEditor('create')"
-            >
-              + Tambah {{ content.singular }}
-            </button>
+            <div class="cg-editor__actions">
+              <button
+                v-if="writesEnabled && listStatus === 'ready'"
+                ref="addButton"
+                type="button"
+                class="cg-btn cg-btn--primary"
+                @click="openEditor('create')"
+              >
+                + Tambah {{ content.singular }}
+              </button>
+              <button
+                type="button"
+                class="cg-btn cg-btn--secondary"
+                :disabled="authPending || busy"
+                @click="signOut"
+              >
+                Keluar
+              </button>
+            </div>
           </div>
 
+          <p v-if="authError" class="cg-form-status cg-form-status--error" role="alert">
+            {{ authError }}
+          </p>
+          <p v-if="!writesEnabled" class="cg-muted" role="status">
+            Perubahan katalog tersedia setelah proteksi penyimpanan terverifikasi.
+          </p>
           <div class="cg-editor__toolbar cg-editor__heading">
             <h2 id="editor-list-title">Daftar {{ content.singular }}</h2>
             <label v-if="listStatus === 'ready'" class="cg-field cg-editor__search">
@@ -296,11 +490,7 @@ async function submit() {
               {{ filtered.length }} dari {{ records.length }} {{ content.singular }}
             </p>
             <p v-if="!filtered.length" class="cg-editor__empty">
-              {{
-                search.trim()
-                  ? 'Tidak ada hasil yang cocok.'
-                  : `Belum ada ${content.singular}. Gunakan tombol Tambah untuk membuat entri.`
-              }}
+              {{ search.trim() ? 'Tidak ada hasil yang cocok.' : `Belum ada ${content.singular}.` }}
             </p>
             <ul v-else class="cg-editor__list">
               <li v-for="entry in filtered" :key="entry.slug" class="cg-editor__row">
@@ -313,7 +503,7 @@ async function submit() {
                     Pemilik: {{ entry.projectsLead.map(({ name }) => name).join(', ') }}
                   </p>
                 </div>
-                <div class="cg-editor__actions">
+                <div v-if="writesEnabled" class="cg-editor__actions">
                   <button
                     class="cg-btn cg-btn--secondary"
                     type="button"
@@ -339,7 +529,7 @@ async function submit() {
     </section>
 
     <dialog
-      v-if="configured"
+      v-if="writesEnabled && !passwordAction"
       ref="dialog"
       class="cg-editor__dialog"
       aria-labelledby="content-dialog-title"
