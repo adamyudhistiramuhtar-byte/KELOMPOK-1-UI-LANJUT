@@ -2,6 +2,10 @@
   command = "npm run build"
   publish = "dist"
 
+[build.environment]
+  VITE_CONTACT_RESOURCE = "message"
+  VITE_ENABLE_CONTENT_EDITOR = "false"
+
 [context.production.environment]
   VITE_API_BASE_URL = "https://6b1fcf2d1cafc5cf6f042acb.mockapi.io"
 

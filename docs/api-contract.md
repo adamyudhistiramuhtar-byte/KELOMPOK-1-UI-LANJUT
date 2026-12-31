@@ -4,7 +4,7 @@ Penyedia: **MockAPI**. Base URL dikonfigurasi melalui `VITE_API_BASE_URL` (lihat
 **Base URL terverifikasi:** `https://6b1fcf2d1cafc5cf6f042acb.mockapi.io` (tanpa prefix `/api/v1`).
 
 Resource yang tersedia: `GET/POST/PUT/DELETE /members` dan `/projects`. Saat verifikasi terakhir
-(16 Desember 2026) berisi **6 member** dan **3 project** hasil seed dari
+(30 Desember 2026) berisi **6 member** dan **18 project** dari katalog
 `src/data/mockPortfolio.js` melalui `npm run seed`. Resource `contacts` **tidak ada** (404);
 data kontak diturunkan dari `members[].public_links` di layer data.
 
@@ -17,9 +17,16 @@ data kontak diturunkan dari `members[].public_links` di layer data.
   - `GET /projects` — daftar project.
   - `GET /projects?slug=:slug` — filter slug (respons berupa array).
 - Endpoint tulis yang diverifikasi: `POST`, `PUT /:id`, `DELETE /:id`.
+- Editor `/admin` menggunakan `POST` untuk entri baru dan `PUT /:id` untuk perubahan parsial.
+  `content_edited: true` membuat field editor yang tersimpan di API menggantikan nilai fixture.
+  Field `members.photo_url` dan `projects.cover_url` menerima URL HTTP/HTTPS, path aset situs,
+  atau data URL JPEG dari gambar JPG, PNG, atau WebP yang dipilih di perangkat. Browser
+  mengecilkan gambar sebelum menyimpannya di JSON, dengan batas 64 KiB per data URL di klien.
+  Proyek bawaan yang dihapus disimpan dengan `status: "archived"` agar tidak tampil lagi melalui
+  fallback katalog. Entri yang tidak berasal dari fixture memakai `DELETE /:id`.
 - `listContacts()` memakai `GET /members` dan membentuk direktori dari `public_links`.
-- Beranda dan Our Team memuat anggota dan proyek secara independen. Profil dan direktori kontak
-  memakai `/members`. Katalog dan detail proyek memakai `/projects`.
+- Beranda, Our Team, dan profil anggota memuat anggota dan proyek secara independen. Direktori
+  kontak memakai `/members`, sedangkan katalog dan detail proyek memakai `/projects`.
 
 ## Model `members`
 ```json
@@ -86,6 +93,7 @@ tidak dipublikasikan secara otomatis.
   "objectives": ["…"],
   "features": ["…"],
   "gallery": [],
+  "projectsLead": [{ "id": "2", "name": "Alexius Prasta Nugraha" }],
   "project_contributors": [
     {
       "role": "Frontend",
@@ -102,6 +110,12 @@ halaman detail. Saat mode API aktif, `bio`, `skills`, `preferred_name`, `role`, 
 `experience`, foto, dan `portfolio_items` digabung dari profil lokal agar field yang belum ada di
 API tetap tersedia.
 
+`projectsLead` berisi ID dari `/members` dan nama anggota saat disimpan. Editor mewajibkan satu
+pemilik untuk proyek biasa. Proyek `commonground-portal` (KELOMPOK-1-UI-LANJUT) dapat memiliki
+beberapa pemilik. Profil mencocokkan proyek dengan ID anggotanya. `npm run seed` mengisi pemilik
+katalog lama dari portofolio yang sudah diinventarisasi jika field belum tersedia. Pindahkan
+proyek aktif ke anggota lain sebelum menghapus pemiliknya.
+
 ## Model `contacts`
 Tidak ada resource API. Dibentuk di `src/services/portfolioData.js`:
 ```json
@@ -114,10 +128,16 @@ Tidak ada resource API. Dibentuk di `src/services/portfolioData.js`:
 ```
 
 ## Contact form (tanpa endpoint palsu)
-- Jika `VITE_CONTACT_ENDPOINT` diset → `POST` JSON dengan timeout 8000 ms. UI menampilkan sukses
-  setelah respons HTTP sukses diterima.
-- Jika endpoint kosong dan `VITE_CONTACT_EMAIL` diset → fallback `mailto:`.
-- Jika keduanya kosong → tampilkan pesan konfigurasi; **tidak ada success palsu**.
+- Form di `/contact#drop-the-details` mengirim `POST` JSON ke
+  `https://6b34fae349844334f9c2ed85.mockapi.io/message` dengan timeout 8000 ms. Payload berisi
+  `name`, `email`, `subject`, `inquiry`, dan `message`. Resource MockAPI ini juga menerima
+  isi pesan di kolom `your_message`. UI menampilkan sukses setelah respons HTTP sukses diterima.
+- `VITE_CONTACT_ENDPOINT` dapat mengganti URL. Base URL proyek MockAPI kontak dipetakan ke
+  `/message`. `VITE_CONTACT_RESOURCE` dapat menentukan path lain pada proyek yang sama.
+- Set `VITE_CONTACT_ENDPOINT` dan `VITE_CONTACT_RESOURCE` ke string kosong untuk menonaktifkan
+  pengiriman API.
+- Jika tidak ada resource API dan `VITE_CONTACT_EMAIL` diset → fallback `mailto:`.
+- Jika tidak ada keduanya → tampilkan pesan konfigurasi; **tidak ada success palsu**.
 
 ## Failure contract
 | Kondisi | Perilaku klien | State UI |

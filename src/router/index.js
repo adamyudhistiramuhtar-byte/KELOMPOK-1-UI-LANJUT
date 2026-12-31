@@ -76,6 +76,15 @@ export const routes = [
     },
   },
   {
+    path: '/admin',
+    name: 'content-editor',
+    component: () => import('../views/ContentEditorView.vue'),
+    meta: {
+      title: 'Kelola Konten — KELOMPOK 1',
+      description: 'Kelola anggota dan proyek portofolio KELOMPOK 1.',
+    },
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: NotFoundView,

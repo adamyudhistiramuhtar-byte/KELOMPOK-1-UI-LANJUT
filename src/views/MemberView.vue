@@ -2,6 +2,7 @@
 import { computed, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { usePortfolioData } from '../composables/usePortfolioData'
+import { getMemberPortfolioItems } from '../services/portfolioData'
 import { applyPageMeta } from '../router'
 import SocialIcon from '../components/SocialIcon.vue'
 import LoadingState from '../components/LoadingState.vue'
@@ -10,11 +11,23 @@ import StatePanel from '../components/StatePanel.vue'
 
 const route = useRoute()
 const { status, data, error, retry } = usePortfolioData({ resource: 'members' })
+const {
+  status: projectsStatus,
+  data: projectData,
+  error: projectsError,
+  retry: retryProjects,
+} = usePortfolioData({ resource: 'projects' })
 
 const memberSlug = computed(() => String(route.params.id ?? ''))
 const allMembers = computed(() => data.value.members)
 const member = computed(
   () => allMembers.value.find((item) => item.slug === memberSlug.value) ?? null
+)
+const portfolioItems = computed(() =>
+  getMemberPortfolioItems(
+    member.value,
+    projectsStatus.value === 'ready' ? projectData.value.projects : null
+  )
 )
 const otherMembers = computed(() =>
   allMembers.value.filter((item) => item.slug !== memberSlug.value)
@@ -209,7 +222,7 @@ watch(
 
     <!-- PORTFOLIO -->
     <section
-      v-if="member?.portfolio_items?.length"
+      v-if="member && (portfolioItems.length || projectsStatus !== 'ready')"
       class="mp-section mp-section--tint"
       aria-labelledby="member-projects-title"
     >
@@ -221,10 +234,16 @@ watch(
           <p class="mp-sub">Beberapa hal yang dikerjakan sepanjang perjalanan.</p>
         </header>
 
-        <div class="mp-work cg-portfolio-grid">
+        <LoadingState v-if="projectsStatus === 'loading'" title="Loading projects…" />
+        <ErrorState
+          v-else-if="projectsStatus === 'error'"
+          :message="projectsError?.message || 'Projects could not be loaded.'"
+          @retry="retryProjects"
+        />
+        <div v-if="portfolioItems.length" class="mp-work cg-portfolio-grid">
           <article
-            v-for="(item, index) in member.portfolio_items"
-            :key="item.title || index"
+            v-for="(item, index) in portfolioItems"
+            :key="item.projectSlug || item.title || index"
             class="mp-card cg-portfolio-card"
           >
             <div class="mp-card__media">
@@ -255,9 +274,18 @@ watch(
                 <li v-for="tech in item.technologies" :key="tech">{{ tech }}</li>
               </ul>
               <div
-                v-if="item.external_url || (item.thumbnail_url && item.image_url)"
+                v-if="
+                  item.projectSlug || item.external_url || (item.thumbnail_url && item.image_url)
+                "
                 class="mp-card__foot"
               >
+                <RouterLink
+                  v-if="item.projectSlug"
+                  class="mp-link"
+                  :to="`/projects/${item.projectSlug}`"
+                >
+                  View project <span aria-hidden="true">↗</span>
+                </RouterLink>
                 <a
                   v-if="item.external_url"
                   class="mp-link"

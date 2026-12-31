@@ -7,12 +7,14 @@ tersedia, sumbernya, dan kekurangan yang belum boleh diisi dengan data karangan.
 ## Aturan publikasi
 
 - Hanya data yang bersumber dari repository atau portofolio publik yang ditautkan anggota yang
-  ditampilkan; tidak ada data privat (email pribadi, nomor telepon, atau kredensial).
+  ditampilkan bersama kontak profesional yang telah diizinkan. Nomor telepon dan kredensial
+  tetap di luar inventaris publik.
 - Foto, tautan, dan metadata hanya ditampilkan bila tercatat di data sumber yang tersedia.
 - Kekurangan konten dicatat sebagai **Belum tersedia** dan tidak diisi placeholder yang mengklaim
   data telah disetujui.
 - Status persetujuan publikasi saat ini: **sumber publik yang ditautkan** (repository GitHub dan
-  portofolio publik pada tabel di bawah). Konfirmasi tertulis akhir per anggota belum tersimpan
+  portofolio publik pada tabel di bawah), serta **kontak profesional yang diizinkan koordinator**
+  untuk tindak lanjut #59. Konfirmasi tertulis akhir per anggota belum tersimpan
   sebagai dokumen terpisah di repository ini dan perlu dikonfirmasi PIC sebelum publikasi final.
 
 ## Checklist enam anggota
@@ -88,10 +90,9 @@ tersedia, sumbernya, dan kekurangan yang belum boleh diisi dengan data karangan.
 
 ## Kekurangan konten yang masih terbuka
 
-- Audit rilis #29 memeriksa inventaris profil, foto, galeri, dan kontak keenam anggota. Email
-  personal dan tautan LinkedIn dari kandidat sebelumnya belum tercakup dalam inventaris izin.
-  Keduanya dikeluarkan dari data publik. UI hanya menampilkan tautan GitHub yang tercatat
-  dalam inventaris lokal, termasuk saat MockAPI mengirim tautan tambahan.
+- Audit rilis #29 membatasi publikasi kontak pada tautan GitHub. Untuk tindak lanjut #59,
+  koordinator proyek mengizinkan penambahan email dan LinkedIn keenam anggota. UI membaca
+  tautan yang dicatat dalam inventaris lokal, termasuk saat MockAPI mengirim tautan tambahan.
 - Perubahan rilis memakai kembali foto dan screenshot yang sudah tersedia pada baseline
   aplikasi. Thumbnail SVG baru adalah ilustrasi proyek dengan atribusi pada
   `public/projects/thumbnails/`.

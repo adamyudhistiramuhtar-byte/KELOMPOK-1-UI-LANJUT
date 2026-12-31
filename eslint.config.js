@@ -16,6 +16,7 @@ export default [
       '**/coverage/**',
       '**/.agents/**',
       '**/.archify/**',
+      '.local/**',
     ],
   },
   js.configs.recommended,
