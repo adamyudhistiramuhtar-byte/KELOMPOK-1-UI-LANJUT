@@ -38,15 +38,15 @@ npm run test:e2e # Playwright + axe against a running preview server
 
 ### Editor konten
 
-Buka `/admin` atau pilih **Kelola Konten** di footer saat menjalankan `npm run dev` dengan
-`VITE_API_BASE_URL` terisi. Editor memakai resource `members` dan `projects` yang sama dengan
+Buka `/admin` atau pilih **Kelola Konten** di footer saat menjalankan `npm run dev` di localhost dengan
+`VITE_API_BASE_URL` mengarah ke API khusus testing. Editor memakai resource `members` dan `projects` yang sama dengan
 portofolio. Gunakan tab, pencarian, dan tombol **Tambah**, **Ubah**, atau **Hapus**. URL entri
 tetap memakai slug yang ditetapkan saat dibuat. Jika proyek bawaan dihapus, editor menyimpan
 status arsip agar proyek tersebut juga hilang dari katalog publik.
 
-Editor menerima foto anggota dan sampul proyek dari perangkat atau URL. Build production
-Netlify mengaktifkan editor melalui `VITE_ENABLE_CONTENT_EDITOR=true`. Akses tulis ditentukan
-oleh penyedia API. Gunakan base URL MockAPI khusus testing ketika menguji operasi tulis.
+Editor menerima foto anggota dan sampul proyek dari perangkat atau URL. Gunakan
+`VITE_ENABLE_CONTENT_EDITOR=true` untuk mencoba editor dalam build demo di localhost. Akses
+tulis produksi memerlukan autentikasi dan otorisasi pengelola yang diterapkan di backend.
 
 Form **Drop the Details** di `/contact#drop-the-details` mengirim `name`, `email`, `subject`,
 `inquiry`, dan `message` ke resource `/message` di MockAPI.

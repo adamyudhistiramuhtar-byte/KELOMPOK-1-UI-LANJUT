@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { isContentEditorApiAllowed, isContentEditorEnabled } from '../src/data/contentEditor'
 import { ApiError, createPortfolioApi } from '../src/services/portfolioApi'
 
 function jsonResponse(body, init = {}) {
@@ -22,6 +23,40 @@ describe('MockAPI client (#4/#21)', () => {
       code: 'not_configured',
     })
     expect(api.isConfigured()).toBe(false)
+  })
+
+  it('membatasi editor ke loopback walaupun build hosted mengaktifkan flag editor', () => {
+    const env = { VITE_ENABLE_CONTENT_EDITOR: 'true' }
+    expect(isContentEditorEnabled(env, '127.0.0.1')).toBe(true)
+    expect(isContentEditorEnabled(env, 'kelompok-1-ui-lanjut.netlify.app')).toBe(false)
+    expect(isContentEditorApiAllowed('https://demo.mockapi.io/api/v1')).toBe(true)
+    expect(isContentEditorApiAllowed('http://127.0.0.1:4191')).toBe(true)
+    expect(isContentEditorApiAllowed('http://demo.mockapi.io')).toBe(false)
+  })
+
+  it('tetap mengizinkan GET katalog produksi dan mencegah mutasi dari klien editor', async () => {
+    const baseUrl = 'https://6b1fcf2d1cafc5cf6f042acb.mockapi.io'
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse([]))
+    const api = createPortfolioApi({ baseUrl, fetchImpl })
+    const writeNotAllowed = expect.objectContaining({ code: 'write_not_allowed' })
+
+    await expect(api.listMembers()).resolves.toEqual([])
+    expect(() => api.createEntry('members', {})).toThrow(writeNotAllowed)
+    expect(() => api.updateEntry('projects', '1', {})).toThrow(writeNotAllowed)
+    expect(() => api.deleteEntry('members', '1')).toThrow(writeNotAllowed)
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+  })
+
+  it('mengirim perubahan ke API testing tanpa mengikuti redirect', async () => {
+    const baseUrl = 'https://demo.mockapi.io/api/v1'
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse({ id: '1' }))
+    const api = createPortfolioApi({ baseUrl, fetchImpl })
+
+    await api.createEntry('members', { name: 'Anggota Uji' })
+    expect(fetchImpl).toHaveBeenCalledWith(
+      `${baseUrl}/members`,
+      expect.objectContaining({ method: 'POST', redirect: 'error' })
+    )
   })
 
   it('mengambil dan menormalkan daftar member', async () => {

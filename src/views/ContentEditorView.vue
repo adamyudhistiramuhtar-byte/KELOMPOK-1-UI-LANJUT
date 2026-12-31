@@ -6,6 +6,7 @@ import LoadingState from '../components/LoadingState.vue'
 import {
   CONTENT_TYPES,
   EDITOR_IMAGE_TYPES,
+  isContentEditorApiAllowed,
   isContentEditorEnabled,
   isContentFieldUrl,
   isUploadedImage,
@@ -22,7 +23,8 @@ import {
 } from '../services/portfolioData'
 
 const enabled = isContentEditorEnabled()
-const client = enabled ? getApiClient() : null
+const client =
+  enabled && isContentEditorApiAllowed(import.meta.env.VITE_API_BASE_URL) ? getApiClient() : null
 const configured = client?.isConfigured()
 const resource = ref('members')
 const records = ref([])
@@ -232,11 +234,11 @@ async function submit() {
         <div v-if="!enabled || !configured" class="cg-editor__panel">
           <h2 id="editor-list-title">Editor belum aktif</h2>
           <p v-if="!enabled">
-            Editor tersedia di lingkungan pengembangan atau build demo yang mengaktifkannya.
+            Editor pada situs ini memerlukan akses pengelola yang terverifikasi.
           </p>
           <p v-else>
-            Isi VITE_API_BASE_URL dengan alamat MockAPI anggota dan proyek, lalu jalankan ulang
-            aplikasi.
+            Isi VITE_API_BASE_URL dengan alamat API anggota dan proyek khusus testing, lalu jalankan
+            ulang aplikasi.
           </p>
           <RouterLink class="cg-link" to="/">Kembali ke beranda</RouterLink>
         </div>
